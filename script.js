@@ -181,11 +181,11 @@
 
     function updateClock() {
       if (immediate.SessionInfo?.Type === "Race") {
-        if (picker.value === "F2" && live.LapCount?.CurrentLap == null) byId("lap").textContent = immediate.ExtrapolatedClock?.Remaining || "—";
+        if (picker.value === "F2" && live.LapCount?.CurrentLap == null) byId("lap").textContent = immediate.ExtrapolatedClock?.Remaining || "";
         return;
       }
       if (["Finished", "Finalised", "Ends"].includes(live.SessionStatus?.Status)) {
-        byId("lap").textContent = "—";
+        byId("lap").textContent = "";
         return;
       }
 
@@ -218,7 +218,7 @@
 
       if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
         byId("currentSession").textContent = session.Name || "Awaiting session";
-        byId("currentStatus").textContent = ended ? "SESSION ENDED" : state?.toUpperCase() || "—";
+        byId("currentStatus").textContent = ended ? "SESSION ENDED" : state?.toUpperCase() || "";
         byId("raceName").textContent = session.Meeting?.Name || title;
       } else {
         const headerStatus = document.querySelector("header small");
@@ -229,7 +229,7 @@
       const laps = live.LapCount || {};
       byId("lap").textContent = race && laps.CurrentLap != null
         ? `LAP ${laps.CurrentLap}/${laps.TotalLaps || "—"}`
-        : immediate.ExtrapolatedClock?.Remaining || "—";
+        : immediate.ExtrapolatedClock?.Remaining || "";
       updateClock();
 
       const flag = ended ? ["SESSION ENDED", "#242830", "#ffffff"]
