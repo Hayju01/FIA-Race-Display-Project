@@ -19,12 +19,21 @@
   <option value="F1">Formula 1</option>
   <option value="F2">Formula 2</option>
 </select>
-    <small>F1 TIMING</small>
   </header>
 
   <div class="race">
-    <h2>F1 TIMING</h2>
-    <h2 id="lap">—</h2>
+    <div class="race-current">
+      <div id="currentSession">Awaiting session</div>
+      <div id="currentStatus">—</div>
+      <h2 id="lap">—</h2>
+    </div>
+    <h2 id="raceName">F1 TIMING</h2>
+    <div class="race-next">
+      <div class="next-label">NEXT SESSION</div>
+      <div id="nextSession">Loading schedule…</div>
+      <div id="nextDate"></div>
+      <div id="nextCountdown"></div>
+    </div>
   </div>
 
   <div id="flag">AWAITING TRACK STATUS</div>
