@@ -437,6 +437,32 @@
       }
       return count;
     }
+    const circuitButton = byId("circuitLayout");
+    const trackerStage = byId("trackerStage");
+    function toggleTracker() {
+      if (!trackerStage) return;
+      const open = trackerStage.hidden;
+      const panel = byId("flagPanel"), caption = byId("mapPositionLabel");
+      trackerStage.hidden = !open;
+      document.querySelector(".display").classList.toggle("tracker-open",open);
+      if (open) trackerStage.append(circuitButton,caption);
+      else {
+        panel.prepend(circuitButton);
+        byId("flagPanelStatus").after(caption);
+      }
+      circuitButton.setAttribute("aria-expanded",String(open));
+      circuitButton.setAttribute("aria-label",open ? "Return to timing table" : "Open driver tracker");
+      renderCircuit(immediate.SessionInfo || {});
+      circuitButton.focus({preventScroll:true});
+    }
+    circuitButton?.addEventListener("click",toggleTracker);
+    circuitButton?.addEventListener("keydown",event=>{
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleTracker();
+      }
+    });
+
     function drawDriverDots(path, group, geometry) {
       if (!group) return;
       group.replaceChildren();
@@ -444,6 +470,8 @@
       if(label) label.textContent="";
       if (!ready || !path.getAttribute("d")) return;
       const drivers = live.DriverList || {}, rows = live.TimingData?.Lines || {};
+      const expanded = trackerStage && !trackerStage.hidden;
+      const labels = [];
       const dot = (key, point) => {
         if (!point || !point.every(Number.isFinite) || isRetired(rows[key])) return;
         const driver = drivers[key] || {};
@@ -457,6 +485,18 @@
         }
         const title = document.createElementNS(svgNS,"title"); title.textContent = driver.Tla || key;
         el.append(title); group.append(el);
+        if (expanded) {
+          const label = document.createElementNS(svgNS,"text");
+          const x = point[0] > 142 ? point[0]-13 : point[0]+5;
+          let y = Math.max(4,Math.min(97,point[1]+1));
+          for (let step=0; step<10 && labels.some(p=>Math.abs(p.x-x)<10 && Math.abs(p.y-y)<4); step++) {
+            y += point[1]>50 ? -4 : 4;
+          }
+          labels.push({x,y});
+          label.setAttribute("x",x); label.setAttribute("y",y);
+          label.textContent = driver.Tla || key;
+          group.append(label);
+        }
       };
       if (demoMode && path.getAttribute("d")) {
         const length = path.getTotalLength();
@@ -489,7 +529,10 @@
       if (path.getAttribute("d") !== d) path.setAttribute("d",d);
       title.textContent = map ? map.name + " — circuit outline" : "Circuit layout unavailable";
       if (d) svg.removeAttribute("hidden");
-      else svg.setAttribute("hidden","");
+      else {
+        svg.setAttribute("hidden","");
+        if (trackerStage && !trackerStage.hidden) toggleTracker();
+      }
       drawDriverDots(path, byId("circuitDrivers"), geometry);
     }
 
