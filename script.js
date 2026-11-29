@@ -657,15 +657,16 @@
         : flags[live.TrackStatus?.Status] || ["AWAITING TRACK STATUS", "#242830", "#aaaaaa"];
       byId("flag").classList.toggle("session-ended", ended);
       byId("flag").textContent = phase.flag || flag[0];
-      byId("flag").style.background = flag[1];
-      byId("flag").style.color = flag[2];
+      byId("flag").style.background = flag[2];
+      byId("flag").style.color = "#000";
       let cautionEnding = false;
       if (byId("flagPanel") && byId("flagPanelStatus")) {
         const [background, , label] = flagAppearance(ready, ended, live.TrackStatus, phase.flag || flag[0]);
         if (label === "FORMATION LAP") {
-          byId("flag").style.background = "#16354a";
-          byId("flag").style.color = "#83cfff";
+          byId("flag").style.background = "#83cfff";
+
         }
+        if (label === "TRACK CLOSED") byId("flag").style.background = "#ff6666";
         byId("flagPanelStatus").textContent = label;
         const trackColour = label === "SLIPPERY SURFACE" ? "#ffdb00"
           : ["#35d05b", "#ffdb00", "#e31b23", "#83cfff"].includes(background) ? background : "#ffffff";
@@ -680,7 +681,14 @@
 
       const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages) : [];
       byId("flag").classList.toggle("caution-ending", cautionEnding);
-      if (pitLabels.length && !cautionEnding) byId("flag").textContent = pitLabels.join(" · ");
+      if (pitLabels.length && !cautionEnding) {
+        const bar = byId("flag");
+        bar.replaceChildren();
+        pitLabels.forEach((label,index) => {
+          if (index) bar.append(" · ");
+          bar.append(span(label, label.endsWith(" CLOSED") ? "pit-closed" : ""));
+        });
+      }
       document.querySelector(".display").classList.toggle("race-timing", race);
       const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
