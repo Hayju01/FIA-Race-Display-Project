@@ -123,13 +123,13 @@
       const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
         byId("nextSession").textContent = scheduleLoading ? "Loading schedule…" : scheduleError ? "Schedule unavailable" : "No confirmed session";
-        byId("nextDate").textContent = ""; byId("nextCountdown").textContent = lapCounter || ""; return;
+        byId("nextDate").textContent = ""; byId("nextCountdown").textContent = ""; return;
       }
       byId("nextSession").textContent = next.race + " — " + next.name;
       byId("nextDate").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(next.start) + " UK";
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
       const days=Math.floor(seconds/86400), hours=Math.floor(seconds/3600)%24, minutes=Math.floor(seconds/60)%60;
-      byId("nextCountdown").textContent = ready ? (lapCounter || (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":")) : "";
+      byId("nextCountdown").textContent = ready && !lapCounter ? (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":") : "";
     }
 
     function save() {
@@ -186,6 +186,8 @@
         if (channel === "__snapshot") {
           live = data || {};
           ready = true;
+        } else if (channel === "GPSPositions") {
+          live.GPSPositions = data;
         } else {
           live[channel] ||= {};
           merge(live[channel], data);
@@ -305,15 +307,94 @@
       }
       return null;
     }
+    let gpsGeometry = null, gpsGeometryKey = "", gpsAttempt = 0, demoMapTick = 0;
+    const svgNS = "http://www.w3.org/2000/svg";
+    async function loadGPSGeometry(session) {
+      const circuit = session.Meeting?.Circuit?.Key;
+      const year = Number(session.Season || String(session.StartDate || "").slice(0,4));
+      if (!circuit || !year || demoMode) return;
+      const key = circuit + "/" + year;
+      if (gpsGeometryKey !== key) { gpsGeometryKey = key; gpsGeometry = null; gpsAttempt = 0; }
+      if (gpsGeometry || Date.now() - gpsAttempt < 120000) return;
+      gpsAttempt = Date.now();
+      try {
+        const response = await fetch("https://api.multiviewer.app/api/v1/circuits/" + key);
+        if (!response.ok) return;
+        const map = await response.json();
+        if (gpsGeometryKey !== key || !Array.isArray(map.x) || !Array.isArray(map.y) || map.x.length !== map.y.length || map.x.length < 20) return;
+        const x = map.x.map(Number), y = map.y.map(Number);
+        if (![...x,...y].every(Number.isFinite)) return;
+        const minX = Math.min(...x), maxX = Math.max(...x), minY = Math.min(...y), maxY = Math.max(...y);
+        const scale = Math.min(144 / (maxX-minX), 84 / (maxY-minY));
+        if (!Number.isFinite(scale) || scale <= 0) return;
+        const project = (px,py) => [80 + (px-(minX+maxX)/2)*scale, 50 - (py-(minY+maxY)/2)*scale];
+        const d = x.map((px,i) => (i ? "L" : "M") + project(px,y[i]).map(v=>v.toFixed(2)).join(" ")).join("") + "Z";
+        gpsGeometry = {d,project};
+        if (!demoMode) render();
+      } catch {}
+    }
+    async function decodeGPS(value) {
+      if (value && typeof value === "object") return value;
+      if (typeof value !== "string") return null;
+      try {
+        const bytes = Uint8Array.from(atob(value), c => c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return JSON.parse(await new Response(stream).text());
+      } catch { return null; }
+    }
+    function latestGPS(value) {
+      const snapshots = value?.Position;
+      if (!snapshots) return null;
+      const frames = Object.values(snapshots).filter(frame=>frame?.Entries);
+      return frames.sort((a,b)=>String(a.Timestamp||"").localeCompare(String(b.Timestamp||""))).pop()?.Entries || null;
+    }
+    async function queueGPS(value, id) {
+      const decoded = await decodeGPS(value);
+      const entries = latestGPS(decoded);
+      if (id === generation && entries) queue("GPSPositions", entries);
+    }
+    function drawDriverDots(path, group, geometry) {
+      if (!group) return;
+      group.replaceChildren();
+      if (!ready) return;
+      const drivers = live.DriverList || {}, rows = live.TimingData?.Lines || {};
+      const dot = (key, point) => {
+        if (!point || !point.every(Number.isFinite) || isRetired(rows[key])) return;
+        const driver = drivers[key] || {};
+        if (!/^[0-9a-f]{6}$/i.test(driver.TeamColour || "")) return;
+        const el = document.createElementNS(svgNS,"circle");
+        el.setAttribute("cx",point[0]); el.setAttribute("cy",point[1]); el.setAttribute("r","2.5");
+        el.setAttribute("fill","#"+driver.TeamColour);
+        const title = document.createElementNS(svgNS,"title"); title.textContent = driver.Tla || key;
+        el.append(title); group.append(el);
+      };
+      if (demoMode && path.getAttribute("d")) {
+        const length = path.getTotalLength();
+        Object.keys(drivers).forEach((key,i) => {
+          const p = path.getPointAtLength(((i / Math.max(1,Object.keys(drivers).length) + demoMapTick*0.045)%1)*length);
+          dot(key,[p.x,p.y]);
+        });
+      } else if (geometry) {
+        for (const [key,entry] of Object.entries(live.GPSPositions || {})) {
+          const x = Number(entry.X), y = Number(entry.Y);
+          if (entry.Status !== "OnTrack" || !Number.isFinite(x) || !Number.isFinite(y) || (x === 0 && y === 0)) continue;
+          dot(key,geometry.project(x,y));
+        }
+      }
+    }
+
     function renderCircuit(session) {
       const svg = byId("circuitLayout"), path = byId("circuitOutline"), title = byId("circuitTitle");
       if (!svg || !path || !title) return;
       const map = circuitMatch(session,window.raceCircuitLayouts || {},demoMode);
-      const d = map?.d || "";
+      if (!demoMode && picker.value === "F1" && live.GPSPositions) loadGPSGeometry(session);
+      const geometry = !demoMode && picker.value === "F1" && live.GPSPositions ? gpsGeometry : null;
+      const d = geometry?.d || map?.d || "";
       if (path.getAttribute("d") !== d) path.setAttribute("d",d);
       title.textContent = map ? map.name + " — circuit outline" : "Circuit layout unavailable";
-      if (map) svg.removeAttribute("hidden");
+      if (d) svg.removeAttribute("hidden");
       else svg.setAttribute("hidden","");
+      drawDriverDots(path, byId("circuitDrivers"), geometry);
     }
 
     function isRetired(timing) {
@@ -585,9 +666,13 @@
               queue("__snapshot", msg.result || {});
               status("Connected to F1 timing", "#65f69a");
               processBuffer();
+              send({ type: 1, invocationId: "2", target: "Subscribe", arguments: [["Position.z"]] });
+            } else if (msg.type === 3 && msg.invocationId === "2") {
+              if (!msg.error && msg.result?.["Position.z"]) queueGPS(msg.result["Position.z"],id);
             } else if (msg.type === 1) {
               const [channel, data] = msg.arguments || [];
-              if (channels.includes(channel) && data) queue(channel, data);
+              if (channel === "Position.z" && data) queueGPS(data,id);
+              else if (channels.includes(channel) && data) queue(channel, data);
             } else if (msg.type === 6) {
               send({ type: 6 });
             }
@@ -693,6 +778,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         live = {DriverList:drivers,TimingData:{Lines:lines},TimingAppData:{Lines:tyres},LapCount:{CurrentLap:Math.min(57,tick+1),TotalLaps:57},SessionStatus:{Status:state},TrackStatus:{Status:track,Message:message}};
         ready = true;
         if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
+        demoMapTick = tick;
         render(); updateNextSession();
         status("DEMO MODE — no live data","#ffda44");
         tick++;
@@ -713,6 +799,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       disconnected = false;
       buffer = [];
       live = {};
+      gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
       immediate = {};
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
