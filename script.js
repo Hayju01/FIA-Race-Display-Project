@@ -203,12 +203,22 @@
         String(seconds % 60).padStart(2, "0");
     }
 
+    function racePhase(series, isRace, status, track) {
+      if (series !== "F1" || !isRace) return {};
+      const state = String(status || "").toLowerCase().replace(/[\s_-]/g, "");
+      if (state === "formationlap" || state === "formation") return {status:"FORMATION LAP", flag:track === "1" ? "FORMATION LAP" : null};
+      if (state === "inactive" || state === "notstarted" || state === "prestart") return {status:"PRE-RACE", flag:track === "1" ? "TRACK OPEN" : null};
+      if (state === "started") return {status:"RACE UNDERWAY"};
+      return {};
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
       const race = session.Type === "Race";
       const state = live.SessionStatus?.Status;
       const ended = ["Finished", "Finalised", "Ends"].includes(state);
       const title = picker.value + " TIMING";
+      const phase = racePhase(picker.value, race, state, String(live.TrackStatus?.Status || ""));
       const sessionKey = [picker.value, session.Meeting?.Key, session.Key].join("/");
       if (previousSession !== sessionKey) {
         previousSession = sessionKey;
@@ -218,7 +228,7 @@
 
       if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
         byId("currentSession").textContent = session.Name || "Awaiting session";
-        byId("currentStatus").textContent = ended ? "SESSION ENDED" : state?.toUpperCase() || "";
+        byId("currentStatus").textContent = ended ? "SESSION ENDED" : phase.status || state?.toUpperCase() || "";
         byId("raceName").textContent = session.Meeting?.Name || title;
       } else {
         const headerStatus = document.querySelector("header small");
@@ -234,7 +244,7 @@
 
       const flag = ended ? ["SESSION ENDED", "#242830", "#ffffff"]
         : flags[live.TrackStatus?.Status] || ["AWAITING TRACK STATUS", "#242830", "#aaaaaa"];
-      byId("flag").textContent = flag[0];
+      byId("flag").textContent = phase.flag || flag[0];
       byId("flag").style.background = flag[1];
       byId("flag").style.color = flag[2];
 
