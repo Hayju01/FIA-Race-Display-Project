@@ -231,6 +231,7 @@
       if (/track closed|pit exit closed/.test(message)) return ["#e31b23", "#fff", "TRACK CLOSED", ""];
       if (status === "1") return ["#35d05b", "#07140a", label, ""];
       if (status === "2") return ["#ffdb00", "#151515", label, ""];
+      if (status === "4" && /safety\s*car\s*(ending|in this lap)|sc\s*(ending|in this lap)/i.test(message)) return ["#ffdb00", "#151515", "SC ENDING", ""];
       if (status === "4") return ["#ffdb00", "#151515", "SC", ""];
       if (status === "5") return ["#e31b23", "#fff", label, ""];
       if (status === "6") return ["#ffdb00", "#151515", "VSC", ""];
@@ -501,7 +502,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
     function startDemo(id) {
       const stages = [
         ["Inactive","1",""], ["FormationLap","1",""], ["Started","1",""],
-        ["Started","2",""], ["Started","4",""], ["Started","6",""],
+        ["Started","2",""], ["Started","4",""], ["Started","4","Safety Car Ending"], ["Started","6",""],
         ["Started","7",""], ["Started","2","Slippery surface"], ["Aborted","5",""],
         ["Inactive","5","Track closed"], ["Finished","1",""]
       ];
