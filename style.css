@@ -428,3 +428,13 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr) minma
 .series-picker #seriesFallback {font-size:24px;font-weight:bold;color:#ff4444;}
 #circuitLayout {justify-self:center;}
 @media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.65fr);} .series-picker {min-height:32px;padding:3px 10px 3px 3px;} .series-picker #seriesLogo {height:25px;} .series-picker #seriesFallback {font-size:16px;}}
+
+/* Central circuit outline replaces the flag graphic; retain session timing below. */
+header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
+#flagPanel {width:100%;min-height:0;aspect-ratio:auto;clip-path:none;background:none;color:#fff;padding:0;gap:5px;}
+#flagPanel #circuitLayout {display:block;width:min(100%,220px);max-width:none;height:100px;color:#fff;}
+#flagPanel #circuitLayout[hidden] {display:none;}
+#flagPanel #circuitLayout:not([hidden]) + #flagPanelStatus {display:none;}
+#flagPanel #nextCountdown {color:#fff;}
+.race {align-items:center;}
+@media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.75fr);} #flagPanel #circuitLayout {height:70px;} }
