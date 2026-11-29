@@ -416,3 +416,15 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax
 .driver {grid-template-columns:minmax(0,10fr) minmax(0,10fr) minmax(0,9fr) minmax(0,10fr) minmax(0,20fr) minmax(0,7fr) minmax(0,28fr) minmax(0,22fr);}
 .display.race-timing .driver {grid-template-columns:minmax(0,7fr) minmax(0,7fr) minmax(0,9fr) minmax(0,8fr) minmax(0,14fr) minmax(0,6fr) minmax(0,14fr) minmax(0,19fr) minmax(0,14fr) minmax(0,18fr);}
 .pit-count {font-size:0.75em;font-variant-numeric:tabular-nums;color:#ddd;}
+
+/* Header sequence: brand, venue, circuit, series logo selector */
+header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.65fr);}
+.series-picker {position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;width:100%;max-width:120px;min-height:40px;padding:5px 14px 5px 6px;justify-self:end;border:1px solid #333;border-radius:5px;}
+.series-picker::after {content:"▾";position:absolute;right:5px;color:#aaa;font-size:12px;pointer-events:none;}
+.series-picker:focus-within {outline:2px solid #aaa;outline-offset:2px;}
+.series-picker #seriesLogo {width:100%;height:32px;object-fit:contain;}
+.series-picker #seriesLogo[hidden],.series-picker #seriesFallback[hidden] {display:none;}
+.series-picker #timingSeries {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.series-picker #seriesFallback {font-size:24px;font-weight:bold;color:#ff4444;}
+#circuitLayout {justify-self:center;}
+@media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.65fr);} .series-picker {min-height:32px;padding:3px 10px 3px 3px;} .series-picker #seriesLogo {height:25px;} .series-picker #seriesFallback {font-size:16px;}}
