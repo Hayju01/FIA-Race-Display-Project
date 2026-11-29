@@ -460,7 +460,7 @@
       if (open) trackerStage.append(circuitButton,caption);
       else {
         panel.prepend(circuitButton);
-        byId("lap").after(caption);
+        panel.closest(".race").append(caption);
       }
       circuitButton.setAttribute("aria-expanded",String(open));
       circuitButton.setAttribute("aria-label",open ? "Return to timing table" : "Open driver tracker");
@@ -553,6 +553,31 @@
       if (svg.getAttribute("viewBox") !== view) svg.setAttribute("viewBox",view);
     }
 
+    let captionFrame = 0;
+    function alignCompactCaption() {
+      if (captionFrame) return;
+      captionFrame = requestAnimationFrame(() => {
+        captionFrame = 0;
+        const caption = byId("mapPositionLabel"), lap = byId("lap");
+        const section = lap.closest(".race");
+        if (caption.parentElement !== section || !caption.textContent) {
+          section.style.removeProperty("--compact-scale");
+          return;
+        }
+        const bounds = section.getBoundingClientRect();
+        const lapBox = lap.getBoundingClientRect();
+        const y = lapBox.height ? lapBox.top + lapBox.height / 2 : bounds.bottom - 14;
+        section.style.setProperty("--caption-y", (y - bounds.top) + "px");
+        const svg = byId("circuitLayout");
+        const height = svg.clientHeight;
+        if (height) {
+          const space = y - caption.offsetHeight / 2 - 3 - svg.getBoundingClientRect().top;
+          section.style.setProperty("--compact-scale", Math.min(1, Math.max(.1,space / height)));
+        }
+      });
+    }
+    window.addEventListener("resize",alignCompactCaption);
+
     function renderCircuit(session) {
       const svg = byId("circuitLayout"), path = byId("circuitOutline"), title = byId("circuitTitle");
       if (!svg || !path || !title) return;
@@ -569,6 +594,7 @@
       }
       fitTracker(svg,path,d);
       drawDriverDots(path, byId("circuitDrivers"), geometry);
+      alignCompactCaption();
     }
 
     function isRetired(timing) {
