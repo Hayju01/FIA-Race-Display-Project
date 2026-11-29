@@ -398,3 +398,10 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 .driver > * {min-width:0;text-align:center;}
 .driver > span:last-child {text-align:center;}
 @media(max-width:600px){.driver {column-gap:clamp(3px,1.2vw,8px);}}
+
+/* Compact team logo column */
+.driver {grid-template-columns:minmax(0,10fr) minmax(0,10fr) minmax(0,9fr) minmax(0,10fr) minmax(0,20fr) minmax(0,28fr) minmax(0,22fr);}
+.display.race-timing .driver {grid-template-columns:minmax(0,7fr) minmax(0,7fr) minmax(0,9fr) minmax(0,8fr) minmax(0,14fr) minmax(0,14fr) minmax(0,19fr) minmax(0,14fr) minmax(0,18fr);}
+.team-logo {display:flex;align-items:center;justify-content:center;color:#888;}
+.team-logo img {display:block;width:100%;max-width:52px;height:clamp(18px,3.4vw,32px);object-fit:contain;}
+@media(max-width:600px){.team-logo img {height:20px;max-width:32px;}.display.race-timing .driver {column-gap:3px;}.display.race-timing .headings span {font-size:clamp(7px,1.8vw,10px);}}
