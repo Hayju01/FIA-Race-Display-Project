@@ -12,27 +12,17 @@
     if (!picker.id) {
       picker.id = "timingSeries";
       picker.setAttribute("aria-label", "Timing series");
-      picker.add(new Option("Formula 1", "F1"));
-      picker.add(new Option("Formula 2", "F2"));
+      picker.add(new Option("F1", "F1"));
+      picker.add(new Option("F2", "F2"));
       byId("connection").before(picker);
     }
 
-    function syncSeriesLogo() {
-      const logo = byId("seriesLogo"), fallback = byId("seriesFallback");
-      if (!logo || !fallback) return;
-      const series = picker.value === "F2" ? "F2" : "F1";
-      const url = series === "F2"
-        ? "https://upload.wikimedia.org/wikipedia/commons/6/64/FIA_Formula_2_Championship_logo_%282026%29.svg"
-        : "https://upload.wikimedia.org/wikipedia/commons/2/2d/Formula_One_logo.svg";
-      fallback.textContent = series;
-      logo.hidden = true;
-      fallback.hidden = false;
-      logo.onload = () => { logo.hidden = false; fallback.hidden = true; };
-      logo.onerror = () => { logo.hidden = true; fallback.hidden = false; };
-      logo.src = url;
+    function syncSeriesLabel() {
+      const label = byId("seriesFallback");
+      if (label) label.textContent = picker.value;
     }
-    picker.addEventListener("change", syncSeriesLogo);
-    syncSeriesLogo();
+    picker.addEventListener("change", syncSeriesLabel);
+    syncSeriesLabel();
 
     let generation = 0;
     let demoMode = false, demoTimer, demoNextStart = 0;
