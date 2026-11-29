@@ -375,8 +375,8 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 #flagPanel[data-pattern="pattern"] > span,#flagPanel[data-pattern="pattern"] > #nextCountdown:not(:empty) {background:#080a0c;color:#fff;padding:3px 6px;border-radius:3px;}
 
 /* Race-only last lap and lap delta columns */
-.display.race-timing .driver {grid-template-columns:7% 7% 13% 12% 17% 14% 17% 13%;}
+.display.race-timing .driver {grid-template-columns:7% 7% 13% 12% 17% 14% 13% 17%;}
 .display.race-timing .driver:not(.headings) {font-size:clamp(14px,2.3vw,28px);}
 .display.race-timing .last-lap-delta.position-up {color:#65f69a;}
 .display.race-timing .last-lap-delta.position-down {color:#ff4444;}
-@media(max-width:600px){.display.race-timing .driver {grid-template-columns:7% 8% 12% 12% 17% 14% 17% 13%;padding:10px 4px;}.display.race-timing .driver:not(.headings){font-size:clamp(10px,2.8vw,16px);}.display.race-timing .headings span {font-size:clamp(8px,2vw,11px);}.display.race-timing .tyre {width:20px;height:20px;font-size:10px;border-width:2px;}.display.race-timing .tyre-age{font-size:9px;}}
+@media(max-width:600px){.display.race-timing .driver {grid-template-columns:7% 8% 12% 12% 17% 14% 13% 17%;padding:10px 4px;}.display.race-timing .driver:not(.headings){font-size:clamp(10px,2.8vw,16px);}.display.race-timing .headings span {font-size:clamp(8px,2vw,11px);}.display.race-timing .tyre {width:20px;height:20px;font-size:10px;border-width:2px;}.display.race-timing .tyre-age{font-size:9px;}}
