@@ -212,6 +212,23 @@
       return {};
     }
 
+    function flagAppearance(isReady, ended, track, label) {
+      const neutral = ["#242830", "#ffffff", "AWAITING TRACK STATUS", ""];
+      if (!isReady) return neutral;
+      if (ended) return ["repeating-conic-gradient(#fff 0% 25%, #080a0c 0% 50%) 0 0 / 30px 30px", "#fff", "SESSION ENDED", "pattern"];
+      const status = String(track?.Status || "");
+      const message = String(track?.Message || "").toLowerCase();
+      if (/slippery|oil on track|surface flag/.test(message)) return ["repeating-linear-gradient(90deg,#ffdb00 0 20px,#ed2525 20px 40px)", "#fff", "SLIPPERY SURFACE", "pattern"];
+      if (/track closed|pit exit closed/.test(message)) return ["#e31b23", "#fff", "TRACK CLOSED", ""];
+      if (status === "1") return ["#35d05b", "#07140a", label, ""];
+      if (status === "2") return ["#ffdb00", "#151515", label, ""];
+      if (status === "4") return ["#ffdb00", "#151515", "SC", ""];
+      if (status === "5") return ["#e31b23", "#fff", label, ""];
+      if (status === "6") return ["#ffdb00", "#151515", "VSC", ""];
+      if (status === "7") return ["#ffdb00", "#151515", "VSC ENDING", ""];
+      return neutral;
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
       const race = session.Type === "Race";
@@ -248,9 +265,11 @@
       byId("flag").style.background = flag[1];
       byId("flag").style.color = flag[2];
       if (byId("flagPanel") && byId("flagPanelStatus")) {
-        byId("flagPanelStatus").textContent = ready ? (phase.flag || flag[0]) : "AWAITING TRACK STATUS";
-        byId("flagPanel").style.background = ready ? flag[1] : "#242830";
-        byId("flagPanel").style.color = ready ? flag[2] : "#aaaaaa";
+        const [background, colour, label, pattern] = flagAppearance(ready, ended, live.TrackStatus, phase.flag || flag[0]);
+        byId("flagPanelStatus").textContent = label;
+        byId("flagPanel").style.background = background;
+        byId("flagPanel").style.color = colour;
+        byId("flagPanel").dataset.pattern = pattern;
       }
 
       document.querySelector(".headings").replaceChildren(
@@ -431,7 +450,7 @@ lines[key] = {
               SessionInfo: { Key: session, Name: snapshot.racedetailsfeed?.[1]?.Session || session, Type: session,
                 Meeting: { Key: snapshot.racedetailsfeed?.[1]?.Round || "F2", Name: snapshot.racedetailsfeed?.[1]?.Race || "Formula 2" } },
 WeatherData: { TrackTemp: snapshot.weatherfeed?.[1]?.tracktemp, AirTemp: snapshot.weatherfeed?.[1]?.airtemp },
-TrackStatus: { Status: String(snapshot.trackfeed?.[1]?.Value || "") },
+TrackStatus: { Status: String(snapshot.trackfeed?.[1]?.Value || ""), Message: snapshot.trackfeed?.[1]?.Message },
 SessionStatus: { Status: snapshot.sessionfeed?.[1]?.Value },
 ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
               DriverList: drivers,
