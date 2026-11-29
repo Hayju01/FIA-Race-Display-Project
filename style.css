@@ -454,3 +454,6 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 #flagPanel #circuitLayout {width:min(100%,340px);height:160px;}
 #circuitDrivers circle {stroke:#111;stroke-width:.8;}
 @media(max-width:600px){.race {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);} #flagPanel #circuitLayout {height:105px;}}
+
+#mapPositionLabel {color:#aaa;font-size:clamp(8px,1.2vw,11px);letter-spacing:.04em;text-align:center;}
+#mapPositionLabel:empty {display:none;}
