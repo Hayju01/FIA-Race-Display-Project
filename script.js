@@ -103,7 +103,7 @@
       const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
         if (byId("nextVenue")) byId("nextVenue").textContent = "";
-        byId("nextSession").textContent = scheduleLoading ? "Loading schedule…" : scheduleError ? "Schedule unavailable" : "No confirmed session";
+        byId("nextSession").textContent = scheduleError ? "Schedule unavailable" : "";
         byId("nextDate").textContent = ""; byId("nextCountdown").textContent = ""; return;
       }
       if (byId("nextVenue")) byId("nextVenue").textContent = next.race || "";
@@ -638,7 +638,7 @@
 
       if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
         if (byId("currentVenue")) byId("currentVenue").textContent = session.Meeting?.Name || session.Meeting?.Location || "";
-        byId("currentSession").textContent = session.Name || session.Type || "Awaiting session";
+        byId("currentSession").textContent = session.Name || session.Type || "";
         byId("currentStatus").textContent = ended ? "SESSION ENDED" : phase.status === "RACE UNDERWAY" ? "" : phase.status || state?.toUpperCase() || "";
         byId("raceName").textContent = session.Meeting?.Name || title;
       } else {
@@ -688,8 +688,8 @@
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
         return cell;
       }));
-      byId("trackTemp").textContent = `TRACK ${immediate.WeatherData?.TrackTemp ?? "—"}°C`;
-      byId("airTemp").textContent = `AIR ${immediate.WeatherData?.AirTemp ?? "—"}°C`;
+      byId("trackTemp").textContent = String(immediate.WeatherData?.TrackTemp ?? "").trim() ? `TRACK ${immediate.WeatherData.TrackTemp}°C` : "";
+      byId("airTemp").textContent = String(immediate.WeatherData?.AirTemp ?? "").trim() ? `AIR ${immediate.WeatherData.AirTemp}°C` : "";
       byId("delayStatus").textContent = settings.delay ? `DELAY ${settings.delay}s` : "DELAY OFF";
 
       const list = byId("drivers");
