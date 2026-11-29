@@ -329,3 +329,14 @@ header #timingSeries { font-size:24px; font-weight:700; }
 .position-change .position-arrow { font-size:inherit; }
 .headings > span:nth-child(2) { text-align:center; }
 @media (max-width:600px) { .driver { grid-template-columns: 9% 11% 19% 17% 25% 19%; } .position-change { font-size:0.65em; } .tyre-cell {gap:3px;} }
+
+/* Race header: current session | race | next session */
+.race {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:center;padding:14px 0;}
+.race h2 {margin:0;}
+#raceName {text-align:center;font-size:clamp(18px,3vw,30px);overflow-wrap:anywhere;}
+.race-current,.race-next {min-width:0; font-size:clamp(11px,1.8vw,16px);}
+.race-next {text-align:right;}
+#currentSession,#nextSession {font-weight:700;}
+#currentStatus,#nextDate,.next-label {color:#aaa;font-size:.8em;}
+#lap,body.fullscreen-mode #lap {font-size:clamp(14px,2.3vw,24px);white-space:normal;}
+#nextCountdown {color:#65f69a;font-variant-numeric:tabular-nums;font-weight:700;}
