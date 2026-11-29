@@ -411,3 +411,8 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax
 #circuitLayout {width:min(100%,115px);height:auto;justify-self:end;color:#e6e6e6;}
 #circuitLayout[hidden] {visibility:hidden;display:block;}
 @media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,.65fr);gap:5px;} header > span,header #timingSeries {font-size:clamp(10px,3vw,20px);} header #raceName {font-size:clamp(12px,3.3vw,22px);} #circuitLayout {max-width:70px;}}
+
+/* Pit-stop count column after tyres */
+.driver {grid-template-columns:minmax(0,10fr) minmax(0,10fr) minmax(0,9fr) minmax(0,10fr) minmax(0,20fr) minmax(0,7fr) minmax(0,28fr) minmax(0,22fr);}
+.display.race-timing .driver {grid-template-columns:minmax(0,7fr) minmax(0,7fr) minmax(0,9fr) minmax(0,8fr) minmax(0,14fr) minmax(0,6fr) minmax(0,14fr) minmax(0,19fr) minmax(0,14fr) minmax(0,18fr);}
+.pit-count {font-size:0.75em;font-variant-numeric:tabular-nums;color:#ddd;}
