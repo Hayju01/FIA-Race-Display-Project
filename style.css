@@ -318,7 +318,7 @@ header label {display:block;position:absolute;width:1px;height:1px;overflow:hidd
 .bottom-controls > button { min-width:0 !important; max-width:100%; height:44px; padding:4px !important; white-space:normal; }
 .bottom-controls > .settings > summary { height:44px; display:flex; align-items:center; justify-content:center; padding:4px; cursor:pointer; }
 .bottom-controls { position:relative; }
-.bottom-controls > .settings[open] { display:block; grid-column:1 / -1; grid-row:2; padding:12px; }
+.bottom-controls > .settings[open] { display:block; grid-column:1 / -1; grid-row:2; padding:4px 8px; }
 .bottom-controls > .settings[open] > summary { position:absolute; top:0; left:0; width:calc((100% - 16px) / 3.65); background:#171a1f; border:1px solid #333; border-radius:7px; }
 
 header #timingSeries { font-size:24px; font-weight:700; }
@@ -482,6 +482,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 .quick-delay button {min-width:24px;min-height:24px;width:auto;margin:0;padding:0;background:transparent;border:0;color:inherit;font:inherit;touch-action:manipulation;}
 .quick-delay button:focus-visible {outline:1px solid currentColor;}
 
-.settings[open] > .setting {align-items:center;justify-content:center;text-align:center;}
+.settings[open] > .setting {align-items:center;justify-content:center;text-align:center;padding:4px;gap:4px;min-height:30px;box-sizing:border-box;}
+.settings[open] #driverCount {padding:4px 8px;min-height:30px;}
 .settings[open] #tvDelay {width:min(100%,24rem);}
 .settings[open] #f2DebugLog {text-align:left;}
