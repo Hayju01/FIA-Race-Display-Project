@@ -13,7 +13,7 @@
 <body>
 <div class="display">
 
-  <header>
+  <header data-section="header" aria-label="Header">
     <span>RACE DISPLAY</span>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
@@ -27,7 +27,7 @@
     <small hidden>F1 TIMING</small>
   </header>
 
-  <div class="race">
+  <div class="race" data-section="sessions" role="region" aria-label="Sessions">
     <div class="race-current">
       <div class="next-label">CURRENT SESSION</div>
       <div id="currentSession">Awaiting session</div>
@@ -46,10 +46,10 @@
     <div id="mapPositionLabel"></div>
   </div>
 
-  <div id="flag">AWAITING TRACK STATUS</div>
+  <div id="flag" data-section="track-status" role="region" aria-label="Track status">AWAITING TRACK STATUS</div>
 
-  <div id="trackerStage" hidden></div>
-  <div class="driver headings">
+  <div id="trackerStage" data-section="timing" role="region" aria-label="Driver tracker" hidden></div>
+  <div class="driver headings" data-section="timing">
     <span>POS</span>
     <span>±</span>
     <span>TEAM</span>
@@ -60,22 +60,22 @@
     <span>GAP</span>
   </div>
 
-  <div id="drivers"></div>
+  <div id="drivers" data-section="timing" role="region" aria-label="Timing"></div>
 
-  <footer>
+  <footer data-section="delay" role="group" aria-label="TV delay">
     <div class="quick-delay">
       <button type="button" aria-label="Decrease TV delay by one second" onclick="adjustDelay(-1)">−1</button>
       <span id="delayStatus">DELAY 30s</span>
       <button type="button" aria-label="Increase TV delay by one second" onclick="adjustDelay(1)">+1</button>
     </div>
   </footer>
-<div class="bottom-controls">
+<div class="bottom-controls" data-section="controls" role="group" aria-label="Settings, connection and full screen">
   <button id="fullscreen"
     onclick="toggleFullscreen()">
     ⛶ Full screen
   </button>
 
-  <details class="settings">
+  <details class="settings" data-section="settings" aria-label="Settings">
     <summary>⚙ Settings</summary>
     <div class="setting">
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center">
@@ -122,7 +122,7 @@
     <span id="connection" style="color:inherit;margin:0;font-size:inherit">Connecting...</span> · ↻
   </button>
 </div>
-  <div role="contentinfo" aria-label="Site disclaimer" style="margin:1rem auto 0;max-width:85ch;color:#aaa;font-size:.8rem;line-height:1.5;text-align:center">
+  <div data-section="disclaimer" role="contentinfo" aria-label="Site disclaimer" style="margin:1rem auto 0;max-width:85ch;color:#aaa;font-size:.8rem;line-height:1.5;text-align:center">
     Race Display is an unofficial fan project independent of the Formula 1 companies, the FIA, the FIA Formula 2 Championship and the teams shown.
     Formula One Licensing B.V. owns the trade marks F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks.
   </div>
