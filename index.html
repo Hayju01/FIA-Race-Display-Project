@@ -5,9 +5,9 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>FIA Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261129-31">
+  <link rel="stylesheet" href="style.css?v=20261129-32">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261129-31" defer></script>
+  <script src="script.js?v=20261129-32" defer></script>
 </head>
 
 <body>
@@ -17,7 +17,6 @@
     <span>FIA RACE DISPLAY</span>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
-    <svg id="circuitLayout" viewBox="0 0 160 100" role="img" aria-labelledby="circuitTitle" hidden><title id="circuitTitle">Circuit layout unavailable</title><path id="circuitOutline" d="" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
     <div class="series-picker">
       <span id="seriesFallback" aria-hidden="true">F1</span>
       <img id="seriesLogo" alt="" hidden>
@@ -36,8 +35,8 @@
       <div id="currentStatus"></div>
       <div id="lap"></div>
     </div>
-    <div class="race-flag" aria-label="Track flag and next session countdown">
-      <div class="flag-pole"><div id="flagPanel"><span id="flagPanelStatus">AWAITING TRACK STATUS</span><div id="nextCountdown"></div></div></div>
+    <div class="race-flag" aria-label="Circuit layout and session countdown or lap counter">
+      <div id="flagPanel"><svg id="circuitLayout" viewBox="0 0 160 100" role="img" aria-labelledby="circuitTitle" hidden><title id="circuitTitle">Circuit layout unavailable</title><path id="circuitOutline" d="" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="flagPanelStatus">AWAITING TRACK STATUS</span><div id="nextCountdown"></div></div>
     </div>
     <div class="race-next">
       <div class="next-label">NEXT SESSION</div>
