@@ -435,7 +435,7 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 #flagPanel #circuitLayout {display:block;width:min(100%,220px);max-width:none;height:100px;color:#fff;}
 #flagPanel #circuitLayout[hidden] {display:none;}
 #flagPanel #circuitLayout:not([hidden]) + #flagPanelStatus {display:none;}
-#flagPanel #nextCountdown {color:#fff;}
+#flagPanel #nextCountdown {color:#aaa;}
 .race {align-items:center;}
 @media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.75fr);} #flagPanel #circuitLayout {height:70px;} }
 
