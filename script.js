@@ -18,6 +18,7 @@
     }
 
     let generation = 0;
+    let demoMode = false, demoTimer, demoNextStart = 0;
     let socket = null;
     let f2 = null;
     let retryTimer;
@@ -92,7 +93,7 @@
     }
     function updateNextSession() {
       if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
-      const now = Date.now(), next = nextSessionAfter(schedule,now);
+      const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
         byId("nextSession").textContent = scheduleLoading ? "Loading schedule…" : scheduleError ? "Schedule unavailable" : "No confirmed session";
         byId("nextDate").textContent = ""; byId("nextCountdown").textContent = ""; return;
@@ -243,7 +244,7 @@
       const state = live.SessionStatus?.Status;
       const ended = ["Finished", "Finalised", "Ends"].includes(state);
       const title = picker.value + " TIMING";
-      const phase = racePhase(picker.value, race, state, String(live.TrackStatus?.Status || ""));
+      const phase = racePhase(demoMode ? "F1" : picker.value, race, state, String(live.TrackStatus?.Status || ""));
       const sessionKey = [picker.value, session.Meeting?.Key, session.Key].join("/");
       if (previousSession !== sessionKey) {
         previousSession = sessionKey;
@@ -496,8 +497,42 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       }
     }
 
+    // Local sample data only: no real timing connection is used in demo mode.
+    function startDemo(id) {
+      const stages = [
+        ["Inactive","1",""], ["FormationLap","1",""], ["Started","1",""],
+        ["Started","2",""], ["Started","4",""], ["Started","6",""],
+        ["Started","7",""], ["Started","2","Slippery surface"], ["Aborted","5",""],
+        ["Inactive","5","Track closed"], ["Finished","1",""]
+      ];
+      let tick = 0;
+      demoNextStart = Date.now() + 300000;
+      const compounds = ["SOFT","MEDIUM","HARD","INTERMEDIATE","WET"];
+      function step() {
+        if (!demoMode || id !== generation) return;
+        const [state, track, message] = stages[tick % stages.length];
+        const drivers = {}, lines = {}, tyres = {};
+        for (let i = 0; i < 22; i++) {
+          const key = "demo-" + i, pos = (i + tick) % 22 + 1;
+          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
+          lines[key] = {Position:pos,GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
+          tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
+        }
+        immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:"DEMO CIRCUIT"}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
+        live = {DriverList:drivers,TimingData:{Lines:lines},TimingAppData:{Lines:tyres},LapCount:{CurrentLap:Math.min(57,tick+1),TotalLaps:57},SessionStatus:{Status:state},TrackStatus:{Status:track,Message:message}};
+        ready = true;
+        if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
+        render(); updateNextSession();
+        status("DEMO MODE — no live data","#ffda44");
+        tick++;
+        demoTimer = setTimeout(step,5000);
+      }
+      step();
+    }
+
     function connect() {
       const id = ++generation;
+      clearTimeout(demoTimer);
       clearTimeout(retryTimer);
       clearTimeout(pollTimer);
       socket?.close();
@@ -513,11 +548,17 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       positions.clear();
       changes.clear();
       render();
+      if (demoMode) { startDemo(id); return; }
       status(`Connecting to ${picker.value}…`, "orange");
       if (picker.value === "F2") connectF2(id);
       else connectF1(id);
     }
 
+    const demoToggle = byId("demoToggle");
+    if (demoToggle) {
+      demoToggle.checked = false;
+      demoToggle.addEventListener("change", () => { demoMode = demoToggle.checked; connect(); if (!demoMode) loadSchedule(); });
+    }
     window.connectLive = connect;
     picker.addEventListener("change", connect);
     picker.addEventListener("change", loadSchedule);
