@@ -338,7 +338,7 @@
         const pos = Number(timing.Position);
         const old = positions.get(key);
         if (old !== undefined && old !== pos) {
-          changes.set(key, { up: pos < old, delta: old - pos, expires: now + 5000 });
+          changes.set(key, { up: pos < old, delta: old - pos });
         }
         positions.set(key, pos);
         if (index >= settings.drivers) return;
@@ -349,10 +349,9 @@
         position.append(span(pos));
         const positionChange = span("—", "position-change");
         const move = changes.get(key);
-        if (move && move.expires > now) {
+        if (move) {
           const arrow = span((move.up ? "▲ " : "▼ ") + Math.abs(move.delta),
             "position-arrow position-" + (move.up ? "up" : "down"));
-          arrow.dataset.expires = move.expires;
           arrow.title = `${Math.abs(move.delta)} position${Math.abs(move.delta) === 1 ? "" : "s"} ${move.up ? "gained" : "lost"}`;
           positionChange.replaceChildren(arrow);
         }
@@ -631,9 +630,6 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
     setInterval(() => {
       processBuffer();
       updateClock();
-      document.querySelectorAll(".position-arrow").forEach(arrow => {
-        if (Number(arrow.dataset.expires) <= Date.now()) arrow.parentElement.textContent = "—";
-      });
     }, 250);
 
     setDelay(settings.delay);
