@@ -343,7 +343,7 @@
 
       if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
         byId("currentSession").textContent = session.Name || "Awaiting session";
-        byId("currentStatus").textContent = ended ? "SESSION ENDED" : phase.status || state?.toUpperCase() || "";
+        byId("currentStatus").textContent = ended ? "SESSION ENDED" : phase.status === "RACE UNDERWAY" ? "" : phase.status || state?.toUpperCase() || "";
         byId("raceName").textContent = session.Meeting?.Name || title;
       } else {
         const headerStatus = document.querySelector("header small");
