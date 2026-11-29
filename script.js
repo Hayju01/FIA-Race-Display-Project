@@ -923,6 +923,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       ];
       let tick = 0;
       demoNextStart = Date.now() + 300000;
+      const demoTeamColours = ["80A8FF","3861DC","16946F","50DFCF","FF4646","FF922B","EC87CB","F2F2F2","B9E545","42B6F5","B19DD6"];
       const compounds = ["SOFT","MEDIUM","HARD","INTERMEDIATE","WET"];
       function step() {
         if (!demoMode || id !== generation) return;
@@ -930,7 +931,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const drivers = {}, lines = {}, tyres = {};
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = i === 0 ? 1 : 2 + (i - 1 + tick) % 21;
-          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
+          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:demoTeamColours[i % demoTeamColours.length]};
           lines[key] = {Position:pos,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
