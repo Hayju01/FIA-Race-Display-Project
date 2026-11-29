@@ -489,7 +489,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 
 /* Compact timing column titles between the status bar and the first driver. */
 .display .driver.headings {margin-top:2px;padding-block:3px;line-height:1.1;color:#fff;}
-.display .driver.headings > span {color:#fff;transform:translateY(2px);}
+.display .driver.headings > span {color:#fff;transform:translateY(4px);}
 #drivers > .driver:first-child {margin-top:1px;}
 
 
