@@ -102,10 +102,12 @@
       if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
       const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
+        if (byId("nextVenue")) byId("nextVenue").textContent = "";
         byId("nextSession").textContent = scheduleLoading ? "Loading schedule…" : scheduleError ? "Schedule unavailable" : "No confirmed session";
         byId("nextDate").textContent = ""; byId("nextCountdown").textContent = ""; return;
       }
-      byId("nextSession").textContent = next.race + " — " + next.name;
+      if (byId("nextVenue")) byId("nextVenue").textContent = next.race || "";
+      byId("nextSession").textContent = next.name;
       byId("nextDate").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short"}).format(next.start) + " " +
         new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(next.start) + " UK";
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
@@ -635,7 +637,8 @@
       }
 
       if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
-        byId("currentSession").textContent = session.Name || "Awaiting session";
+        if (byId("currentVenue")) byId("currentVenue").textContent = session.Meeting?.Location || session.Meeting?.Name || "";
+        byId("currentSession").textContent = session.Name || session.Type || "Awaiting session";
         byId("currentStatus").textContent = ended ? "SESSION ENDED" : phase.status === "RACE UNDERWAY" ? "" : phase.status || state?.toUpperCase() || "";
         byId("raceName").textContent = session.Meeting?.Name || title;
       } else {
