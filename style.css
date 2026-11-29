@@ -477,5 +477,7 @@ body.fullscreen-mode #trackerStage #circuitLayout {flex:0 1 auto;min-height:0;he
 #flag.session-ended {background:repeating-conic-gradient(#fff 0% 25%,#101010 0% 50%) 0 0 / 24px 24px !important;color:#fff !important;isolation:isolate;position:relative;}
 #flag.session-ended::before {content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:16ch;height:1.6em;background:#101010;border-radius:3px;}
 
-.quick-delay {display:inline-flex;align-items:center;gap:5px;margin-inline:auto;}
-.quick-delay button {min-width:32px;min-height:32px;width:auto;margin:0;padding:2px 5px;font-size:13px;touch-action:manipulation;}
+footer:has(.quick-delay) {padding:2px 0;}
+.quick-delay {display:inline-flex;align-items:center;gap:1px;margin-inline:auto;color:#aaa;font:normal 11px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;}
+.quick-delay button {min-width:24px;min-height:24px;width:auto;margin:0;padding:0;background:transparent;border:0;color:inherit;font:inherit;touch-action:manipulation;}
+.quick-delay button:focus-visible {outline:1px solid currentColor;}
