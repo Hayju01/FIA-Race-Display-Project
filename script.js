@@ -283,7 +283,7 @@
       }
 
       document.querySelector(".display").classList.toggle("race-timing", race);
-      const headings = race ? ["POS", "±", "DRIVER", "TYRE", "LAST LAP", "GAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"];
+      const headings = race ? ["POS", "±", "DRIVER", "TYRE", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
@@ -310,7 +310,7 @@
           const row = document.createElement("div");
           row.className = "driver";
           row.append(span(i, "position-cell"), span("—", "position-change"), span("—"), span("—", "tyre-cell"));
-          if (race) row.append(span("—", "lap-time"), span("—", "gap-time"));
+          if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           else row.append(span("—", "lap-time"), span("—", "gap-time"));
           list.append(row);
@@ -371,7 +371,7 @@
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
         row.append(position, positionChange, name, tyreCell);
-        if (race) row.append(span(timing.LastLapTime?.Value || "—", "lap-time"), span(gap, "gap-time"));
+        if (race) row.append(span(gap, "gap-time"), span(timing.LastLapTime?.Value || "—", "lap-time"));
         if (race) {
           const delta = lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
           const cell = span(delta, "gap-time last-lap-delta");
