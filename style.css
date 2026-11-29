@@ -361,3 +361,8 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 .race-flag #nextCountdown {font-size:clamp(14px,2.2vw,22px);line-height:1.1;white-space:nowrap;}
 .race-flag #nextCountdown:empty {display:none;}
 @media(max-width:600px){.race {gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);} .flag-pole {min-height:40px;} #flagPanel {min-height:38px;padding:5px 9px 5px 3px;} .race-flag #nextCountdown {font-size:clamp(10px,3vw,16px);white-space:normal;}}
+
+/* Larger flag with a recognisable rectangular proportion */
+.flag-pole {width:min(100%,240px);min-height:92px;}
+#flagPanel {min-height:86px;aspect-ratio:2 / 1;}
+@media(max-width:600px){.flag-pole {min-height:60px;} #flagPanel {min-height:56px;aspect-ratio:1.65 / 1;}}
