@@ -514,7 +514,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 /* Reserve each session field's space across loading, live and finished states. */
 .race[data-section="sessions"] {height:204px;flex-shrink:0;padding-block:6px;grid-template-rows:minmax(0,1fr);}
 .race-current,.race-next {display:grid;height:100%;row-gap:0;align-items:center;}
-.race-current {grid-template-rows:11.3636% minmax(1.25em,max-content) minmax(1.25em,max-content) minmax(2.45em,max-content) 1fr 17.0455%;}
+.race-current {grid-template-rows:11.3636% minmax(1.25em,max-content) minmax(1.25em,max-content) minmax(2.45em,max-content) 1em 1.25em minmax(1.6em,max-content) 1fr;}
 .race-next {grid-template-rows:11.3636% minmax(1.25em,max-content) minmax(1.25em,max-content) minmax(1.5em,max-content) minmax(1.5em,max-content) 1fr;}
 .race-current > :empty,.race-next > :empty {display:block;}
 .race-current > div,.race-next > div {min-width:0;min-height:0;max-height:100%;overflow:hidden;}
@@ -524,3 +524,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 /* Give session details more width while keeping the circuit centred. */
 .race[data-section="sessions"] {grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.2fr);}
 @media(max-width:600px){.race[data-section="sessions"] {grid-template-columns:minmax(0,1.15fr) minmax(0,1.2fr) minmax(0,1.15fr);}}
+
+.race-current > #currentStatus {grid-row:6;}
+.race-current > #lap {grid-row:7;}
+.race > .race-flag {align-self:start;}
