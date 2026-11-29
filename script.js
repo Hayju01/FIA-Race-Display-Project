@@ -72,7 +72,7 @@
       scheduleLoading = true; scheduleError = false; schedule = []; updateNextSession();
       async function getYear(y) {
         try {
-          const response = await fetch(`https://raw.githubusercontent.com/sportstimes/f1/main/_db/${series}/${y}.json`, {cache:"no-cache",signal:AbortSignal.timeout(8000)});
+          const response = await fetch(`https://raw.githubusercontent.com/sportstimes/f1/main/_db/${series}/${y}.json`, {cache:"no-cache",signal:typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(8000) : undefined});
           if (!response.ok) throw new Error("calendar unavailable");
           const data = await response.json();
           if (!Array.isArray(data.races)) throw new Error("invalid calendar");
@@ -91,6 +91,7 @@
       if (request === scheduleRequest) {scheduleLoading = false; updateNextSession();}
     }
     function updateNextSession() {
+      if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
       const now = Date.now(), next = nextSessionAfter(schedule,now);
       if (!next) {
         byId("nextSession").textContent = scheduleLoading ? "Loading schedule…" : scheduleError ? "Schedule unavailable" : "No confirmed session";
@@ -215,9 +216,16 @@
         changes.clear();
       }
 
-      byId("currentSession").textContent = session.Name || "Awaiting session";
-      byId("currentStatus").textContent = ended ? "SESSION ENDED" : state?.toUpperCase() || "—";
-      byId("raceName").textContent = session.Meeting?.Name || title;
+      if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
+        byId("currentSession").textContent = session.Name || "Awaiting session";
+        byId("currentStatus").textContent = ended ? "SESSION ENDED" : state?.toUpperCase() || "—";
+        byId("raceName").textContent = session.Meeting?.Name || title;
+      } else {
+        const headerStatus = document.querySelector("header small");
+        if (headerStatus) headerStatus.textContent = ended ? "SESSION ENDED" : title;
+        const heading = document.querySelector(".race h2");
+        if (heading) heading.textContent = [session.Meeting?.Name, session.Name].filter(Boolean).join(" — ") || title;
+      }
       const laps = live.LapCount || {};
       byId("lap").textContent = race && laps.CurrentLap != null
         ? `LAP ${laps.CurrentLap}/${laps.TotalLaps || "—"}`
