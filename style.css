@@ -499,3 +499,6 @@ footer:has(.quick-delay) {padding:2px 0;}
 #flagPanel #circuitLayout {transform-origin:center top;transform:scale(var(--compact-scale,1));}
 
 #drivers > .driver + .driver {margin-top:3px;}
+
+#drivers > .driver {padding-block:10px;}
+@media (max-width:600px) {#drivers > .driver {padding-block:7px;}}
