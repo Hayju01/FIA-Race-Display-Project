@@ -422,7 +422,7 @@
         const driver = drivers[key] || {};
         if (!/^[0-9a-f]{6}$/i.test(driver.TeamColour || "")) return;
         const el = document.createElementNS(svgNS,"circle");
-        el.setAttribute("cx",point[0]); el.setAttribute("cy",point[1]); el.setAttribute("r","4");
+        el.setAttribute("cx",point[0]); el.setAttribute("cy",point[1]); el.setAttribute("r",Number(rows[key]?.Position) === 1 ? "4.8" : "4");
         el.setAttribute("fill","#"+driver.TeamColour);
         if (Number(rows[key]?.Position) === 1) {
           el.style.filter = "brightness(1.55) drop-shadow(0 0 2px #" + driver.TeamColour + ")";
