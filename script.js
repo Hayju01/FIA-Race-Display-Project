@@ -637,7 +637,7 @@
       }
 
       if (byId("currentSession") && byId("currentStatus") && byId("raceName")) {
-        if (byId("currentVenue")) byId("currentVenue").textContent = session.Meeting?.Location || session.Meeting?.Name || "";
+        if (byId("currentVenue")) byId("currentVenue").textContent = session.Meeting?.Name || session.Meeting?.Location || "";
         byId("currentSession").textContent = session.Name || session.Type || "Awaiting session";
         byId("currentStatus").textContent = ended ? "SESSION ENDED" : phase.status === "RACE UNDERWAY" ? "" : phase.status || state?.toUpperCase() || "";
         byId("raceName").textContent = session.Meeting?.Name || title;
