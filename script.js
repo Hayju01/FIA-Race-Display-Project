@@ -671,6 +671,7 @@
 
       const flag = ended ? ["SESSION ENDED", "#242830", "#ffffff"]
         : flags[live.TrackStatus?.Status] || ["AWAITING TRACK STATUS", "#242830", "#aaaaaa"];
+      byId("flag").classList.toggle("session-ended", ended);
       byId("flag").textContent = phase.flag || flag[0];
       byId("flag").style.background = flag[1];
       byId("flag").style.color = flag[2];
@@ -713,7 +714,7 @@
         const seconds = Math.max(0, Math.ceil(
           (snapshotTime + settings.delay * 1000 - Date.now()) / 1000
         ));
-        if (!pitLabels.length && !(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
+        if (!ended && !pitLabels.length && !(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
         const slotCount = Number(settings.drivers) === 99 ? (ranked.length || 22) : Number(settings.drivers);
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
