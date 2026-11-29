@@ -281,7 +281,7 @@
       }
 
       document.querySelector(".display").classList.toggle("race-timing", race);
-      const headings = race ? ["POS", "±", "DRIVER", "TYRE", "LAST LAP", "BEST LAP", "LAP Δ", "GAP"] : ["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"];
+      const headings = race ? ["POS", "±", "DRIVER", "TYRE", "LAST LAP", "GAP", "BEST LAP", "LAP Δ"] : ["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
@@ -308,10 +308,8 @@
           const row = document.createElement("div");
           row.className = "driver";
           row.append(span(i, "position-cell"), span("—", "position-change"), span("—"), span("—", "tyre-cell"));
-          if (race) row.append(span("—", "lap-time"));
-          row.append(span("—", "lap-time"));
-          if (race) row.append(span("—", "gap-time"));
-          row.append(span("—", "gap-time"));
+          if (race) row.append(span("—", "lap-time"), span("—", "gap-time"));
+          row.append(span("—", "lap-time"), span("—", "gap-time"));
           list.append(row);
         }
         return;
@@ -370,7 +368,7 @@
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
         row.append(position, positionChange, name, tyreCell);
-        if (race) row.append(span(timing.LastLapTime?.Value || "—", "lap-time"));
+        if (race) row.append(span(timing.LastLapTime?.Value || "—", "lap-time"), span(gap, "gap-time"));
         row.append(lap);
         if (race) {
           const delta = lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -379,7 +377,7 @@
           else if (delta.startsWith("+") && delta !== "+0.000") cell.classList.add("position-down");
           row.append(cell);
         }
-        row.append(span(gap, "gap-time"));
+        if (!race) row.append(span(gap, "gap-time"));
         list.append(row);
       });
     }
