@@ -359,11 +359,15 @@
       byId("flag").style.background = flag[1];
       byId("flag").style.color = flag[2];
       if (byId("flagPanel") && byId("flagPanelStatus")) {
-        const [background, colour, label, pattern] = flagAppearance(ready, ended, live.TrackStatus, phase.flag || flag[0]);
+        const [background, , label] = flagAppearance(ready, ended, live.TrackStatus, phase.flag || flag[0]);
         byId("flagPanelStatus").textContent = label;
-        byId("flagPanel").style.background = background;
-        byId("flagPanel").style.color = colour;
-        byId("flagPanel").dataset.pattern = pattern;
+        const trackColour = label === "SLIPPERY SURFACE" ? "#ffdb00"
+          : ["#35d05b", "#ffdb00", "#e31b23"].includes(background) ? background : "#ffffff";
+        byId("circuitLayout").style.color = trackColour;
+        byId("flagPanelStatus").style.color = trackColour;
+        if (["SC ENDING", "VSC ENDING", "SLIPPERY SURFACE", "TRACK CLOSED"].includes(label)) {
+          byId("flag").textContent = label;
+        }
       }
 
       document.querySelector(".display").classList.toggle("race-timing", race);
