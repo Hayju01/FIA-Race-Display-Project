@@ -249,6 +249,33 @@
       return neutral;
     }
 
+    // Team logo references: 2026 F1 team assets and the official F2 teams page.
+    const f2Logos = {"Invicta Racing":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/invictaracing/2026invictaracinglogowhite.webp","Hitech":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/hitech/2026hitechlogowhite.webp","Campos Racing":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/camposracing/2026camposracinglogowhite.webp","DAMS Lucas Oil":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/damslucasoil/2026damslucasoillogowhite.webp","MP Motorsport":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/mpmotorsport/2026mpmotorsportlogowhite.webp","PREMA Racing":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/premaracing/2026premaracinglogowhite.webp","Rodin Motorsport":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/rodinmotorsport/2026rodinmotorsportlogowhite.webp","ART Grand Prix":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/artgrandprix/2026artgrandprixlogowhite.webp","AIX Racing":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/aixracing/2026aixracinglogowhite.webp","Van Amersfoort Racing":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/vanamersfoortracing/2026vanamersfoortracinglogowhite.webp","TRIDENT":"https://res.cloudinary.com/prod-f2f3/d_common:f2:fallback.webp/c_lfill,w_96/q_auto/v1770000000/common/f2/2026/trident/2026tridentlogowhite.webp"};
+    const f2Teams = {"1":"Invicta Racing","2":"Invicta Racing","3":"Hitech","4":"Hitech","5":"Campos Racing","6":"Campos Racing","7":"DAMS Lucas Oil","8":"DAMS Lucas Oil","9":"MP Motorsport","10":"MP Motorsport","11":"PREMA Racing","12":"PREMA Racing","14":"Rodin Motorsport","15":"Rodin Motorsport","16":"ART Grand Prix","17":"ART Grand Prix","20":"AIX Racing","21":"AIX Racing","22":"Van Amersfoort Racing","23":"Van Amersfoort Racing","24":"TRIDENT","25":"TRIDENT"};
+    const f1LogoTeams = ["Racing Bull","Red Bull Racing","Aston Martin","Mercedes","Ferrari","Mclaren","Alpine","Haas","Audi","Williams","Cadillac"];
+    function teamLogoInfo(driver, series, season) {
+      if (series === "F2") {
+        const team = driver.TeamName || (String(season || "").includes("2026") ? f2Teams[String(driver.RacingNumber)] : null);
+        return {team, url:f2Logos[team]};
+      }
+      const name = String(driver.TeamName || "").toLowerCase();
+      const file = f1LogoTeams.find(t=>name.includes(t.toLowerCase())) || (name.includes("red bull") ? "Red Bull Racing" : null);
+      return {team:driver.TeamName || file, url:file ? "https://raw.githubusercontent.com/teresakrchen/f1-team-logo-2026/main/" + encodeURIComponent(file + ".avif") : null};
+    }
+    function teamLogoCell(driver, series, season) {
+      const {team,url} = teamLogoInfo(driver,series,season);
+      const cell = span("—","team-logo");
+      if (team) cell.title = team;
+      if (!url) return cell;
+      const img = document.createElement("img");
+      img.alt = team || "Team";
+      img.src = url;
+      img.decoding = "async";
+      img.onerror = () => { cell.textContent = "—"; };
+      cell.replaceChildren(img);
+      return cell;
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
       const race = session.Type === "Race";
@@ -293,7 +320,7 @@
       }
 
       document.querySelector(".display").classList.toggle("race-timing", race);
-      const headings = race ? ["POS", "±", "DRIVER", "TYRE", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"];
+      const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
@@ -319,7 +346,7 @@
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
           row.className = "driver";
-          row.append(span(i, "position-cell"), span("—", "position-change"), span("—"), span("—", "tyre-cell"));
+          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—"), span("—", "tyre-cell"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           else row.append(span("—", "lap-time"), span("—", "gap-time"));
@@ -379,7 +406,7 @@
         if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
-        row.append(position, positionChange, name, tyreCell);
+        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell);
         if (race) row.append(span(gap, "gap-time"), span(timing.LastLapTime?.Value || "—", "lap-time"));
         if (race) {
           const delta = lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -470,7 +497,7 @@
               const name = driver?.TLA || driver?.BroadcastName || driver?.FullName;
               if (!name || !(Number(row.Number) > 0)) continue;
               const key = "F2-" + (driver.FullName || name);
-              drivers[key] = { Tla: name };
+              drivers[key] = { Tla: name, RacingNumber: driver.RacingNumber, TeamName: driver.TeamName };
               const stats = snapshot.statsfeed?.[1];
 const driverStats = Object.values(stats?.lines || stats || {}).find(stat =>
   driver.RacingNumber != null &&
@@ -485,7 +512,7 @@ lines[key] = {
 };
             }
             queue("__snapshot", {
-              SessionInfo: { Key: session, Name: snapshot.racedetailsfeed?.[1]?.Session || session, Type: session,
+              SessionInfo: { Key: session, Name: snapshot.racedetailsfeed?.[1]?.Session || session, Type: session, Season: snapshot.racedetailsfeed?.[1]?.Season,
                 Meeting: { Key: snapshot.racedetailsfeed?.[1]?.Round || "F2", Name: snapshot.racedetailsfeed?.[1]?.Race || "Formula 2" } },
 WeatherData: { TrackTemp: snapshot.weatherfeed?.[1]?.tracktemp, AirTemp: snapshot.weatherfeed?.[1]?.airtemp },
 TrackStatus: { Status: String(snapshot.trackfeed?.[1]?.Value || ""), Message: snapshot.trackfeed?.[1]?.Message },
@@ -525,7 +552,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const drivers = {}, lines = {}, tyres = {};
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = (i + tick) % 22 + 1;
-          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
+          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
           lines[key] = {Position:pos,GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
