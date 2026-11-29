@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1">
+  <title>FIA Race Display</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+<div class="display">
+
+  <header>
+    <span>FIA RACE DISPLAY</span>
+  <label for="timingSeries">Timing series</label>
+<select id="timingSeries">
+  <option value="F1">Formula 1</option>
+  <option value="F2">Formula 2</option>
+</select>
+    <small>F1 TIMING</small>
+  </header>
+
+  <div class="race">
+    <h2>F1 TIMING</h2>
+    <h2 id="lap">—</h2>
+  </div>
+
+  <div id="flag">AWAITING TRACK STATUS</div>
+
+  <div class="driver headings">
+    <span>POS</span>
+    <span>DRIVER</span>
+    <span>TYRE</span>
+    <span>BEST LAP</span>
+  </div>
+
+  <div id="drivers"></div>
+
+  <footer>
+    <span>TRACK —°C</span>
+    <span>AIR —°C</span>
+    <span>DELAY 30s</span>
+  </footer>
+<div class="bottom-controls">
+  <button id="fullscreen"
+    onclick="toggleFullscreen()">
+    ⛶ Full screen
+  </button>
+
+  <details class="settings">
+    <summary>⚙ Settings</summary>
+
+    <div class="setting">
+      <label for="driverCount">
+        Number of drivers
+      </label>
+
+      <select id="driverCount">
+        <option value="5">5 drivers</option>
+        <option value="10">10 drivers</option>
+        <option value="15">15 drivers</option>
+        <option value="99">All drivers</option>
+      </select>
+    </div>
+
+    <div class="setting">
+      <label for="tvDelay">
+        TV delay:
+        <span id="delayValue">30</span>s
+      </label>
+
+      <input type="range" id="tvDelay"
+        min="0" max="120" value="30" step="1">
+
+      <div class="delay-buttons">
+        <button onclick="adjustDelay(-5)">−5s</button>
+        <button onclick="adjustDelay(5)">+5s</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label>
+        <input type="checkbox"
+          id="autoReconnect" checked>
+        Automatically reconnect
+      </label>
+    </div>
+
+  <div class="setting"><label><input type="checkbox" id="f2DebugToggle" onchange="document.getElementById('f2DebugLog').hidden=!this.checked"> Debug mode (F2)</label><textarea id="f2DebugLog" hidden readonly rows="12" placeholder="Waiting for F2 messages..." style="width:100%;box-sizing:border-box;font:12px monospace;background:#101217;color:#ddd"></textarea></div></details>
+
+  <button id="reconnect" onclick="connectLive()" title="Click to reconnect">
+    <span id="connection" style="color:inherit;margin:0;font-size:inherit">Connecting...</span> · ↻
+  </button>
+</div>
+  
+</div>
+
+  
+
+<script src="https://www.fiaformula2.com/livetiming/js/jquery-2.1.4.min.js"></script>
+<script src="https://www.fiaformula2.com/livetiming/js/jquery.signalR-2.4.1.min.js"></script>
+
+
+
+
+<script>
+  const f2History = [];
+
+  function recordF2Snapshot(text) {
+    f2History.push({ time: Date.now(), text });
+    showDelayedF2();
+  }
+
+  function showDelayedF2() {
+    if (!f2History.length) return;
+
+    const now = Date.now();
+    const delay = Number(document.getElementById("tvDelay").value);
+    const cutoff = now - delay * 1000;
+
+    // Keep enough history for the full 120-second slider range.
+    while (f2History.length > 1 && f2History[1].time <= now - 120000) {
+      f2History.shift();
+    }
+
+    const result = document.getElementById("f2-result");
+    for (let i = f2History.length - 1; i >= 0; i--) {
+      if (f2History[i].time <= cutoff) {
+        result.textContent = f2History[i].text;
+        return;
+      }
+    }
+
+    const remaining = Math.ceil((f2History[0].time - cutoff) / 1000);
+    result.textContent = `F2 timing starts in ${remaining}s`;
+  }
+
+  document.getElementById("tvDelay").addEventListener("input", showDelayedF2);
+  setInterval(showDelayedF2, 1000);
+</script>
+</body>
+  
+</html>
