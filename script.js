@@ -480,6 +480,8 @@
       group.replaceChildren();
       const label=byId("mapPositionLabel");
       if(label) label.textContent="";
+      const waitLabel = byId("positionWait");
+      if (waitLabel) waitLabel.hidden = true;
       if (!ready || !path.getAttribute("d")) return;
       const drivers = live.DriverList || {}, rows = live.TimingData?.Lines || {};
       const expanded = trackerStage && !trackerStage.hidden;
@@ -524,7 +526,8 @@
       }
       if(!demoMode && !group.childElementCount && picker.value==="F1") {
         estimatedDots(path,rows,dot);
-        if(label) label.textContent=group.childElementCount?"ESTIMATED TRACK POSITIONS":immediate.SessionInfo?.Type==="Race"?"AWAITING POSITION DATA":"";
+        if (group.childElementCount && label) label.textContent = "ESTIMATED TRACK POSITIONS";
+        else if (waitLabel && immediate.SessionInfo?.Type === "Race") waitLabel.hidden = false;
       }
     }
 
