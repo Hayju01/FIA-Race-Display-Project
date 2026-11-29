@@ -117,6 +117,32 @@
       return "LAP —";
     }
 
+    // Remember confirmed ends across reloads; never start the hour on a running session.
+    const sessionEndTimes = new Map();
+    function previousSessionKey(entry) { return "race-session-end:" + picker.value + ":" + entry.start; }
+    function observedSessionEnd(entry,now) {
+      if (!entry) return null;
+      const key = previousSessionKey(entry);
+      if (!sessionEndTimes.has(key) && !demoMode) {
+        try {
+          const saved = Number(localStorage.getItem(key));
+          if (saved >= entry.start && saved <= now) sessionEndTimes.set(key,saved);
+        } catch {}
+      }
+      const info = immediate.SessionInfo || {};
+      const normalized = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/^freepractice/,"practice").replace(/^fp/,"practice");
+      const name = normalized(info.Name), expected = normalized(entry.name);
+      // F1 includes a session date; F2 may expose only the session name.
+      const rawStart = String(info.StartDate || "");
+      const start = Date.parse(rawStart + (rawStart && !/(Z|[+-]\d\d:\d\d)$/i.test(rawStart) ? (info.GmtOffset ? (/^-/.test(info.GmtOffset) ? "-" : "+") + String(info.GmtOffset).replace(/^[+-]/,"").slice(0,5) : "Z") : ""));
+      const matches = Number.isFinite(start) ? Math.abs(start-entry.start) < 90*60*1000 : !!name && name===expected && now-entry.start < 12*60*60*1000;
+      const ended = /^(finished|finalised|ends|ended)$/i.test(String(live.SessionStatus?.Status || ""));
+      if (ready && matches && ended && !sessionEndTimes.has(key)) {
+        sessionEndTimes.set(key,now);
+        if (!demoMode) try { localStorage.setItem(key,String(now)); } catch {}
+      }
+      return sessionEndTimes.get(key) ?? null;
+    }
     function updateNextSession() {
       if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
       const lapCounter = flagLapCounter(ready, immediate.SessionInfo?.Type, live.SessionStatus?.Status, live.LapCount);
@@ -127,14 +153,20 @@
       }
       const dayFormat = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
       const sameDay = dayFormat.format(now) === dayFormat.format(next.start);
+      const previous = demoMode ? null : schedule.filter(e=>e.start < next.start).sort((a,b)=>b.start-a.start)[0];
+      const previousEnd = observedSessionEnd(previous,now);
+      const previousSameDay = previous && dayFormat.format(previous.start) === dayFormat.format(next.start);
+      const active = /^(started|formationlap|formation|aborted|suspended)$/i.test(String(live.SessionStatus?.Status || ""));
+      const hourElapsed = previousEnd != null ? now-previousEnd >= 3600000 : !previousSameDay && (!previous || now-previous.start >= 6*3600000);
+      const showCentral = sameDay && hourElapsed && !active;
       const countdown = byId("nextCountdown");
-      const target = sameDay ? byId("flagPanel") : document.querySelector(".race-next");
+      const target = showCentral ? byId("flagPanel") : document.querySelector(".race-next");
       if (target && countdown.parentElement !== target) target.append(countdown);
       byId("nextSession").textContent = next.race + " — " + next.name;
       byId("nextDate").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(next.start) + " UK";
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
       const days=Math.floor(seconds/86400), hours=Math.floor(seconds/3600)%24, minutes=Math.floor(seconds/60)%60;
-      byId("nextCountdown").textContent = ready && (!sameDay || !lapCounter) ? (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":") : "";
+      byId("nextCountdown").textContent = ready && (!showCentral || !lapCounter) ? (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":") : "";
     }
 
     function save() {
