@@ -474,8 +474,8 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 body.fullscreen-mode #trackerStage:not([hidden]) {flex:0 1 auto;min-height:0;display:flex;flex-direction:column;}
 body.fullscreen-mode #trackerStage #circuitLayout {flex:0 1 auto;min-height:0;height:auto;}
 
-#flag.session-ended {background:repeating-conic-gradient(#fff 0% 25%,#101010 0% 50%) 0 0 / 24px 24px !important;color:#fff !important;isolation:isolate;position:relative;}
-#flag.session-ended::before {content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:16ch;height:1.6em;background:#101010;border-radius:3px;}
+#flag.session-ended {background:repeating-conic-gradient(#fff 0% 25%,#101010 0% 50%) 0 0 / 24px 24px !important;color:#000 !important;isolation:isolate;position:relative;}
+#flag.session-ended::before {content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:16ch;height:1.6em;background:#fff;border-radius:3px;}
 
 footer:has(.quick-delay) {padding:2px 0;}
 .quick-delay {display:inline-flex;align-items:center;gap:1px;margin-inline:auto;color:#aaa;font:normal 11px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;}
@@ -508,7 +508,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 @media (prefers-reduced-motion:reduce) {#circuitOutline.caution-ending {animation:none;stroke:#ffdb00;}}
 
 @keyframes caution-ending-bar {0%,100% {background-color:#ffdb00;} 50% {background-color:#35d05b;}}
-#flag.caution-ending {animation:caution-ending-bar 2s steps(1,end) infinite;color:#141414 !important;}
+#flag.caution-ending {animation:caution-ending-bar 2s steps(1,end) infinite;color:#000 !important;}
 @media (prefers-reduced-motion:reduce) {#flag.caution-ending {animation:none;background-color:#ffdb00 !important;}}
 
 /* Reserve each session field's space across loading, live and finished states. */
@@ -528,3 +528,6 @@ footer:has(.quick-delay) {padding:2px 0;}
 .race-current > #currentStatus {grid-row:6;}
 .race-current > #lap {grid-row:7;}
 .race > .race-flag {align-self:start;}
+
+#flag {background:#aaa;color:#000;}
+#flag .pit-closed {color:#b00000;background:#fff;padding-inline:.25em;border-radius:2px;}
