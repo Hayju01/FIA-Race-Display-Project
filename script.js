@@ -17,6 +17,23 @@
       byId("connection").before(picker);
     }
 
+    function syncSeriesLogo() {
+      const logo = byId("seriesLogo"), fallback = byId("seriesFallback");
+      if (!logo || !fallback) return;
+      const series = picker.value === "F2" ? "F2" : "F1";
+      const url = series === "F2"
+        ? "https://upload.wikimedia.org/wikipedia/commons/6/64/FIA_Formula_2_Championship_logo_%282026%29.svg"
+        : "https://upload.wikimedia.org/wikipedia/commons/2/2d/Formula_One_logo.svg";
+      fallback.textContent = series;
+      logo.hidden = true;
+      fallback.hidden = false;
+      logo.onload = () => { logo.hidden = false; fallback.hidden = true; };
+      logo.onerror = () => { logo.hidden = true; fallback.hidden = false; };
+      logo.src = url;
+    }
+    picker.addEventListener("change", syncSeriesLogo);
+    syncSeriesLogo();
+
     let generation = 0;
     let demoMode = false, demoTimer, demoNextStart = 0;
     let socket = null;
