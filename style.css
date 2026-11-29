@@ -322,3 +322,10 @@ header label {display:block;position:absolute;width:1px;height:1px;overflow:hidd
 .bottom-controls > .settings[open] > summary { position:absolute; top:0; left:0; width:calc((100% - 16px) / 3.65); background:#171a1f; border:1px solid #333; border-radius:7px; }
 
 header #timingSeries { font-size:24px; font-weight:700; }
+
+/* Dedicated position-change column */
+.driver { grid-template-columns: 10% 10% 20% 17% 25% 18%; }
+.position-change { text-align:center; font-size:0.65em; color:#888; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.position-change .position-arrow { font-size:inherit; }
+.headings > span:nth-child(2) { text-align:center; }
+@media (max-width:600px) { .driver { grid-template-columns: 9% 11% 19% 17% 25% 19%; } .position-change { font-size:0.65em; } .tyre-cell {gap:3px;} }
