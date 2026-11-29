@@ -316,6 +316,10 @@
       else svg.setAttribute("hidden","");
     }
 
+    function isRetired(timing) {
+      return timing?.Retired === true || timing?.Retired === 1 || /^(true|1)$/i.test(String(timing?.Retired ?? ""));
+    }
+
     function pitStopCount(value) {
       if (value === null || value === undefined || String(value).trim() === "") return "0";
       const count = Number(value);
@@ -420,7 +424,8 @@
         if (index >= settings.drivers) return;
 
         const row = document.createElement("div");
-        row.className = "driver";
+        const retired = race && isRetired(timing);
+        row.className = retired ? "driver retired-driver" : "driver";
         const position = span("", "position-cell");
         position.append(span(pos));
         const positionChange = span("0", "position-change");
@@ -457,9 +462,9 @@
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
         row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, span(pitStopCount(timing.NumberOfPitStops), "pit-count"));
-        if (race) row.append(span(gap, "gap-time"), span(timing.LastLapTime?.Value || "—", "lap-time"));
+        if (race) row.append(span(gap, "gap-time"), span(retired ? "OUT" : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
         if (race) {
-          const delta = lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
+          const delta = retired ? "—" : lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
           const cell = span(delta, "gap-time last-lap-delta");
           if (delta.startsWith("−")) cell.classList.add("position-up");
           else if (delta.startsWith("+") && delta !== "+0.000") cell.classList.add("position-down");
@@ -556,6 +561,7 @@ const driverStats = Object.values(stats?.lines || stats || {}).find(stat =>
 
 lines[key] = {
   Position: Number(row.Number),
+  Retired: [row.last?.Value, row.gap?.Value].some(value => /^(DNF|RETIRED|OUT)$/i.test(String(value ?? "").trim())),
   GapToLeader: row.gap?.Value,
   NumberOfPitStops: row.pits?.Value === "" ? 0 : row.pits?.Value,
   LastLapTime: { Value: row.last?.Value || "" },
@@ -604,7 +610,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = (i + tick) % 22 + 1;
           drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
-          lines[key] = {Position:pos,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
+          lines[key] = {Position:pos,Retired:tick >= 2 && i === 0,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
         immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:"DEMO CIRCUIT"}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
