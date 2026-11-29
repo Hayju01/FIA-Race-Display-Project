@@ -506,3 +506,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 @keyframes caution-ending {0%,100% {stroke:#ffdb00;} 50% {stroke:#35d05b;}}
 #circuitOutline.caution-ending {animation:caution-ending 2s steps(1,end) infinite;}
 @media (prefers-reduced-motion:reduce) {#circuitOutline.caution-ending {animation:none;stroke:#ffdb00;}}
+
+@keyframes caution-ending-bar {0%,100% {background-color:#ffdb00;} 50% {background-color:#35d05b;}}
+#flag.caution-ending {animation:caution-ending-bar 2s steps(1,end) infinite;color:#141414 !important;}
+@media (prefers-reduced-motion:reduce) {#flag.caution-ending {animation:none;background-color:#ffdb00 !important;}}
