@@ -391,3 +391,10 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 /* Separate tyres from driver names without moving the driver columns */
 .tyre-cell {justify-content:center;}
 .headings > span:nth-child(4) {text-align:center;}
+
+/* Uniform gutters between all timing columns */
+.driver {column-gap:clamp(5px,1.5vw,16px);grid-template-columns:minmax(0,10fr) minmax(0,10fr) minmax(0,10fr) minmax(0,20fr) minmax(0,28fr) minmax(0,22fr);}
+.display.race-timing .driver {grid-template-columns:minmax(0,7fr) minmax(0,7fr) minmax(0,7fr) minmax(0,14fr) minmax(0,14fr) minmax(0,19fr) minmax(0,14fr) minmax(0,18fr);}
+.driver > * {min-width:0;text-align:center;}
+.driver > span:last-child {text-align:center;}
+@media(max-width:600px){.driver {column-gap:clamp(3px,1.2vw,8px);}}
