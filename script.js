@@ -300,7 +300,7 @@
       if (label === "FORMATION LAP") return ["#83cfff", "#10283a", label, ""];
       if (status === "1") return ["#35d05b", "#07140a", label, ""];
       if (status === "2") return ["#ffdb00", "#151515", label, ""];
-      if (status === "4" && /safety\s*car\s*(ending|in this lap)|sc\s*(ending|in this lap)/i.test(message)) return ["#ffdb00", "#151515", "SC ENDING", ""];
+      if (status === "4" && /safety\s*car\s*(ending|in this lap)|sc\s*(ending|in this lap)/i.test(message)) return ["#ffdb00", "#151515", "SAFETY CAR ENDING", ""];
       if (status === "4") return ["#ffdb00", "#151515", "SC", ""];
       if (status === "5") return ["#e31b23", "#fff", label, ""];
       if (status === "6") return ["#ffdb00", "#151515", "VSC", ""];
@@ -685,7 +685,7 @@
           : ["#35d05b", "#ffdb00", "#e31b23", "#83cfff"].includes(background) ? background : "#ffffff";
         byId("circuitLayout").style.color = trackColour;
         byId("flagPanelStatus").style.color = trackColour;
-        if (["SC ENDING", "VSC ENDING", "SLIPPERY SURFACE", "TRACK CLOSED"].includes(label)) {
+        if (["SAFETY CAR ENDING", "VSC ENDING", "SLIPPERY SURFACE", "TRACK CLOSED"].includes(label)) {
           byId("flag").textContent = label;
         }
       }
