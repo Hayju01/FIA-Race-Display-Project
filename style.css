@@ -444,3 +444,7 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 /* Retired drivers stay in the classification but are visually dimmed. */
 .driver.retired-driver {opacity:0.48;}
 .driver.retired-driver .retired-status {font-weight:700;}
+
+/* Bright session headings with muted session details. */
+.race-current .next-label,.race-next .next-label {color:#fff;}
+#currentSession,#nextSession,#currentStatus,#nextDate,#lap {color:#aaa;}
