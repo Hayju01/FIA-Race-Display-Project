@@ -299,6 +299,12 @@
       else svg.setAttribute("hidden","");
     }
 
+    function pitStopCount(value) {
+      if (value === null || value === undefined || String(value).trim() === "") return "—";
+      const count = Number(value);
+      return Number.isInteger(count) && count >= 0 ? String(count) : "—";
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
       renderCircuit(session);
@@ -344,7 +350,7 @@
       }
 
       document.querySelector(".display").classList.toggle("race-timing", race);
-      const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "BEST LAP", "GAP"];
+      const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
@@ -370,7 +376,7 @@
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
           row.className = "driver";
-          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—"), span("—", "tyre-cell"));
+          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—"), span("—", "tyre-cell"), span("—", "pit-count"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           else row.append(span("—", "lap-time"), span("—", "gap-time"));
@@ -429,7 +435,7 @@
         if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
-        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell);
+        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, span(pitStopCount(timing.NumberOfPitStops), "pit-count"));
         if (race) row.append(span(gap, "gap-time"), span(timing.LastLapTime?.Value || "—", "lap-time"));
         if (race) {
           const delta = lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -530,6 +536,7 @@ const driverStats = Object.values(stats?.lines || stats || {}).find(stat =>
 lines[key] = {
   Position: Number(row.Number),
   GapToLeader: row.gap?.Value,
+  NumberOfPitStops: row.pits?.Value === "" ? 0 : row.pits?.Value,
   LastLapTime: { Value: row.last?.Value || "" },
   BestLapTime: { Value: driverStats?.PersonalBestLapTime?.Value || "" }
 };
@@ -576,7 +583,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = (i + tick) % 22 + 1;
           drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
-          lines[key] = {Position:pos,GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
+          lines[key] = {Position:pos,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
         immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:"DEMO CIRCUIT"}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
