@@ -346,7 +346,7 @@
       }
       return null;
     }
-    let gpsGeometry = null, gpsGeometryKey = "", gpsAttempt = 0, demoMapTick = 0;
+    let gpsGeometry = null, gpsGeometryKey = "", gpsAttempt = 0, demoMapStarted = 0;
     const svgNS = "http://www.w3.org/2000/svg";
     async function loadGPSGeometry(session) {
       const circuit = session.Meeting?.Circuit?.Key;
@@ -471,7 +471,7 @@
       if (demoMode && path.getAttribute("d")) {
         const length = path.getTotalLength();
         Object.keys(drivers).forEach((key,i) => {
-          const p = path.getPointAtLength(((i / Math.max(1,Object.keys(drivers).length) + demoMapTick*0.045)%1)*length);
+          const p = path.getPointAtLength(((i / Math.max(1,Object.keys(drivers).length) + (Date.now()-demoMapStarted)/90000)%1)*length);
           dot(key,[p.x,p.y]);
         });
         if(label) label.textContent="DEMO TRACK POSITIONS";
@@ -861,6 +861,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
 
     // Local sample data only: no real timing connection is used in demo mode.
     function startDemo(id) {
+      demoMapStarted = Date.now();
       const stages = [
         ["Inactive","1",""], ["FormationLap","1",""], ["Started","1",""],
         ["Started","2",""], ["Started","4",""], ["Started","4","Safety Car Ending"], ["Started","6",""],
@@ -884,7 +885,6 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         live = {DriverList:drivers,TimingData:{Lines:lines},TimingAppData:{Lines:tyres},LapCount:{CurrentLap:Math.min(57,tick+1),TotalLaps:57},SessionStatus:{Status:state},TrackStatus:{Status:track,Message:message}};
         ready = true;
         if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
-        demoMapTick = tick;
         render(); updateNextSession();
         status("DEMO MODE — no live data","#ffda44");
         tick++;
@@ -928,6 +928,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
     picker.addEventListener("change", connect);
     picker.addEventListener("change", loadSchedule);
     setInterval(updateNextSession, 1000);
+    setInterval(() => { if (demoMode && ready) renderCircuit(immediate.SessionInfo || {}); }, 100);
     setInterval(loadSchedule, 15 * 60 * 1000);
     loadSchedule();
 
