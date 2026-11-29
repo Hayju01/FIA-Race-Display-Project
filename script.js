@@ -655,6 +655,7 @@
       byId("flag").textContent = phase.flag || flag[0];
       byId("flag").style.background = flag[1];
       byId("flag").style.color = flag[2];
+      let cautionEnding = false;
       if (byId("flagPanel") && byId("flagPanelStatus")) {
         const [background, , label] = flagAppearance(ready, ended, live.TrackStatus, phase.flag || flag[0]);
         if (label === "FORMATION LAP") {
@@ -665,7 +666,8 @@
         const trackColour = label === "SLIPPERY SURFACE" ? "#ffdb00"
           : ["#35d05b", "#ffdb00", "#e31b23", "#83cfff"].includes(background) ? background : "#ffffff";
         byId("circuitLayout").style.color = trackColour;
-        byId("circuitOutline").classList.toggle("caution-ending", ["SAFETY CAR ENDING", "VSC ENDING"].includes(label));
+        cautionEnding = ["SAFETY CAR ENDING", "VSC ENDING"].includes(label);
+        byId("circuitOutline").classList.toggle("caution-ending", cautionEnding);
         byId("flagPanelStatus").style.color = trackColour;
         if (["SAFETY CAR ENDING", "VSC ENDING", "SLIPPERY SURFACE", "TRACK CLOSED"].includes(label)) {
           byId("flag").textContent = label;
@@ -673,7 +675,8 @@
       }
 
       const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages) : [];
-      if (pitLabels.length) byId("flag").textContent = pitLabels.join(" · ");
+      byId("flag").classList.toggle("caution-ending", cautionEnding);
+      if (pitLabels.length && !cautionEnding) byId("flag").textContent = pitLabels.join(" · ");
       document.querySelector(".display").classList.toggle("race-timing", race);
       const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
@@ -695,7 +698,7 @@
         const seconds = Math.max(0, Math.ceil(
           (snapshotTime + settings.delay * 1000 - Date.now()) / 1000
         ));
-        if (!ended && !pitLabels.length && !(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
+        if (!cautionEnding && !ended && !pitLabels.length && !(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
         const slotCount = Number(settings.drivers) === 99 ? (ranked.length || 22) : Number(settings.drivers);
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
@@ -943,7 +946,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         render(); updateNextSession();
         status("DEMO MODE — no live data","#ffda44");
         tick++;
-        demoTimer = setTimeout(step,5000);
+        demoTimer = setTimeout(step,10000);
       }
       step();
     }
