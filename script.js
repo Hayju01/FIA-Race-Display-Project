@@ -112,7 +112,7 @@
       byId("nextDate").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(next.start) + " UK";
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
       const days=Math.floor(seconds/86400), hours=Math.floor(seconds/3600)%24, minutes=Math.floor(seconds/60)%60;
-      byId("nextCountdown").textContent = lapCounter || (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+      byId("nextCountdown").textContent = ready ? (lapCounter || (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":")) : "";
     }
 
     function save() {
@@ -555,6 +555,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       live = {};
       immediate = {};
       ready = false;
+      if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
       snapshotTime = null;
       positions.clear();
       changes.clear();
