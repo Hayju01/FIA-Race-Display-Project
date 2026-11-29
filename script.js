@@ -326,6 +326,64 @@
       return Number.isInteger(count) && count >= 0 ? String(count) : "—";
     }
 
+    // Race position changes use the starting grid, never a mid-race snapshot.
+    const startingGrids = new Map();
+    const gridRequests = new Map();
+    function gridFor(sessionKey) {
+      if (!startingGrids.has(sessionKey)) {
+        const grid = new Map();
+        if (!demoMode) try {
+          const saved = JSON.parse(localStorage.getItem("race-grid:" + sessionKey) || "{}");
+          for (const [number, position] of Object.entries(saved)) {
+            if (Number.isInteger(position) && position > 0) grid.set(number, position);
+          }
+        } catch {}
+        startingGrids.set(sessionKey, grid);
+      }
+      return startingGrids.get(sessionKey);
+    }
+    function saveGrid(sessionKey, grid) {
+      if (!demoMode) try {
+        localStorage.setItem("race-grid:" + sessionKey, JSON.stringify(Object.fromEntries(grid)));
+      } catch {}
+    }
+    function driverNumber(key) {
+      return String(live.DriverList?.[key]?.RacingNumber || key);
+    }
+    async function loadStartingGrid(session, sessionKey) {
+      if (demoMode || picker.value !== "F1" || !session.Meeting?.Key || !session.Key) return;
+      const last = gridRequests.get(sessionKey) || 0;
+      if (Date.now() - last < 120000) return;
+      gridRequests.set(sessionKey, Date.now());
+      try {
+        const get = async (path, query) => {
+          const response = await fetch("https://api.openf1.org/v1/" + path + "?" + new URLSearchParams(query), {
+            signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(8000) : undefined
+          });
+          if (!response.ok) throw new Error("Grid source unavailable");
+          return response.json();
+        };
+        const meetings = await get("sessions", {meeting_key: String(session.Meeting.Key)});
+        const target = meetings.find(item => String(item.session_key) === String(session.Key) && item.session_type === "Race");
+        if (!target) return;
+        let rows = await get("starting_grid", {session_key: String(target.session_key)}).catch(() => []);
+        if (!rows.length) {
+          const qualifyingName = /sprint/i.test(target.session_name) ? "Sprint Qualifying" : "Qualifying";
+          const qualifying = meetings.find(item => item.session_name === qualifyingName);
+          if (qualifying) rows = await get("starting_grid", {session_key: String(qualifying.session_key)});
+        }
+        if (!Array.isArray(rows) || !rows.length) return;
+        const grid = gridFor(sessionKey);
+        for (const row of rows) {
+          if (String(row.meeting_key) === String(session.Meeting.Key) && Number.isInteger(row.position) && row.position > 0 && row.driver_number != null) {
+            grid.set(String(row.driver_number), row.position);
+          }
+        }
+        saveGrid(sessionKey, grid);
+        if (previousSession === sessionKey && !demoMode && picker.value === "F1") render();
+      } catch (error) { console.debug("Starting grid unavailable", error); }
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
       renderCircuit(session);
@@ -334,7 +392,7 @@
       const ended = ["Finished", "Finalised", "Ends"].includes(state);
       const title = picker.value + " TIMING";
       const phase = racePhase(demoMode ? "F1" : picker.value, race, state, String(live.TrackStatus?.Status || ""));
-      const sessionKey = [picker.value, session.Meeting?.Key, session.Key].join("/");
+      const sessionKey = [demoMode ? "DEMO" : picker.value, session.Season || session.StartDate || session.Meeting?.Key, session.Meeting?.Key, session.Key].join("/");
       if (ready && (session.Key != null || session.Meeting?.Key != null) && previousSession !== sessionKey) {
         previousSession = sessionKey;
         positions.clear();
@@ -410,6 +468,24 @@
         return;
       }
 
+      const grid = race ? gridFor(sessionKey) : null;
+      if (race) {
+        const preRace = /^(formationlap|formation|inactive|notstarted|prestart)$/i.test(String(state || "").replace(/[\s_-]/g, ""));
+        const lap = Number(live.LapCount?.CurrentLap ?? live.LapCount?.CompletedLaps ?? NaN);
+        if (demoMode || (preRace && (lap === 0 || /^(formationlap|formation)$/i.test(String(state || "").replace(/[\s_-]/g, ""))))) {
+          let updated = false;
+          for (const [key, timing] of ranked) {
+            const number = driverNumber(key);
+            if (!grid.has(number)) {
+              grid.set(number, demoMode ? Number(key.split("-")[1]) + 1 : Number(timing.Position));
+              updated = true;
+            }
+          }
+          if (updated) saveGrid(sessionKey, grid);
+        }
+        loadStartingGrid(session, sessionKey);
+      }
+
       const leaderLastLap = ranked.find(([, row]) => Number(row.Position) === 1)?.[1]?.LastLapTime?.Value;
       const times = ranked.map(([, row]) => lapSeconds(row.BestLapTime?.Value))
         .filter(time => time > 0);
@@ -418,9 +494,9 @@
 
       ranked.forEach(([key, timing], index) => {
         const pos = Number(timing.Position);
-        // Keep the first observed position as the reference for this session.
-        if (!positions.has(key)) positions.set(key, pos);
-        const delta = positions.get(key) - pos;
+        if (!race && !positions.has(key)) positions.set(key, pos);
+        const start = race ? grid.get(driverNumber(key)) : positions.get(key);
+        const delta = start == null ? null : start - pos;
         if (index >= settings.drivers) return;
 
         const row = document.createElement("div");
@@ -428,9 +504,9 @@
         row.className = retired ? "driver retired-driver" : "driver";
         const position = span("", "position-cell");
         position.append(span(pos));
-        const positionChange = span("0", "position-change");
-        positionChange.title = "Net position change since first observed position";
-        const move = delta !== 0 ? {up:delta>0,delta} : null;
+        const positionChange = span(delta == null ? "—" : "0", "position-change");
+        positionChange.title = race ? (start == null ? "Starting grid unavailable" : "Starting position: " + start) : "Net position change since first observed position";
+        const move = delta != null && delta !== 0 ? {up:delta>0,delta} : null;
         if (move) {
           const arrow = span((move.up ? "▲ " : "▼ ") + Math.abs(move.delta),
             "position-arrow position-" + (move.up ? "up" : "down"));
