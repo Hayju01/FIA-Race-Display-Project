@@ -725,7 +725,7 @@
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
         row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, span(pitStopCount(timing.NumberOfPitStops), "pit-count"));
-        if (race) row.append(span(gap, "gap-time"), span(retired ? "OUT" : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
+        if (race) row.append(span(gap, "gap-time"), span(retired ? (ended ? "DNF" : "OUT") : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
         if (race) {
           const delta = retired ? "—" : lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
           const cell = span(delta, "gap-time last-lap-delta");
