@@ -461,3 +461,11 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 /* Countdown follows Next Session until its UK calendar day. */
 .race-next #nextCountdown {color:#aaa;font-size:clamp(14px,2.2vw,22px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;}
 @media(max-width:600px){.race-next #nextCountdown {font-size:clamp(10px,3vw,16px);}}
+
+#circuitLayout {cursor:pointer;touch-action:manipulation;}
+#circuitLayout:focus-visible {outline:2px solid white;}
+.display.tracker-open .headings,.display.tracker-open #drivers,.display.tracker-open #flagPanelStatus {display:none;}
+#trackerStage {text-align:center;min-height:0;}
+#trackerStage #circuitLayout {display:block;width:100%;max-width:none;height:clamp(260px,55vh,570px);}
+#trackerStage #mapPositionLabel {padding-bottom:6px;}
+#trackerStage text {font:bold 3.4px Arial,sans-serif;fill:white;stroke:#101217;stroke-width:1;paint-order:stroke;pointer-events:none;}
