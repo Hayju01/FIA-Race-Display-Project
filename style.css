@@ -466,10 +466,10 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 #circuitLayout:focus-visible {outline:2px solid white;}
 .display.tracker-open .headings,.display.tracker-open #drivers,.display.tracker-open #flagPanelStatus {display:none;}
 #trackerStage {text-align:center;min-height:0;}
-#trackerStage #circuitLayout {display:block;width:100%;max-width:none;height:92vh;height:92dvh;}
+#trackerStage #circuitLayout {display:block;width:100%;max-width:none;height:auto;}
 #trackerStage #mapPositionLabel {padding-bottom:6px;}
-#trackerStage text {font:bold 3.4px Arial,sans-serif;fill:white;stroke:#101217;stroke-width:1;paint-order:stroke;pointer-events:none;}
+#trackerStage text {font:bold 2.8px Arial,sans-serif;fill:white;stroke:#101217;stroke-width:.45;paint-order:stroke;pointer-events:none;}
 
 .display.tracker-open {max-width:none;}
-body.fullscreen-mode #trackerStage:not([hidden]) {flex:1;min-height:0;display:flex;flex-direction:column;}
-body.fullscreen-mode #trackerStage #circuitLayout {flex:1;min-height:0;height:0;}
+body.fullscreen-mode #trackerStage:not([hidden]) {flex:0 1 auto;min-height:0;display:flex;flex-direction:column;}
+body.fullscreen-mode #trackerStage #circuitLayout {flex:0 1 auto;min-height:0;height:auto;}
