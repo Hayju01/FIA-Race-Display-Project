@@ -370,3 +370,6 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 /* Keep countdown inside coloured flag */
 #flagPanel {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
 #flagPanel #nextCountdown {color:inherit;font-weight:700;}
+
+/* Contrast on chequered and striped flag patterns */
+#flagPanel[data-pattern="pattern"] > span,#flagPanel[data-pattern="pattern"] > #nextCountdown:not(:empty) {background:#080a0c;color:#fff;padding:3px 6px;border-radius:3px;}
