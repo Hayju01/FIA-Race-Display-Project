@@ -474,6 +474,7 @@
       const labels = [];
       const dot = (key, point) => {
         if (!point || !point.every(Number.isFinite) || isRetired(rows[key])) return;
+        if (rotateTracker) point = [-point[1],point[0]];
         const driver = drivers[key] || {};
         if (!/^[0-9a-f]{6}$/i.test(driver.TeamColour || "")) return;
         const el = document.createElementNS(svgNS,"circle");
@@ -487,8 +488,9 @@
         el.append(title); group.append(el);
         if (expanded) {
           const label = document.createElementNS(svgNS,"text");
-          const x = point[0] > 142 ? point[0]-13 : point[0]+5;
-          let y = Math.max(4,Math.min(97,point[1]+1));
+          const bounds = path.ownerSVGElement.viewBox.baseVal;
+          const x = point[0] + 14 > bounds.x + bounds.width ? point[0]-13 : point[0]+5;
+          let y = point[1]+1;
           for (let step=0; step<10 && labels.some(p=>Math.abs(p.x-x)<10 && Math.abs(p.y-y)<4); step++) {
             y += point[1]>50 ? -4 : 4;
           }
@@ -519,6 +521,30 @@
       }
     }
 
+    let rotateTracker = false;
+    let lastTrackPath = "", trackBounds;
+    function fitTracker(svg,path,d) {
+      const expanded = trackerStage && !trackerStage.hidden && d;
+      let view = "0 0 160 100";
+      rotateTracker = false;
+      if (expanded) {
+        if (lastTrackPath !== d) {
+          trackBounds = path.getBBox();
+          lastTrackPath = d;
+        }
+        const {x,y,width,height} = trackBounds;
+        const pad = 7;
+        const scale = (w,h) => Math.min(svg.clientWidth/(w+2*pad),svg.clientHeight/(h+2*pad));
+        rotateTracker = scale(height,width) > scale(width,height)*1.08;
+        view = rotateTracker
+          ? [-(y+height)-pad,x-pad,height+2*pad,width+2*pad].join(" ")
+          : [x-pad,y-pad,width+2*pad,height+2*pad].join(" ");
+      }
+      if (rotateTracker) path.setAttribute("transform","rotate(90)");
+      else path.removeAttribute("transform");
+      if (svg.getAttribute("viewBox") !== view) svg.setAttribute("viewBox",view);
+    }
+
     function renderCircuit(session) {
       const svg = byId("circuitLayout"), path = byId("circuitOutline"), title = byId("circuitTitle");
       if (!svg || !path || !title) return;
@@ -533,6 +559,7 @@
         svg.setAttribute("hidden","");
         if (trackerStage && !trackerStage.hidden) toggleTracker();
       }
+      fitTracker(svg,path,d);
       drawDriverDots(path, byId("circuitDrivers"), geometry);
     }
 
