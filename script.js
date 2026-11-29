@@ -53,7 +53,7 @@
     };
 
     const flags = {
-      "1": ["GREEN FLAG", "#123923", "#65f69a"],
+      "1": ["GREEN", "#123923", "#65f69a"],
       "2": ["YELLOW FLAG", "#594700", "#ffda44"],
       "4": ["SAFETY CAR", "#594700", "#ffda44"],
       "5": ["RED FLAG", "#661111", "#ff6666"],
@@ -691,7 +691,7 @@
       }
 
       const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages) : [];
-      if (pitLabels.length) byId("flag").textContent += " · " + pitLabels.join(" · ");
+      if (pitLabels.length) byId("flag").textContent = pitLabels.join(" · ");
       document.querySelector(".display").classList.toggle("race-timing", race);
       const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
