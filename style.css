@@ -494,6 +494,6 @@ footer:has(.quick-delay) {padding:2px 0;}
 
 
 
-.race {padding-top:6px;row-gap:2px;grid-template-rows:auto minmax(1rem,auto);}
-.race > #lap {grid-area:2 / 1;align-self:center;}
-.race > #mapPositionLabel {grid-area:2 / 2;align-self:center;text-align:center;line-height:1.1;}
+ .race {position:relative;}
+.race > #mapPositionLabel {position:absolute;left:50%;top:var(--caption-y,90%);transform:translate(-50%,-50%);white-space:nowrap;}
+#flagPanel #circuitLayout {transform-origin:center top;transform:scale(var(--compact-scale,1));}
