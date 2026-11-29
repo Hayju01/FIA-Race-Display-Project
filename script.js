@@ -284,7 +284,7 @@
       const title = picker.value + " TIMING";
       const phase = racePhase(demoMode ? "F1" : picker.value, race, state, String(live.TrackStatus?.Status || ""));
       const sessionKey = [picker.value, session.Meeting?.Key, session.Key].join("/");
-      if (previousSession !== sessionKey) {
+      if (ready && (session.Key != null || session.Meeting?.Key != null) && previousSession !== sessionKey) {
         previousSession = sessionKey;
         positions.clear();
         changes.clear();
@@ -363,19 +363,18 @@
 
       ranked.forEach(([key, timing], index) => {
         const pos = Number(timing.Position);
-        const old = positions.get(key);
-        if (old !== undefined && old !== pos) {
-          changes.set(key, { up: pos < old, delta: old - pos });
-        }
-        positions.set(key, pos);
+        // Keep the first observed position as the reference for this session.
+        if (!positions.has(key)) positions.set(key, pos);
+        const delta = positions.get(key) - pos;
         if (index >= settings.drivers) return;
 
         const row = document.createElement("div");
         row.className = "driver";
         const position = span("", "position-cell");
         position.append(span(pos));
-        const positionChange = span("—", "position-change");
-        const move = changes.get(key);
+        const positionChange = span("0", "position-change");
+        positionChange.title = "Net position change since first observed position";
+        const move = delta !== 0 ? {up:delta>0,delta} : null;
         if (move) {
           const arrow = span((move.up ? "▲ " : "▼ ") + Math.abs(move.delta),
             "position-arrow position-" + (move.up ? "up" : "down"));
@@ -584,8 +583,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
       snapshotTime = null;
-      positions.clear();
-      changes.clear();
+      // Retain the reference across reconnects; render resets it for a different session.
       render();
       if (demoMode) { startDemo(id); return; }
       status(`Connecting to ${picker.value}…`, "orange");
