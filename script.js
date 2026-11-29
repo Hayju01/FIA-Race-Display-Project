@@ -276,8 +276,32 @@
       return cell;
     }
 
+    const circuitAliases = {"qa-2004":"qatar|losail|lusail","au-1953":"australian|australia","bh-2002":"bahrain","cn-2004":"chinese|china","es-1991":"barcelona|catalunya|catalonia","es-2026":"madrid|madring|spanish","mc-1929":"monaco|monte carlo","ca-1978":"canadian|canada","at-1969":"austrian|austria","gb-1948":"british|great britain|united kingdom","hu-1986":"hungarian|hungary","be-1925":"belgian|belgium|spa","it-1922":"italian|italy","sg-2008":"singapore","jp-1962":"japanese|japan","us-2012":"united states|usa|austin|cota","mx-1962":"mexican|mexico","br-1940":"brazilian|brazil|sao paulo","ae-2009":"abu dhabi|yas marina","nl-1948":"dutch|netherlands","sa-2021":"saudi arabian|saudi arabia","us-2022":"miami","az-2016":"azerbaijan","us-2023":"las vegas","pt-2008":"portimao|algarve","it-1953":"imola|emilia romagna"};
+    function circuitMatch(session, maps, isDemo) {
+      if (isDemo) return maps["qa-2004"];
+      const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+      const meeting = session?.Meeting || {};
+      const names = [meeting.Circuit?.ShortName,meeting.Circuit?.Name,meeting.Location,meeting.Name,meeting.Country?.Name].map(normalize).filter(Boolean);
+      for (const name of names) {
+        const candidates = Object.entries(maps).flatMap(([id,map]) => [map.name,map.location,...(circuitAliases[id] || "").split("|")].map(normalize).filter(Boolean).map(alias=>({id,alias}))).filter(({alias})=>(" "+name+" ").includes(" "+alias+" ")).sort((a,b)=>b.alias.length-a.alias.length);
+        if (candidates.length) return maps[candidates[0].id];
+      }
+      return null;
+    }
+    function renderCircuit(session) {
+      const svg = byId("circuitLayout"), path = byId("circuitOutline"), title = byId("circuitTitle");
+      if (!svg || !path || !title) return;
+      const map = circuitMatch(session,window.raceCircuitLayouts || {},demoMode);
+      const d = map?.d || "";
+      if (path.getAttribute("d") !== d) path.setAttribute("d",d);
+      title.textContent = map ? map.name + " — circuit outline" : "Circuit layout unavailable";
+      if (map) svg.removeAttribute("hidden");
+      else svg.setAttribute("hidden","");
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
+      renderCircuit(session);
       const race = session.Type === "Race";
       const state = live.SessionStatus?.Status;
       const ended = ["Finished", "Finalised", "Ends"].includes(state);
