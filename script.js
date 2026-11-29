@@ -182,7 +182,8 @@
       const cutoff = Date.now() - settings.delay * 1000;
       let changed = false;
       while (buffer.length && buffer[0].received <= cutoff) {
-        const { channel, data } = buffer.shift();
+        const { channel, data, received } = buffer.shift();
+        const before = ["TimingData","LapCount","__snapshot"].includes(channel) ? {TimingData: JSON.parse(JSON.stringify(live.TimingData||{})), LapCount: {...live.LapCount}} : null;
         if (channel === "__snapshot") {
           live = data || {};
           ready = true;
@@ -192,6 +193,7 @@
           live[channel] ||= {};
           merge(live[channel], data);
         }
+        if(before) observeMapTiming(before,live,received);
         changed = true;
       }
       if (changed || !ready) render();
@@ -353,10 +355,67 @@
       const entries = latestGPS(decoded);
       if (id === generation && entries) queue("GPSPositions", entries);
     }
+    const mapAnchors = new Map();
+    function sectorTime(row,i) {
+      const v=row?.Sectors?.[i]?.Value, n=lapSeconds(String(v||"")) ?? Number(v);
+      return Number.isFinite(n)&&n>0?n:null;
+    }
+    function lapPace(row) {
+      const sectors=[0,1,2].map(i=>sectorTime(row,i));
+      return [lapSeconds(row?.LastLapTime?.Value),sectors.every(v=>v!=null)?sectors.reduce((a,b)=>a+b,0):null,lapSeconds(row?.BestLapTime?.Value)].find(v=>v>=35&&v<=400)||null;
+    }
+    function observeMapTiming(before,after,receipt) {
+      for (const [key,row] of Object.entries(after.TimingData?.Lines||{})) {
+        const old=before.TimingData?.Lines?.[key];
+        if (!old||isRetired(row)) continue;
+        const laps=Number(row.NumberOfLaps), prior=Number(old.NumberOfLaps);
+        const lead=Number(row.Position)===1&&Number(after.LapCount?.CurrentLap)>Number(before.LapCount?.CurrentLap);
+        if ((Number.isFinite(laps)&&Number.isFinite(prior)&&laps>prior)||lead) {
+          mapAnchors.set(key,{at:receipt,phase:0}); continue;
+        }
+        for(let i=2;i>=0;i--) {
+          const v=sectorTime(row,i);
+          if(v!=null&&v!==sectorTime(old,i)) {
+            const pace=lapPace(row), elapsed=Array.from({length:i+1},(_,j)=>sectorTime(row,j));
+            const phase=i===2?0:pace&&elapsed.every(v=>v!=null)?Math.min(.95,elapsed.reduce((a,b)=>a+b,0)/pace):(i+1)/3;
+            mapAnchors.set(key,{at:receipt,phase}); break;
+          }
+        }
+      }
+    }
+    function gapSeconds(value) {
+      const text=String(value??"").trim();
+      return /^\+?\d+(?:\.\d+)?$/.test(text)?Number(text):null;
+    }
+    function estimatePhase(anchor,pace,now) {
+      if(!anchor||!pace) return null;
+      const elapsed=(now-anchor.at)/1000;
+      return elapsed>=0&&elapsed<=pace*1.15?(anchor.phase+elapsed/pace)%1:null;
+    }
+    function estimatedDots(path,rows,dot) {
+      const state=String(live.SessionStatus?.Status||"").toLowerCase();
+      if (state!=="started" || immediate.SessionInfo?.Type!=="Race" || String(live.TrackStatus?.Status)==="5") return 0;
+      const now=Date.now()-settings.delay*1000;
+      const leader=Object.entries(rows).find(([,row])=>Number(row.Position)===1);
+      const leadPace=lapPace(leader?.[1]), leadPhase=estimatePhase(mapAnchors.get(leader?.[0]),leadPace,now);
+      let count=0; const length=path.getTotalLength();
+      for (const [key,row] of Object.entries(rows)) {
+        if(isRetired(row)||row.InPit===true||row.PitOut===true) continue;
+        let phase=estimatePhase(mapAnchors.get(key),lapPace(row)||leadPace,now);
+        const gap=gapSeconds(row.GapToLeader);
+        if(phase==null&&leadPhase!=null&&gap!=null&&leadPace) phase=((leadPhase-gap/leadPace)%1+1)%1;
+        if(phase==null) continue;
+        const point=path.getPointAtLength(phase*length);
+        dot(key,[point.x,point.y]); count++;
+      }
+      return count;
+    }
     function drawDriverDots(path, group, geometry) {
       if (!group) return;
       group.replaceChildren();
-      if (!ready) return;
+      const label=byId("mapPositionLabel");
+      if(label) label.textContent="";
+      if (!ready || !path.getAttribute("d")) return;
       const drivers = live.DriverList || {}, rows = live.TimingData?.Lines || {};
       const dot = (key, point) => {
         if (!point || !point.every(Number.isFinite) || isRetired(rows[key])) return;
@@ -374,12 +433,18 @@
           const p = path.getPointAtLength(((i / Math.max(1,Object.keys(drivers).length) + demoMapTick*0.045)%1)*length);
           dot(key,[p.x,p.y]);
         });
+        if(label) label.textContent="DEMO TRACK POSITIONS";
       } else if (geometry) {
         for (const [key,entry] of Object.entries(live.GPSPositions || {})) {
           const x = Number(entry.X), y = Number(entry.Y);
           if (entry.Status !== "OnTrack" || !Number.isFinite(x) || !Number.isFinite(y) || (x === 0 && y === 0)) continue;
           dot(key,geometry.project(x,y));
         }
+        if(label && group.childElementCount) label.textContent="GPS TRACK POSITIONS";
+      }
+      if(!demoMode && !group.childElementCount && picker.value==="F1") {
+        estimatedDots(path,rows,dot);
+        if(label) label.textContent=group.childElementCount?"ESTIMATED TRACK POSITIONS":immediate.SessionInfo?.Type==="Race"?"AWAITING POSITION DATA":"";
       }
     }
 
@@ -800,6 +865,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       buffer = [];
       live = {};
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
+      mapAnchors.clear();
       immediate = {};
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
@@ -877,6 +943,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
     setInterval(() => {
       processBuffer();
       updateClock();
+      if (!demoMode && ready) renderCircuit(immediate.SessionInfo || {});
     }, 250);
 
     setDelay(settings.delay);
