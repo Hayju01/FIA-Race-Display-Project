@@ -472,7 +472,6 @@
       if (!ready || !path.getAttribute("d")) return;
       const drivers = live.DriverList || {}, rows = live.TimingData?.Lines || {};
       const expanded = trackerStage && !trackerStage.hidden;
-      const labels = [];
       const dot = (key, point) => {
         if (!point || !point.every(Number.isFinite) || isRetired(rows[key])) return;
         if (rotateTracker) point = [-point[1],point[0]];
@@ -489,14 +488,10 @@
         el.append(title); group.append(el);
         if (expanded) {
           const label = document.createElementNS(svgNS,"text");
-          const bounds = path.ownerSVGElement.viewBox.baseVal;
-          const x = point[0] + 14 > bounds.x + bounds.width ? point[0]-13 : point[0]+5;
-          let y = point[1]+1;
-          for (let step=0; step<10 && labels.some(p=>Math.abs(p.x-x)<10 && Math.abs(p.y-y)<4); step++) {
-            y += point[1]>50 ? -4 : 4;
-          }
-          labels.push({x,y});
-          label.setAttribute("x",x); label.setAttribute("y",y);
+          label.setAttribute("x",point[0]);
+          label.setAttribute("y",point[1]);
+          label.setAttribute("text-anchor","middle");
+          label.setAttribute("dominant-baseline","central");
           label.textContent = driver.Tla || key;
           group.append(label);
         }
@@ -535,7 +530,7 @@
         }
         const {x,y,width,height} = trackBounds;
         const pad = 7;
-        const scale = (w,h) => Math.min(svg.clientWidth/(w+2*pad),svg.clientHeight/(h+2*pad));
+        const scale = (w,h) => Math.min(svg.clientWidth/(w+2*pad),window.innerHeight/(h+2*pad));
         rotateTracker = scale(height,width) > scale(width,height)*1.08;
         view = rotateTracker
           ? [-(y+height)-pad,x-5,height+2*pad,width+pad+5].join(" ")
