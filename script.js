@@ -300,7 +300,7 @@
     }
 
     function pitStopCount(value) {
-      if (value === null || value === undefined || String(value).trim() === "") return "—";
+      if (value === null || value === undefined || String(value).trim() === "") return "0";
       const count = Number(value);
       return Number.isInteger(count) && count >= 0 ? String(count) : "—";
     }
