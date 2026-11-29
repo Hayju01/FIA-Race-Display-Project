@@ -76,6 +76,13 @@
 
   <details class="settings">
     <summary>⚙ Settings</summary>
+    <div class="setting">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center">
+        <label><input type="checkbox" id="f2DebugToggle" onchange="document.getElementById('f2DebugLog').hidden=!this.checked"> Debug mode (F2)</label>
+        <label><input type="checkbox" id="demoToggle"> Sample data</label>
+      </div>
+      <textarea id="f2DebugLog" hidden readonly rows="12" placeholder="Waiting for F2 messages..." style="width:100%;box-sizing:border-box;font:12px monospace;background:#101217;color:#ddd"></textarea>
+    </div>
 
     <div class="setting">
       <label for="driverCount">
@@ -100,13 +107,7 @@
         min="0" max="120" value="30" step="1">
     </div>
 
-    <div class="setting">
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center">
-        <label><input type="checkbox" id="f2DebugToggle" onchange="document.getElementById('f2DebugLog').hidden=!this.checked"> Debug mode (F2)</label>
-        <label><input type="checkbox" id="demoToggle"> Sample data</label>
-      </div>
-      <textarea id="f2DebugLog" hidden readonly rows="12" placeholder="Waiting for F2 messages..." style="width:100%;box-sizing:border-box;font:12px monospace;background:#101217;color:#ddd"></textarea>
-    </div>
+    
     <div class="setting">
       <label>
         <input type="checkbox"
