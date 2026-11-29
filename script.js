@@ -932,9 +932,9 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const [state, track, message] = stages[tick % stages.length];
         const drivers = {}, lines = {}, tyres = {};
         for (let i = 0; i < 22; i++) {
-          const key = "demo-" + i, pos = (i + tick) % 22 + 1;
+          const key = "demo-" + i, pos = i === 0 ? 1 : 2 + (i - 1 + tick) % 21;
           drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:["FF5555","55B8FF","F5A623","66D6B0","FFFFFF"][i%5]};
-          lines[key] = {Position:pos,Retired:tick >= 2 && i === 0,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
+          lines[key] = {Position:pos,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
         immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:"DEMO CIRCUIT"}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
