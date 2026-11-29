@@ -7,7 +7,7 @@
   <title>Race Display</title>
   <link rel="stylesheet" href="style.css?v=20261129-83">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261129-83" defer></script>
+  <script src="script.js?v=20261129-84" defer></script>
 </head>
 
 <body>
@@ -36,12 +36,13 @@
       <div id="lap"></div>
     </div>
     <div class="race-flag" aria-label="Circuit layout and session countdown or lap counter">
-      <div id="flagPanel"><svg id="circuitLayout" viewBox="0 0 160 100" role="button" tabindex="0" aria-label="Open driver tracker" aria-expanded="false" hidden><title id="circuitTitle">Circuit layout unavailable</title><path id="circuitOutline" d="" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><g id="circuitDrivers"></g></svg><span id="flagPanelStatus">AWAITING TRACK STATUS</span><div id="nextCountdown"></div></div>
+      <div id="flagPanel"><svg id="circuitLayout" viewBox="0 0 160 100" role="button" tabindex="0" aria-label="Open driver tracker" aria-expanded="false" hidden><title id="circuitTitle">Circuit layout unavailable</title><path id="circuitOutline" d="" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><g id="circuitDrivers"></g></svg><span id="flagPanelStatus">AWAITING TRACK STATUS</span></div>
     </div>
     <div class="race-next">
       <div class="next-label">NEXT SESSION</div>
       <div id="nextSession">Loading schedule…</div>
       <div id="nextDate"></div>
+      <div id="nextCountdown"></div>
     </div>
     <div id="mapPositionLabel"></div>
   </div>
