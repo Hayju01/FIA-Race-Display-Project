@@ -366,3 +366,7 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 .flag-pole {width:min(100%,240px);min-height:92px;}
 #flagPanel {min-height:86px;aspect-ratio:2 / 1;}
 @media(max-width:600px){.flag-pole {min-height:60px;} #flagPanel {min-height:56px;aspect-ratio:1.65 / 1;}}
+
+/* Keep countdown inside coloured flag */
+#flagPanel {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+#flagPanel #nextCountdown {color:inherit;font-weight:700;}
