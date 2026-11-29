@@ -444,6 +444,7 @@
       const open = trackerStage.hidden;
       const panel = byId("flagPanel"), caption = byId("mapPositionLabel");
       trackerStage.hidden = !open;
+      circuitButton.setAttribute("preserveAspectRatio", open ? "xMidYMin meet" : "xMidYMid meet");
       document.querySelector(".display").classList.toggle("tracker-open",open);
       if (open) trackerStage.append(circuitButton,caption);
       else {
@@ -537,8 +538,8 @@
         const scale = (w,h) => Math.min(svg.clientWidth/(w+2*pad),svg.clientHeight/(h+2*pad));
         rotateTracker = scale(height,width) > scale(width,height)*1.08;
         view = rotateTracker
-          ? [-(y+height)-pad,x-pad,height+2*pad,width+2*pad].join(" ")
-          : [x-pad,y-pad,width+2*pad,height+2*pad].join(" ");
+          ? [-(y+height)-pad,x-5,height+2*pad,width+pad+5].join(" ")
+          : [x-pad,y-5,width+2*pad,height+pad+5].join(" ");
       }
       if (rotateTracker) path.setAttribute("transform","rotate(90)");
       else path.removeAttribute("transform");
