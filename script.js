@@ -273,7 +273,7 @@
     function racePhase(series, isRace, status, track) {
       if (series !== "F1" || !isRace) return {};
       const state = String(status || "").toLowerCase().replace(/[\s_-]/g, "");
-      if (state === "formationlap" || state === "formation") return {status:"FORMATION LAP", flag:track === "1" ? "FORMATION LAP" : null};
+      if (state === "formationlap" || state === "formation") return {status:"FORMATION LAP", flag:(!track || track === "1") ? "FORMATION LAP" : null};
       if (state === "inactive" || state === "notstarted" || state === "prestart") return {status:"PRE-RACE", flag:track === "1" ? "TRACK OPEN" : null};
       if (state === "started") return {status:"RACE UNDERWAY"};
       return {};
@@ -287,6 +287,7 @@
       const message = String(track?.Message || "").toLowerCase();
       if (/slippery|oil on track|surface flag/.test(message)) return ["repeating-linear-gradient(90deg,#ffdb00 0 20px,#ed2525 20px 40px)", "#fff", "SLIPPERY SURFACE", "pattern"];
       if (/track closed|pit exit closed/.test(message)) return ["#e31b23", "#fff", "TRACK CLOSED", ""];
+      if (label === "FORMATION LAP") return ["#83cfff", "#10283a", label, ""];
       if (status === "1") return ["#35d05b", "#07140a", label, ""];
       if (status === "2") return ["#ffdb00", "#151515", label, ""];
       if (status === "4" && /safety\s*car\s*(ending|in this lap)|sc\s*(ending|in this lap)/i.test(message)) return ["#ffdb00", "#151515", "SC ENDING", ""];
@@ -665,9 +666,13 @@
       byId("flag").style.color = flag[2];
       if (byId("flagPanel") && byId("flagPanelStatus")) {
         const [background, , label] = flagAppearance(ready, ended, live.TrackStatus, phase.flag || flag[0]);
+        if (label === "FORMATION LAP") {
+          byId("flag").style.background = "#16354a";
+          byId("flag").style.color = "#83cfff";
+        }
         byId("flagPanelStatus").textContent = label;
         const trackColour = label === "SLIPPERY SURFACE" ? "#ffdb00"
-          : ["#35d05b", "#ffdb00", "#e31b23"].includes(background) ? background : "#ffffff";
+          : ["#35d05b", "#ffdb00", "#e31b23", "#83cfff"].includes(background) ? background : "#ffffff";
         byId("circuitLayout").style.color = trackColour;
         byId("flagPanelStatus").style.color = trackColour;
         if (["SC ENDING", "VSC ENDING", "SLIPPERY SURFACE", "TRACK CLOSED"].includes(label)) {
@@ -697,7 +702,7 @@
         const seconds = Math.max(0, Math.ceil(
           (snapshotTime + settings.delay * 1000 - Date.now()) / 1000
         ));
-        byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
+        if (!(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
         const slotCount = Number(settings.drivers) === 99 ? (ranked.length || 22) : Number(settings.drivers);
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
