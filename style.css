@@ -340,3 +340,8 @@ header #timingSeries { font-size:24px; font-weight:700; }
 #currentStatus,#nextDate,.next-label {color:#aaa;font-size:.8em;}
 #lap,body.fullscreen-mode #lap {font-size:clamp(14px,2.3vw,24px);white-space:normal;}
 #nextCountdown {color:#65f69a;font-variant-numeric:tabular-nums;font-weight:700;}
+
+/* Readable spacing in current and next session panels */
+.race-current,.race-next {display:flex;flex-direction:column;gap:5px;line-height:1.25;}
+.race-current > :empty,.race-next > :empty {display:none;}
+.race-current .next-label,.race-next .next-label {margin-bottom:2px;}
