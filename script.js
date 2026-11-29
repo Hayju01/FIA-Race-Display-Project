@@ -179,6 +179,14 @@
       return match ? Number(match[1]) * 60 + Number(match[2]) : null;
     }
 
+    function lastLapDelta(value, reference, leader) {
+      const driver = lapSeconds(value), base = lapSeconds(reference);
+      if (driver == null || base == null || driver <= 0 || base <= 0) return "—";
+      if (leader) return "REF";
+      const delta = Math.round((driver - base) * 1000) / 1000;
+      return (delta >= 0 ? "+" : "−") + Math.abs(delta).toFixed(3);
+    }
+
     function updateClock() {
       if (immediate.SessionInfo?.Type === "Race") {
         if (picker.value === "F2" && live.LapCount?.CurrentLap == null) byId("lap").textContent = immediate.ExtrapolatedClock?.Remaining || "";
@@ -272,9 +280,13 @@
         byId("flagPanel").dataset.pattern = pattern;
       }
 
-      document.querySelector(".headings").replaceChildren(
-        ...["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"].map(label => span(label))
-      );
+      document.querySelector(".display").classList.toggle("race-timing", race);
+      const headings = race ? ["POS", "±", "DRIVER", "TYRE", "LAST LAP", "BEST LAP", "LAP Δ", "GAP"] : ["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"];
+      document.querySelector(".headings").replaceChildren(...headings.map(label => {
+        const cell = span(label);
+        if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
+        return cell;
+      }));
       const footer = document.querySelectorAll("footer span");
       footer[0].textContent = `TRACK ${immediate.WeatherData?.TrackTemp ?? "—"}°C`;
       footer[1].textContent = `AIR ${immediate.WeatherData?.AirTemp ?? "—"}°C`;
@@ -295,12 +307,17 @@
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
           row.className = "driver";
-          row.append(span(i, "position-cell"), span("—", "position-change"), span("—"), span("—", "tyre-cell"), span("—", "lap-time"), span("—", "gap-time"));
+          row.append(span(i, "position-cell"), span("—", "position-change"), span("—"), span("—", "tyre-cell"));
+          if (race) row.append(span("—", "lap-time"));
+          row.append(span("—", "lap-time"));
+          if (race) row.append(span("—", "gap-time"));
+          row.append(span("—", "gap-time"));
           list.append(row);
         }
         return;
       }
 
+      const leaderLastLap = ranked.find(([, row]) => Number(row.Position) === 1)?.[1]?.LastLapTime?.Value;
       const times = ranked.map(([, row]) => lapSeconds(row.BestLapTime?.Value))
         .filter(time => time > 0);
       const fastest = times.length ? Math.min(...times) : null;
@@ -352,7 +369,17 @@
         if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
-        row.append(position, positionChange, name, tyreCell, lap, span(gap, "gap-time"));
+        row.append(position, positionChange, name, tyreCell);
+        if (race) row.append(span(timing.LastLapTime?.Value || "—", "lap-time"));
+        row.append(lap);
+        if (race) {
+          const delta = lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
+          const cell = span(delta, "gap-time last-lap-delta");
+          if (delta.startsWith("−")) cell.classList.add("position-up");
+          else if (delta.startsWith("+") && delta !== "+0.000") cell.classList.add("position-down");
+          row.append(cell);
+        }
+        row.append(span(gap, "gap-time"));
         list.append(row);
       });
     }
@@ -443,6 +470,7 @@ const driverStats = Object.values(stats?.lines || stats || {}).find(stat =>
 lines[key] = {
   Position: Number(row.Number),
   GapToLeader: row.gap?.Value,
+  LastLapTime: { Value: row.last?.Value || "" },
   BestLapTime: { Value: driverStats?.PersonalBestLapTime?.Value || "" }
 };
             }
