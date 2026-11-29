@@ -405,3 +405,9 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 .team-logo {display:flex;align-items:center;justify-content:center;color:#888;}
 .team-logo img {display:block;width:100%;max-width:52px;height:clamp(18px,3.4vw,32px);object-fit:contain;}
 @media(max-width:600px){.team-logo img {height:20px;max-width:32px;}.display.race-timing .driver {column-gap:3px;}.display.race-timing .headings span {font-size:clamp(7px,1.8vw,10px);}}
+
+/* Top-right circuit outline */
+header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,.65fr);}
+#circuitLayout {width:min(100%,115px);height:auto;justify-self:end;color:#e6e6e6;}
+#circuitLayout[hidden] {visibility:hidden;display:block;}
+@media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr) minmax(0,.65fr);gap:5px;} header > span,header #timingSeries {font-size:clamp(10px,3vw,20px);} header #raceName {font-size:clamp(12px,3.3vw,22px);} #circuitLayout {max-width:70px;}}
