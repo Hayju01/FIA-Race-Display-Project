@@ -24,6 +24,8 @@
     let pollTimer;
     let disconnected = false;
     let live = {};
+    let immediate = {};
+    const immediateChannels = new Set(["WeatherData", "SessionInfo", "ExtrapolatedClock"]);
     let buffer = [];
     let ready = false;
     let snapshotTime = null;
@@ -77,8 +79,24 @@
 
     function queue(channel, data) {
       const received = Date.now();
-      if (channel === "__snapshot" && snapshotTime === null) snapshotTime = received;
-      buffer.push({ received, channel, data });
+      if (channel === "__snapshot") {
+        if (snapshotTime === null) snapshotTime = received;
+        const delayed = {};
+        for (const [key, value] of Object.entries(data || {})) {
+          if (immediateChannels.has(key)) {
+            immediate[key] ||= {};
+            merge(immediate[key], value);
+          } else delayed[key] = value;
+        }
+        buffer.push({ received, channel, data: delayed });
+        render();
+      } else if (immediateChannels.has(channel)) {
+        immediate[channel] ||= {};
+        merge(immediate[channel], data);
+        render();
+      } else {
+        buffer.push({ received, channel, data });
+      }
     }
 
     function processBuffer() {
@@ -111,19 +129,19 @@
     }
 
     function updateClock() {
-      if (!ready || live.SessionInfo?.Type === "Race") return;
+      if (immediate.SessionInfo?.Type === "Race") return;
       if (["Finished", "Finalised", "Ends"].includes(live.SessionStatus?.Status)) {
         byId("lap").textContent = "SESSION ENDED";
         return;
       }
 
-      const clock = live.ExtrapolatedClock;
+      const clock = immediate.ExtrapolatedClock;
       const parts = clock?.Remaining?.split(":").map(Number);
       if (parts?.length !== 3 || !parts.every(Number.isFinite)) return;
       let remaining = parts[0] * 3600 + parts[1] * 60 + parts[2];
       const utc = Date.parse(clock.Utc);
       if (clock.Extrapolating && Number.isFinite(utc)) {
-        remaining -= Math.max(0, (Date.now() - settings.delay * 1000 - utc) / 1000);
+        remaining -= Math.max(0, (Date.now() - utc) / 1000);
       }
       const seconds = Math.max(0, Math.ceil(remaining));
       byId("lap").textContent =
@@ -132,7 +150,7 @@
     }
 
     function render() {
-      const session = live.SessionInfo || {};
+      const session = immediate.SessionInfo || {};
       const race = session.Type === "Race";
       const state = live.SessionStatus?.Status;
       const ended = ["Finished", "Finalised", "Ends"].includes(state);
@@ -144,7 +162,7 @@
         changes.clear();
       }
 
-      document.querySelector("header small").textContent = ended ? "SESSION ENDED" : picker.value === "F2" && ready ? [state, live.ExtrapolatedClock?.Remaining].filter(Boolean).join(" · ").toUpperCase() || title : title;
+      document.querySelector("header small").textContent = ended ? "SESSION ENDED" : picker.value === "F2" ? [state, immediate.ExtrapolatedClock?.Remaining].filter(Boolean).join(" · ").toUpperCase() || title : title;
       document.querySelector(".race h2").textContent =
         [session.Meeting?.Name, session.Name].filter(Boolean).join(" — ") || title;
       const laps = live.LapCount || {};
@@ -162,8 +180,8 @@
         ...["POS", "DRIVER", "TYRE", "BEST LAP", "GAP"].map(label => span(label))
       );
       const footer = document.querySelectorAll("footer span");
-      footer[0].textContent = `TRACK ${live.WeatherData?.TrackTemp ?? "—"}°C`;
-      footer[1].textContent = `AIR ${live.WeatherData?.AirTemp ?? "—"}°C`;
+      footer[0].textContent = `TRACK ${immediate.WeatherData?.TrackTemp ?? "—"}°C`;
+      footer[1].textContent = `AIR ${immediate.WeatherData?.AirTemp ?? "—"}°C`;
       footer[2].textContent = settings.delay ? `DELAY ${settings.delay}s` : "DELAY OFF";
 
       const list = byId("drivers");
@@ -364,6 +382,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       disconnected = false;
       buffer = [];
       live = {};
+      immediate = {};
       ready = false;
       snapshotTime = null;
       positions.clear();
