@@ -520,6 +520,9 @@
           section.style.removeProperty("--compact-scale");
           return;
         }
+        const lapBox = byId("lap").getBoundingClientRect();
+        const captionY = lapBox.top + lapBox.height / 2 - section.getBoundingClientRect().top;
+        section.style.setProperty("--lap-row-centre", captionY + "px");
         const svg = byId("circuitLayout");
         const height = svg.clientHeight;
         if (height) {
