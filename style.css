@@ -385,8 +385,8 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 .driver {grid-template-columns:repeat(3,minmax(0,10%)) 20% 28% 22%;}
 .driver > :nth-child(-n+3) {text-align:center;}
 .position-cell {justify-content:center;}
-.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7%)) 14% 19% 14% 14% 18%;}
-@media(max-width:600px){.driver {grid-template-columns:repeat(3,minmax(0,10%)) 20% 28% 22%;}.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7%)) 14% 19% 14% 14% 18%;}}
+.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7%)) 14% 14% 19% 14% 18%;}
+@media(max-width:600px){.driver {grid-template-columns:repeat(3,minmax(0,10%)) 20% 28% 22%;}.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7%)) 14% 14% 19% 14% 18%;}}
 
 /* Separate tyres from driver names without moving the driver columns */
 .tyre-cell {justify-content:center;}
