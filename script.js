@@ -91,18 +91,28 @@
       } catch { if (request === scheduleRequest) scheduleError = true; }
       if (request === scheduleRequest) {scheduleLoading = false; updateNextSession();}
     }
+    function flagLapCounter(isReady, sessionType, state, laps) {
+      if (!isReady || sessionType !== "Race") return null;
+      const status = String(state || "").toLowerCase();
+      if (!["started", "aborted"].includes(status)) return null;
+      if (Number(laps?.CurrentLap) > 0) return "LAP " + laps.CurrentLap + (Number(laps.TotalLaps) > 0 ? "/" + laps.TotalLaps : "");
+      if (Number.isFinite(laps?.CompletedLaps)) return "LAPS " + laps.CompletedLaps + " COMPLETED";
+      return "LAP —";
+    }
+
     function updateNextSession() {
       if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
+      const lapCounter = flagLapCounter(ready, immediate.SessionInfo?.Type, live.SessionStatus?.Status, live.LapCount);
       const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
         byId("nextSession").textContent = scheduleLoading ? "Loading schedule…" : scheduleError ? "Schedule unavailable" : "No confirmed session";
-        byId("nextDate").textContent = ""; byId("nextCountdown").textContent = ""; return;
+        byId("nextDate").textContent = ""; byId("nextCountdown").textContent = lapCounter || ""; return;
       }
       byId("nextSession").textContent = next.race + " — " + next.name;
       byId("nextDate").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(next.start) + " UK";
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
       const days=Math.floor(seconds/86400), hours=Math.floor(seconds/3600)%24, minutes=Math.floor(seconds/60)%60;
-      byId("nextCountdown").textContent = (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+      byId("nextCountdown").textContent = lapCounter || (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
     }
 
     function save() {
@@ -482,6 +492,7 @@ WeatherData: { TrackTemp: snapshot.weatherfeed?.[1]?.tracktemp, AirTemp: snapsho
 TrackStatus: { Status: String(snapshot.trackfeed?.[1]?.Value || ""), Message: snapshot.trackfeed?.[1]?.Message },
 SessionStatus: { Status: snapshot.sessionfeed?.[1]?.Value },
 ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
+              LapCount: { CompletedLaps: Math.max(0, ...Object.values(data[2]).map(row => Number(row?.laps?.Value)).filter(Number.isFinite)) },
               DriverList: drivers,
               TimingData: { Lines: lines }
             });
