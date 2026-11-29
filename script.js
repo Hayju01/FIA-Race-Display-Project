@@ -44,7 +44,7 @@
     const channels = [
       "DriverList", "TimingData", "TimingAppData", "LapCount",
       "SessionInfo", "SessionStatus", "TrackStatus", "WeatherData",
-      "ExtrapolatedClock"
+      "ExtrapolatedClock", "RaceControlMessages"
     ];
 
     const colours = {
@@ -279,6 +279,16 @@
       return {};
     }
 
+    function pitAccessLabels(trackMessage, messages) {
+      const access = new Map();
+      for (const message of [...Object.values(messages || {}).map(item => item?.Message), trackMessage]) {
+        for (const match of String(message || "").matchAll(/\bPIT(?:\s+LANE)?\s+(ENTRY|EXIT)\s+(?:(?:IS|NOW)\s+)*(OPEN(?:ED)?|CLOSED)\b/gi)) {
+          access.set(match[1].toUpperCase(), match[2].toUpperCase() === "CLOSED" ? "CLOSED" : "OPEN");
+        }
+      }
+      return Array.from(access, ([gate,state]) => "PIT " + gate + " " + state);
+    }
+
     function flagAppearance(isReady, ended, track, label) {
       const neutral = ["#242830", "#ffffff", "AWAITING TRACK STATUS", ""];
       if (!isReady) return neutral;
@@ -286,7 +296,7 @@
       const status = String(track?.Status || "");
       const message = String(track?.Message || "").toLowerCase();
       if (/slippery|oil on track|surface flag/.test(message)) return ["repeating-linear-gradient(90deg,#ffdb00 0 20px,#ed2525 20px 40px)", "#fff", "SLIPPERY SURFACE", "pattern"];
-      if (/track closed|pit exit closed/.test(message)) return ["#e31b23", "#fff", "TRACK CLOSED", ""];
+      if (/track closed/.test(message)) return ["#e31b23", "#fff", "TRACK CLOSED", ""];
       if (label === "FORMATION LAP") return ["#83cfff", "#10283a", label, ""];
       if (status === "1") return ["#35d05b", "#07140a", label, ""];
       if (status === "2") return ["#ffdb00", "#151515", label, ""];
@@ -680,6 +690,8 @@
         }
       }
 
+      const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages) : [];
+      if (pitLabels.length) byId("flag").textContent += " · " + pitLabels.join(" · ");
       document.querySelector(".display").classList.toggle("race-timing", race);
       const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
@@ -687,10 +699,9 @@
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
         return cell;
       }));
-      const footer = document.querySelectorAll("footer span");
-      footer[0].textContent = `TRACK ${immediate.WeatherData?.TrackTemp ?? "—"}°C`;
-      footer[1].textContent = `AIR ${immediate.WeatherData?.AirTemp ?? "—"}°C`;
-      footer[2].textContent = settings.delay ? `DELAY ${settings.delay}s` : "DELAY OFF";
+      byId("trackTemp").textContent = `TRACK ${immediate.WeatherData?.TrackTemp ?? "—"}°C`;
+      byId("airTemp").textContent = `AIR ${immediate.WeatherData?.AirTemp ?? "—"}°C`;
+      byId("delayStatus").textContent = settings.delay ? `DELAY ${settings.delay}s` : "DELAY OFF";
 
       const list = byId("drivers");
       list.replaceChildren();
@@ -702,7 +713,7 @@
         const seconds = Math.max(0, Math.ceil(
           (snapshotTime + settings.delay * 1000 - Date.now()) / 1000
         ));
-        if (!(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
+        if (!pitLabels.length && !(ready && phase.flag === "FORMATION LAP")) byId("flag").textContent = !ready && snapshotTime !== null ? "AWAITING TIMING DATA — " + seconds + "s" : "AWAITING TIMING DATA";
         const slotCount = Number(settings.drivers) === 99 ? (ranked.length || 22) : Number(settings.drivers);
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
@@ -927,7 +938,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         ["Inactive","1",""], ["FormationLap","1",""], ["Started","1",""],
         ["Started","2",""], ["Started","4",""], ["Started","4","Safety Car Ending"], ["Started","6",""],
         ["Started","7",""], ["Started","2","Slippery surface"], ["Aborted","5",""],
-        ["Inactive","5","Track closed"], ["Finished","1",""]
+        ["Inactive","5","Track closed"], ["Inactive","1","Pit exit open"], ["Inactive","1","Pit exit closed"], ["Started","1","Pit entry closed"], ["Started","1","Pit entry open"], ["Finished","1",""]
       ];
       let tick = 0;
       demoNextStart = Date.now() + 300000;
