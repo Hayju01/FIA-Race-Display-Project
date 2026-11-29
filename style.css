@@ -502,3 +502,7 @@ footer:has(.quick-delay) {padding:2px 0;}
 
 #drivers > .driver {padding-block:10px;}
 @media (max-width:600px) {#drivers > .driver {padding-block:7px;}}
+
+@keyframes caution-ending {0%,100% {stroke:#ffdb00;} 50% {stroke:#35d05b;}}
+#circuitOutline.caution-ending {animation:caution-ending 2s steps(1,end) infinite;}
+@media (prefers-reduced-motion:reduce) {#circuitOutline.caution-ending {animation:none;stroke:#ffdb00;}}
