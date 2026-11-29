@@ -177,7 +177,7 @@
       byId("flag").style.color = flag[2];
 
       document.querySelector(".headings").replaceChildren(
-        ...["POS", "DRIVER", "TYRE", "BEST LAP", "GAP"].map(label => span(label))
+        ...["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"].map(label => span(label))
       );
       const footer = document.querySelectorAll("footer span");
       footer[0].textContent = `TRACK ${immediate.WeatherData?.TrackTemp ?? "—"}°C`;
@@ -199,7 +199,7 @@
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
           row.className = "driver";
-          row.append(span(i, "position-cell"), span("—"), span("—", "tyre-cell"), span("—", "lap-time"), span("—", "gap-time"));
+          row.append(span(i, "position-cell"), span("—", "position-change"), span("—"), span("—", "tyre-cell"), span("—", "lap-time"), span("—", "gap-time"));
           list.append(row);
         }
         return;
@@ -214,7 +214,7 @@
         const pos = Number(timing.Position);
         const old = positions.get(key);
         if (old !== undefined && old !== pos) {
-          changes.set(key, { up: pos < old, expires: now + 5000 });
+          changes.set(key, { up: pos < old, delta: old - pos, expires: now + 5000 });
         }
         positions.set(key, pos);
         if (index >= settings.drivers) return;
@@ -223,12 +223,14 @@
         row.className = "driver";
         const position = span("", "position-cell");
         position.append(span(pos));
+        const positionChange = span("—", "position-change");
         const move = changes.get(key);
         if (move && move.expires > now) {
-          const arrow = span(move.up ? "▲" : "▼",
+          const arrow = span((move.up ? "▲ " : "▼ ") + Math.abs(move.delta),
             "position-arrow position-" + (move.up ? "up" : "down"));
           arrow.dataset.expires = move.expires;
-          position.append(arrow);
+          arrow.title = `${Math.abs(move.delta)} position${Math.abs(move.delta) === 1 ? "" : "s"} ${move.up ? "gained" : "lost"}`;
+          positionChange.replaceChildren(arrow);
         }
 
         const driver = live.DriverList?.[key] || {};
@@ -254,7 +256,7 @@
         if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
-        row.append(position, name, tyreCell, lap, span(gap, "gap-time"));
+        row.append(position, positionChange, name, tyreCell, lap, span(gap, "gap-time"));
         list.append(row);
       });
     }
@@ -450,7 +452,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       processBuffer();
       updateClock();
       document.querySelectorAll(".position-arrow").forEach(arrow => {
-        if (Number(arrow.dataset.expires) <= Date.now()) arrow.remove();
+        if (Number(arrow.dataset.expires) <= Date.now()) arrow.parentElement.textContent = "—";
       });
     }, 250);
 
