@@ -358,9 +358,9 @@ header #timingSeries {justify-self:end;max-width:100%;min-width:0;}
 .race-flag {display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center;}
 .flag-pole {width:min(100%,220px);border-left:3px solid #aaa;padding-left:3px;min-height:56px;}
 #flagPanel {display:grid;place-items:center;min-height:50px;padding:8px 12px 8px 5px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);background:#242830;color:#aaa;font-size:clamp(10px,1.7vw,15px);font-weight:bold;line-height:1.2;overflow-wrap:anywhere;}
-.race-flag #nextCountdown {font-size:clamp(14px,2.2vw,22px);line-height:1.1;white-space:nowrap;}
+.race-flag #nextCountdown, #nextDate {font-size:clamp(14px,2.2vw,22px);line-height:1.1;white-space:nowrap;}
 .race-flag #nextCountdown:empty {display:none;}
-@media(max-width:600px){.race {gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);} .flag-pole {min-height:40px;} #flagPanel {min-height:38px;padding:5px 9px 5px 3px;} .race-flag #nextCountdown {font-size:clamp(10px,3vw,16px);white-space:normal;}}
+@media(max-width:600px){.race {gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);} .flag-pole {min-height:40px;} #flagPanel {min-height:38px;padding:5px 9px 5px 3px;} .race-flag #nextCountdown, #nextDate {font-size:clamp(10px,3vw,16px);white-space:normal;}}
 
 /* Larger flag with a recognisable rectangular proportion */
 .flag-pole {width:min(100%,240px);min-height:92px;}
@@ -438,3 +438,5 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 #flagPanel #nextCountdown {color:#fff;}
 .race {align-items:center;}
 @media(max-width:600px){header {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.75fr);} #flagPanel #circuitLayout {height:70px;} }
+
+#nextDate {white-space:normal;}
