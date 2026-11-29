@@ -460,7 +460,7 @@
       if (open) trackerStage.append(circuitButton,caption);
       else {
         panel.prepend(circuitButton);
-        byId("flagPanelStatus").after(caption);
+        byId("lap").after(caption);
       }
       circuitButton.setAttribute("aria-expanded",String(open));
       circuitButton.setAttribute("aria-label",open ? "Return to timing table" : "Open driver tracker");
@@ -480,8 +480,6 @@
       group.replaceChildren();
       const label=byId("mapPositionLabel");
       if(label) label.textContent="";
-      const waitLabel = byId("positionWait");
-      if (waitLabel) waitLabel.hidden = true;
       if (!ready || !path.getAttribute("d")) return;
       const drivers = live.DriverList || {}, rows = live.TimingData?.Lines || {};
       const expanded = trackerStage && !trackerStage.hidden;
@@ -527,7 +525,7 @@
       if(!demoMode && !group.childElementCount && picker.value==="F1") {
         estimatedDots(path,rows,dot);
         if (group.childElementCount && label) label.textContent = "ESTIMATED TRACK POSITIONS";
-        else if (waitLabel && immediate.SessionInfo?.Type === "Race") waitLabel.hidden = false;
+        else if (label && immediate.SessionInfo?.Type === "Race") label.textContent = "AWAITING POSITION DATA";
       }
     }
 
