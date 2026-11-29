@@ -5,8 +5,8 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>FIA Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261129-7">
-  <script src="script.js?v=20261129-8" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261129-9">
+  <script src="script.js?v=20261129-9" defer></script>
 </head>
 
 <body>
@@ -30,11 +30,14 @@
       <div id="currentStatus"></div>
       <div id="lap"></div>
     </div>
+    <div class="race-flag" aria-label="Track flag and next session countdown">
+      <div class="flag-pole"><div id="flagPanel"><span id="flagPanelStatus">AWAITING TRACK STATUS</span></div></div>
+      <div id="nextCountdown"></div>
+    </div>
     <div class="race-next">
       <div class="next-label">NEXT SESSION</div>
       <div id="nextSession">Loading schedule…</div>
       <div id="nextDate"></div>
-      <div id="nextCountdown"></div>
     </div>
   </div>
 
