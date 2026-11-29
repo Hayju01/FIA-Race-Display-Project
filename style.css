@@ -466,7 +466,7 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 #circuitLayout:focus-visible {outline:2px solid white;}
 .display.tracker-open .headings,.display.tracker-open #drivers,.display.tracker-open #flagPanelStatus {display:none;}
 #trackerStage {text-align:center;min-height:0;}
-#trackerStage #circuitLayout {display:block;width:100%;max-width:none;height:clamp(320px,78vh,960px);height:clamp(320px,78dvh,960px);}
+#trackerStage #circuitLayout {display:block;width:100%;max-width:none;height:92vh;height:92dvh;}
 #trackerStage #mapPositionLabel {padding-bottom:6px;}
 #trackerStage text {font:bold 3.4px Arial,sans-serif;fill:white;stroke:#101217;stroke-width:1;paint-order:stroke;pointer-events:none;}
 
