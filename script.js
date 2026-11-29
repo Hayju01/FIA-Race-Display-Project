@@ -247,6 +247,11 @@
       byId("flag").textContent = phase.flag || flag[0];
       byId("flag").style.background = flag[1];
       byId("flag").style.color = flag[2];
+      if (byId("flagPanel") && byId("flagPanelStatus")) {
+        byId("flagPanelStatus").textContent = ready ? (phase.flag || flag[0]) : "AWAITING TRACK STATUS";
+        byId("flagPanel").style.background = ready ? flag[1] : "#242830";
+        byId("flagPanel").style.color = ready ? flag[2] : "#aaaaaa";
+      }
 
       document.querySelector(".headings").replaceChildren(
         ...["POS", "±", "DRIVER", "TYRE", "BEST LAP", "GAP"].map(label => span(label))
