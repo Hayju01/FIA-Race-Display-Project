@@ -665,6 +665,7 @@
         const trackColour = label === "SLIPPERY SURFACE" ? "#ffdb00"
           : ["#35d05b", "#ffdb00", "#e31b23", "#83cfff"].includes(background) ? background : "#ffffff";
         byId("circuitLayout").style.color = trackColour;
+        byId("circuitOutline").classList.toggle("caution-ending", ["SAFETY CAR ENDING", "VSC ENDING"].includes(label));
         byId("flagPanelStatus").style.color = trackColour;
         if (["SAFETY CAR ENDING", "VSC ENDING", "SLIPPERY SURFACE", "TRACK CLOSED"].includes(label)) {
           byId("flag").textContent = label;
