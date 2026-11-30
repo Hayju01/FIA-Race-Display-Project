@@ -540,3 +540,10 @@ footer:has(.quick-delay) {padding:2px 0;}
 
 .race-current > #lap {align-self:stretch;display:flex;align-items:center;}
 .race > .race-flag {min-height:0;}
+
+/* Keep the title at the top when a longer venue wraps; compact series selector. */
+header[data-section="header"] {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,52px);align-items:start;}
+header > span:first-child {align-self:start;}
+header .series-picker {border:0;width:48px;max-width:48px;padding:0 12px 0 0;min-height:28px;gap:2px;justify-self:end;}
+header .series-picker::after {right:0;}
+@media(max-width:600px){header[data-section="header"] {grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 38px;} header .series-picker {width:36px;max-width:36px;min-height:24px;}}
