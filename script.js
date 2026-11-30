@@ -1002,7 +1002,7 @@
         positionChange.title = race ? (start == null ? "Starting grid unavailable" : "Starting position: " + start) : "Net position change since first observed position";
         const move = delta != null && delta !== 0 ? {up:delta>0,delta} : null;
         if (move) {
-          const arrow = span((move.up ? "▲ " : "▼ ") + Math.abs(move.delta),
+          const arrow = span((move.up ? "▲\u2009" : "▼\u2009") + Math.abs(move.delta),
             "position-arrow position-" + (move.up ? "up" : "down"));
           arrow.title = `${Math.abs(move.delta)} position${Math.abs(move.delta) === 1 ? "" : "s"} ${move.up ? "gained" : "lost"}`;
           positionChange.replaceChildren(arrow);
