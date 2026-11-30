@@ -754,6 +754,17 @@
         localStorage.setItem("race-grid:" + sessionKey, JSON.stringify(Object.fromEntries(grid)));
       } catch {}
     }
+    const countryCodes = {GBR:"GB",UK:"GB",ENG:"GB",SCO:"GB",WAL:"GB",NLD:"NL",NED:"NL",MON:"MC",MCO:"MC",AUS:"AU",NZL:"NZ",FRA:"FR",ESP:"ES",SPA:"ES",ITA:"IT",GER:"DE",DEU:"DE",AUT:"AT",FIN:"FI",BRA:"BR",ARG:"AR",MEX:"MX",JPN:"JP",CHN:"CN",USA:"US",CAN:"CA",THA:"TH",BEL:"BE",CHE:"CH",SUI:"CH",SWE:"SE",NOR:"NO",DNK:"DK",DEN:"DK",IRL:"IE",IND:"IN",POR:"PT",PRT:"PT",POL:"PL",CZE:"CZ",HUN:"HU",EST:"EE",LVA:"LV",LTU:"LT",ROU:"RO",RSA:"ZA",ZAF:"ZA",ARE:"AE",UAE:"AE",SAU:"SA",QAT:"QA",BHR:"BH",KOR:"KR",MYS:"MY",MAS:"MY",IDN:"ID",ISR:"IL",TUR:"TR",RUS:"RU",UKR:"UA",COL:"CO",VEN:"VE",PER:"PE",PHL:"PH",HKG:"HK",SGP:"SG",CYP:"CY",GRE:"GR",GRC:"GR",SVK:"SK",SVN:"SI",CRO:"HR",HRV:"HR"};
+    const countryNames = {british:"GB",english:"GB",scottish:"GB","UNITED KINGDOM":"GB",dutch:"NL",monégasque:"MC",monegasque:"MC",australian:"AU","new zealander":"NZ",french:"FR",spanish:"ES",italian:"IT",german:"DE",austrian:"AT",finnish:"FI",brazilian:"BR",argentine:"AR",argentinian:"AR",mexican:"MX",japanese:"JP",chinese:"CN",american:"US",canadian:"CA",thai:"TH",belgian:"BE",swiss:"CH",swedish:"SE",norwegian:"NO",danish:"DK",irish:"IE",indian:"IN",portuguese:"PT",polish:"PL",czech:"CZ",hungarian:"HU",estonian:"EE",malaysian:"MY",indonesian:"ID",colombian:"CO",turkish:"TR",emirati:"AE",saudi:"SA",qatari:"QA",bahraini:"BH",south_african:"ZA"};
+    function countryFlag(driver) {
+      const raw = String(driver.CountryCode || driver.Nationality || driver.Country || "").trim();
+      const code = countryCodes[raw.toUpperCase()] || countryNames[raw.toLowerCase()] || (/^[A-Z]{2}$/.test(raw.toUpperCase()) ? raw.toUpperCase() : "");
+      const label = span(code ? String.fromCodePoint(...[...code].map(letter=>127397+letter.charCodeAt(0))) : "—", "driver-country");
+      label.title = raw || "Nationality unavailable";
+      label.setAttribute("aria-label",label.title);
+      return label;
+    }
+
     function driverNumber(key) {
       return String(live.DriverList?.[key]?.RacingNumber || key);
     }
@@ -861,7 +872,7 @@
       }
       const incidentDrivers = renderIncident();
       document.querySelector(".display").classList.toggle("race-timing", race);
-      const headings = race ? ["POS", "±", "TEAM", "NO.", "DRIVER", "", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "NO.", "DRIVER", "", "TYRE", "PITS", "BEST LAP", "GAP"];
+      const headings = race ? ["POS", "±", "TEAM", "NO.", "CTRY", "DRIVER", "", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "NO.", "CTRY", "DRIVER", "", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
         if (label === "") {
@@ -891,7 +902,7 @@
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
           row.className = "driver";
-          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—", "car-number"), span("—"), span("", "radio-cell"), span("—", "tyre-cell"), span("—", "pit-count"));
+          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—", "car-number"), span("—", "driver-country"), span("—"), span("", "radio-cell"), span("—", "tyre-cell"), span("—", "pit-count"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           else row.append(span("—", "lap-time"), span("—", "gap-time"));
@@ -990,7 +1001,7 @@
         const [pitText,pitClass] = pitDisplay(timing, driverNumber(key));
         const pitCell = span(pitText, "pit-count " + pitClass);
         pitCell.title = "Pit stops: " + pitStopCount(timing.NumberOfPitStops);
-        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), span(driver.RacingNumber || (/^\d+$/.test(key) ? key : "—"),"car-number"), name, radioButton, tyreCell, pitCell);
+        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), span(driver.RacingNumber || (/^\d+$/.test(key) ? key : "—"),"car-number"), countryFlag(driver), name, radioButton, tyreCell, pitCell);
         if (race) row.append(span(gap, "gap-time"), span(retired ? (ended ? "DNF" : "OUT") : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
         if (race) {
           const delta = retired ? "—" : lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -1103,7 +1114,7 @@
               const name = driver?.TLA || driver?.BroadcastName || driver?.FullName;
               if (!name || !(Number(row.Number) > 0)) continue;
               const key = "F2-" + (driver.FullName || name);
-              drivers[key] = { Tla: name, RacingNumber: driver.RacingNumber, TeamName: driver.TeamName };
+              drivers[key] = { Tla: name, RacingNumber: driver.RacingNumber, TeamName: driver.TeamName, CountryCode: driver.CountryCode || driver.Nationality || driver.Country };
               const stats = snapshot.statsfeed?.[1];
 const driverStats = Object.values(stats?.lines || stats || {}).find(stat =>
   driver.RacingNumber != null &&
@@ -1174,7 +1185,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const drivers = {}, lines = {}, tyres = {};
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = i === 0 ? 1 : 2 + (i - 1 + tick) % 21;
-          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],RacingNumber:String(i+1),TeamColour:demoTeamColours[i % demoTeamColours.length]};
+          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],RacingNumber:String(i+1),CountryCode:["GBR","NED","FRA","ITA","ESP","AUS","JPN","FIN","MON","BRA","GER"][i%11],TeamColour:demoTeamColours[i % demoTeamColours.length]};
           lines[key] = {Position:pos,InPit:i === 0 && tick%6===2,PitOut:i === 0 && tick%6===3,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
