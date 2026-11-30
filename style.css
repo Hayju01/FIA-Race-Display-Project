@@ -626,3 +626,9 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .pit-count {justify-self:start;text-align:left;}
 .display .driver.headings > span:nth-child(7) {text-align:right;}
 .display .driver.headings > span:nth-child(8) {text-align:left;}
+
+/* Centre timing values beneath their headings; retain a clear tyre/pit gap. */
+#drivers .position-cell,#drivers .team-logo,#drivers .radio-button,#drivers .tyre-cell {justify-content:center;}
+#drivers .position-change,#drivers .car-number,#drivers .driver-code,#drivers .pit-count {justify-self:center;text-align:center;}
+.display .driver.headings > span:nth-child(n) {text-align:center;justify-self:stretch;}
+.display .driver.headings > .radio-heading {justify-content:center;}
