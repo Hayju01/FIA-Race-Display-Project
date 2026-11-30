@@ -801,7 +801,14 @@
     function countryFlag(driver, session) {
       const raw = String(driver.CountryCode || driver.Nationality || driver.Country || "").trim();
       const code = normalizeCountry(raw) || fallbackCountry(driver,session);
-      const label = span(code ? String.fromCodePoint(...[...code].map(letter=>127397+letter.charCodeAt(0))) : "—", "driver-country");
+      const label = span(code ? "" : "—", "driver-country");
+      if (code) {
+        const img = document.createElement("img");
+        img.src = "https://flagcdn.com/" + code.toLowerCase() + ".svg";
+        img.alt = code;
+        img.addEventListener("error",()=>{label.textContent=code;},{once:true});
+        label.append(img);
+      }
       label.title = code || "Nationality unavailable";
       label.setAttribute("aria-label",label.title);
       return label;
