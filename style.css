@@ -421,7 +421,7 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax
 header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.65fr);}
 .series-picker {position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;width:100%;max-width:120px;min-height:40px;padding:5px 14px 5px 6px;justify-self:end;border:1px solid #333;border-radius:5px;}
 .series-picker::after {content:"▾";position:absolute;right:5px;color:#aaa;font-size:12px;pointer-events:none;}
-.series-picker:focus-within {outline:2px solid #aaa;outline-offset:2px;}
+.series-picker:focus-within {outline:none;}
 .series-picker #seriesLogo {width:100%;height:32px;object-fit:contain;}
 .series-picker #seriesLogo[hidden],.series-picker #seriesFallback[hidden] {display:none;}
 .series-picker #timingSeries {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
@@ -662,3 +662,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 /* Minimal right-aligned series control without a visible dropdown arrow. */
 header .series-picker {justify-content:flex-end;padding:0;}
 header .series-picker::after {display:none;content:none;}
+
+header .series-picker {border:0;box-shadow:none;outline:none;}
+header .series-picker:has(#timingSeries:focus-visible) {outline:1px solid #aaa;outline-offset:2px;}
+header .series-picker #timingSeries {border:0;box-shadow:none;}
