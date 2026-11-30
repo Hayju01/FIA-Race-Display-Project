@@ -5,16 +5,16 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261130-115">
+  <link rel="stylesheet" href="style.css?v=20261130-116">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261130-114" defer></script>
+  <script src="script.js?v=20261130-116" defer></script>
 </head>
 
 <body>
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 115" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v115</span></span>
+    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 116" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v116</span></span>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
     <div class="series-picker">
@@ -54,6 +54,7 @@
 
   <div id="flag" data-section="track-status" role="region" aria-label="Track status">AWAITING TRACK STATUS</div>
 
+  <div id="incidentAlerts" data-section="incident-alerts" role="region" aria-label="Incident alerts"><span class="incident-label">INCIDENT ALERTS</span><span id="incidentMessage" role="status" aria-live="polite"></span></div>
   <div id="trackerStage" data-section="timing" role="region" aria-label="Driver tracker" hidden></div>
   <div class="driver headings" data-section="timing">
     <span>POS</span>
@@ -115,6 +116,7 @@
     </div>
 
     
+    <div class="setting"><label><input type="checkbox" id="incidentToggle" checked> Incident alerts</label></div>
     <div class="setting">
       <label>
         <input type="checkbox"
