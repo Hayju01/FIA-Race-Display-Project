@@ -173,6 +173,10 @@
         if (channel === "__snapshot") {
           live = data || {};
           ready = true;
+        } else if (channel === "__radioSnapshot") {
+          observeRadio(data,true);
+        } else if (channel === "TeamRadio") {
+          observeRadio(data);
         } else if (channel === "__pitSnapshot") {
           live.PitStopSeries = data;
           observePitStops(data,true);
@@ -634,6 +638,22 @@
     function clearPitTimes() {
       seenPitStops.clear(); pendingPitStops.clear(); pitStopFlashes.clear();
     }
+    const radioSeen = new Set();
+    const radioUntil = new Map();
+    function observeRadio(data, baseline = false) {
+      for (const item of Object.values(data?.Captures || {})) {
+        if (item?.RacingNumber == null || !item.Utc) continue;
+        const number = String(item.RacingNumber);
+        const signature = number + "/" + item.Utc;
+        if (radioSeen.has(signature)) continue;
+        radioSeen.add(signature);
+        if (baseline) continue;
+        radioUntil.set(number,Date.now()+10000);
+        const connectionGeneration = generation;
+        setTimeout(() => { if (connectionGeneration === generation) render(); },10000);
+      }
+    }
+
     function pitDisplay(timing, number) {
       const on = value => value === true || value === 1 || /^(true|1)$/i.test(String(value ?? ""));
       if (!isRetired(timing)) {
@@ -869,6 +889,12 @@
 
         const driver = live.DriverList?.[key] || {};
         const name = span(driver.Tla || key);
+        if ((radioUntil.get(driverNumber(key)) || 0) > Date.now()) {
+          const mic = span("🎙", "radio-mic");
+          mic.title = "Recent team radio notification";
+          mic.setAttribute("aria-label","Team radio notification");
+          name.append(mic);
+        }
         name.style.color = /^[0-9a-f]{6}$/i.test(driver.TeamColour || "")
           ? "#" + driver.TeamColour : "#ffffff";
 
@@ -943,14 +969,17 @@
               processBuffer();
               send({ type: 1, invocationId: "2", target: "Subscribe", arguments: [["Position.z"]] });
               send({ type: 1, invocationId: "3", target: "Subscribe", arguments: [["PitStopSeries"]] });
+              send({ type: 1, invocationId: "4", target: "Subscribe", arguments: [["TeamRadio"]] });
             } else if (msg.type === 3 && msg.invocationId === "2") {
               if (!msg.error && msg.result?.["Position.z"]) queueGPS(msg.result["Position.z"],id);
             } else if (msg.type === 3 && msg.invocationId === "3") {
               if (!msg.error && msg.result?.PitStopSeries) queue("__pitSnapshot",msg.result.PitStopSeries);
+            } else if (msg.type === 3 && msg.invocationId === "4") {
+              if (!msg.error && msg.result?.TeamRadio) queue("__radioSnapshot",msg.result.TeamRadio);
             } else if (msg.type === 1) {
               const [channel, data] = msg.arguments || [];
               if (channel === "Position.z" && data) queueGPS(data,id);
-              else if ((channels.includes(channel) || channel === "PitStopSeries") && data) queue(channel, data);
+              else if ((channels.includes(channel) || channel === "PitStopSeries" || channel === "TeamRadio") && data) queue(channel, data);
             } else if (msg.type === 6) {
               send({ type: 6 });
             }
@@ -1071,6 +1100,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const examples = ["", "CAR 2 (D02) AND CAR 3 (D03) INCIDENT NOTED", "CAR 4 (D04) UNDER INVESTIGATION", "CAR 2 (D02) - 5 SECOND TIME PENALTY", "DEBRIS AT TURN 4", "CAR 3 (D03) - NO FURTHER ACTION"];
         const example = examples[tick % examples.length];
         live.RaceControlMessages = {Messages:example ? [{Message:example,Utc:new Date().toISOString()}] : []};
+        if (tick%3===1) observeRadio({Captures:[{RacingNumber:"1",Utc:new Date().toISOString()}]});
         if (tick%6===4) observePitStops([{RacingNumber:"1",Lap:tick+1,PitStopTime:2.4+(tick%3)/10}]);
         ready = true;
         if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
@@ -1097,6 +1127,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
       mapAnchors.clear();
       clearPitTimes();
+      radioSeen.clear(); radioUntil.clear();
       immediate = {};
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
