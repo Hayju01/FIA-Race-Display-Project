@@ -5,16 +5,16 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261130-124">
+  <link rel="stylesheet" href="style.css?v=20261130-126">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261130-125" defer></script>
+  <script src="script.js?v=20261130-126" defer></script>
 </head>
 
 <body>
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 125" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v125</span></span>
+    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 126" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v126</span></span>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
     <div class="series-picker">
@@ -119,6 +119,7 @@
 
     
     <div class="setting"><label><input type="checkbox" id="incidentToggle" checked> Incident alerts</label></div>
+    <div class="setting"><button type="button" id="radioTest" style="margin:0;padding:4px 10px;font-size:13px">Radio Test</button><span id="radioTestResult" role="status" style="font-size:12px;color:#aaa"></span></div>
     <div class="setting">
       <label>
         <input type="checkbox"
