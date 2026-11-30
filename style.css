@@ -565,3 +565,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #incidentMessage {min-width:0;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 #incidentAlerts.has-incident {color:#ffd15b;}
 #drivers > .incident-driver {box-shadow:inset 3px 0 #ffd15b;}
+
+.pit-count.pit-in,.pit-count.pit-out {font-size:clamp(8px,1.2vw,12px);line-height:1.05;text-align:center;white-space:normal;}
+.pit-count.pit-in {color:#ffda44;}
+.pit-count.pit-out {color:#65f69a;}
