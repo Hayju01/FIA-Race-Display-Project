@@ -592,6 +592,15 @@
       return timing?.Retired === true || timing?.Retired === 1 || /^(true|1)$/i.test(String(timing?.Retired ?? ""));
     }
 
+    function pitDisplay(timing) {
+      const on = value => value === true || value === 1 || /^(true|1)$/i.test(String(value ?? ""));
+      if (!isRetired(timing)) {
+        if (on(timing.InPit)) return ["IN PIT","pit-in"];
+        if (on(timing.PitOut)) return ["PIT OUT","pit-out"];
+      }
+      return [pitStopCount(timing.NumberOfPitStops),""];
+    }
+
     function pitStopCount(value) {
       if (value === null || value === undefined || String(value).trim() === "") return "0";
       const count = Number(value);
@@ -830,7 +839,10 @@
         if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
-        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, span(pitStopCount(timing.NumberOfPitStops), "pit-count"));
+        const [pitText,pitClass] = pitDisplay(timing);
+        const pitCell = span(pitText, "pit-count " + pitClass);
+        pitCell.title = "Pit stops: " + pitStopCount(timing.NumberOfPitStops);
+        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, pitCell);
         if (race) row.append(span(gap, "gap-time"), span(retired ? (ended ? "DNF" : "OUT") : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
         if (race) {
           const delta = retired ? "—" : lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -997,7 +1009,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = i === 0 ? 1 : 2 + (i - 1 + tick) % 21;
           drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],RacingNumber:String(i+1),TeamColour:demoTeamColours[i % demoTeamColours.length]};
-          lines[key] = {Position:pos,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
+          lines[key] = {Position:pos,InPit:i === 0 && tick%6===2,PitOut:i === 0 && tick%6===3,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
         immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:circuit.name,Location:circuit.location,DemoCircuit:circuit.id}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
