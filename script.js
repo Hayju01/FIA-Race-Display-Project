@@ -888,9 +888,9 @@
         }
 
         const driver = live.DriverList?.[key] || {};
-        const name = span(driver.Tla || key);
+        const name = span(driver.Tla || key, "driver-code");
         if ((radioUntil.get(driverNumber(key)) || 0) > Date.now()) {
-          const mic = span("🎙", "radio-mic");
+          const mic = span("", "radio-mic");
           mic.title = "Recent team radio notification";
           mic.setAttribute("aria-label","Team radio notification");
           name.append(mic);
