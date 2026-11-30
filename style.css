@@ -658,3 +658,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 
 /* Lower the first weather/date line within its reserved row. */
 #trackTemp,.race-next #nextDate {transform:translateY(2px);}
+
+/* Minimal right-aligned series control without a visible dropdown arrow. */
+header .series-picker {justify-content:flex-end;padding:0;}
+header .series-picker::after {display:none;content:none;}
