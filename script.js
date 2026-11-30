@@ -640,9 +640,43 @@
     }
     const radioSeen = new Set();
     const radioUntil = new Map();
+    let latestRadioRecording = null;
+    let radioTestAudio = null;
+    function radioRecordingURL(record, session) {
+      const path = String(record?.Path || "").trim();
+      if (!path) return null;
+      try {
+        const base = new URL("https://livetiming.formula1.com/static/");
+        const sessionPath = String(session?.Path || "").replace(/^\/+|\/+$/g,"");
+        if (!sessionPath && !/^https:\/\/|^\/static\//i.test(path)) return null;
+        const url = new URL(path, new URL(sessionPath ? sessionPath+"/" : "",base));
+        if (url.origin !== base.origin || !url.pathname.startsWith("/static/") || !/\.mp3$/i.test(url.pathname)) return null;
+        return url.href;
+      } catch { return null; }
+    }
+    async function testRadioPlayback() {
+      const output = byId("radioTestResult");
+      if (demoMode || picker.value !== "F1") { output.textContent = "Select live F1 to test radio."; return; }
+      if (!latestRadioRecording) { output.textContent = "No recording reference received yet. Reconnect and wait for the feed."; return; }
+      const url = radioRecordingURL(latestRadioRecording,immediate.SessionInfo);
+      if (!url) { output.textContent = "Recording reference or session path unavailable."; return; }
+      if (radioTestAudio) radioTestAudio.pause();
+      const player = radioTestAudio = new Audio(url);
+      output.textContent = "Loading latest radio recording…";
+      player.addEventListener("ended",()=>{if(radioTestAudio===player) output.textContent="Playback completed.";});
+      player.addEventListener("error",()=>{if(radioTestAudio===player) output.textContent="Audio unavailable or access denied.";});
+      try {
+        await player.play();
+        if (radioTestAudio===player) output.textContent = "Playing car " + latestRadioRecording.RacingNumber + " radio.";
+      } catch {
+        if (radioTestAudio===player) output.textContent = "Playback blocked or audio unavailable.";
+      }
+    }
+
     function observeRadio(data, baseline = false) {
       for (const item of Object.values(data?.Captures || {})) {
         if (item?.RacingNumber == null || !item.Utc) continue;
+        if (!demoMode && item.Path && (!latestRadioRecording || String(item.Utc) >= String(latestRadioRecording.Utc))) latestRadioRecording = item;
         const number = String(item.RacingNumber);
         const signature = number + "/" + item.Utc;
         if (radioSeen.has(signature)) continue;
@@ -890,12 +924,11 @@
 
         const driver = live.DriverList?.[key] || {};
         const name = span(driver.Tla || key, "driver-code");
-        if ((radioUntil.get(driverNumber(key)) || 0) > Date.now()) {
-          const mic = span("", "radio-mic");
-          mic.title = "Recent team radio notification";
-          mic.setAttribute("aria-label","Team radio notification");
-          name.append(mic);
-        }
+        const radioActive = (radioUntil.get(driverNumber(key)) || 0) > Date.now();
+        const mic = span("", "radio-mic" + (radioActive ? " radio-active" : ""));
+        mic.title = radioActive ? "Recent team radio notification" : "No recent team radio";
+        mic.setAttribute("aria-label",mic.title);
+        name.append(mic);
         name.style.color = /^[0-9a-f]{6}$/i.test(driver.TeamColour || "")
           ? "#" + driver.TeamColour : "#ffffff";
 
@@ -1140,7 +1173,10 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
       mapAnchors.clear();
       clearPitTimes();
-      radioSeen.clear(); radioUntil.clear();
+      radioSeen.clear(); radioUntil.clear(); latestRadioRecording = null;
+      if (radioTestAudio) radioTestAudio.pause();
+      radioTestAudio = null;
+      byId("radioTestResult").textContent = "";
       immediate = {};
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
@@ -1184,6 +1220,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       render();
     });
 
+    byId("radioTest").addEventListener("click",testRadioPlayback);
     byId("incidentToggle").checked = settings.incidentAlerts;
     byId("incidentToggle").addEventListener("change", event => {
       settings.incidentAlerts = event.target.checked;
