@@ -2,7 +2,7 @@
 (() => {
   function start() {
     const byId = id => document.getElementById(id);
-    const settings = { drivers: 5, delay: 30, autoReconnect: true };
+    const settings = { drivers: 5, delay: 30, autoReconnect: true, incidentAlerts: true };
 
     try {
       Object.assign(settings, JSON.parse(localStorage.getItem("f1Settings") || "{}"));
@@ -236,6 +236,38 @@
       if (state === "inactive" || state === "notstarted" || state === "prestart") return {status:"PRE-RACE", flag:track === "1" ? "TRACK OPEN" : null};
       if (state === "started") return {status:"RACE UNDERWAY"};
       return {};
+    }
+
+    function latestIncident(messages, drivers) {
+      const entries = Object.entries(messages || {}).filter(([,item]) =>
+        /\b(incident|collision|investigat\w*|penalt\w*|track limits|lap time deleted|stopped|debris|no further action|noted|impeding|unsafe release)\b/i.test(String(item?.Message || "")));
+      entries.sort(([a,x],[b,y]) => (Date.parse(y.Utc || "") || 0) - (Date.parse(x.Utc || "") || 0) || Number(b)-Number(a));
+      const item = entries[0]?.[1];
+      if (!item) return null;
+      const message = String(item.Message).trim();
+      const numbers = new Set();
+      if (item.RacingNumber != null && String(item.RacingNumber)) numbers.add(String(item.RacingNumber));
+      for (const match of message.matchAll(/\bCAR(?:S)?\s+(\d{1,3})(?:\s*(?:AND|&)\s*(\d{1,3}))?/gi)) {
+        numbers.add(match[1]);
+        if (match[2]) numbers.add(match[2]);
+      }
+      const keys = new Set(Object.entries(drivers || {}).filter(([key,driver]) => {
+        const code = String(driver.Tla || "").toUpperCase();
+        return numbers.has(String(driver.RacingNumber || key)) ||
+          (code.length === 3 && (message.toUpperCase().match(/\b[A-Z0-9]{3}\b/g) || []).includes(code));
+      }).map(([key])=>key));
+      return {message,keys};
+    }
+    function renderIncident() {
+      const bar = byId("incidentAlerts");
+      bar.hidden = !settings.incidentAlerts;
+      const incident = ready && settings.incidentAlerts ? latestIncident(live.RaceControlMessages?.Messages,live.DriverList) : null;
+      const label = byId("incidentMessage");
+      const text = incident?.message || (!ready ? "Awaiting race control" : picker.value === "F2" && !demoMode ? "F2 incident feed unavailable" : "No incidents reported");
+      if (label.textContent !== text) label.textContent = text;
+      label.title = text;
+      bar.classList.toggle("has-incident",!!incident);
+      return incident?.keys || new Set();
     }
 
     function pitAccessLabels(trackMessage, messages) {
@@ -692,6 +724,7 @@
           bar.append(span(label, label.endsWith(" CLOSED") ? "pit-closed" : ""));
         });
       }
+      const incidentDrivers = renderIncident();
       document.querySelector(".display").classList.toggle("race-timing", race);
       const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
@@ -761,6 +794,7 @@
         const row = document.createElement("div");
         const retired = race && isRetired(timing);
         row.className = retired ? "driver retired-driver" : "driver";
+        if (incidentDrivers.has(key)) row.classList.add("incident-driver");
         const position = span("", "position-cell");
         position.append(span(pos));
         const positionChange = span(delta == null ? "—" : "0", "position-change");
@@ -962,12 +996,15 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const drivers = {}, lines = {}, tyres = {};
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = i === 0 ? 1 : 2 + (i - 1 + tick) % 21;
-          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],TeamColour:demoTeamColours[i % demoTeamColours.length]};
+          drivers[key] = {Tla:"D" + String(i+1).padStart(2,"0"),TeamName:picker.value === "F1" ? f1LogoTeams[i%f1LogoTeams.length] : Object.keys(f2Logos)[i%11],RacingNumber:String(i+1),TeamColour:demoTeamColours[i % demoTeamColours.length]};
           lines[key] = {Position:pos,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
         immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:circuit.name,Location:circuit.location,DemoCircuit:circuit.id}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
         live = {DriverList:drivers,TimingData:{Lines:lines},TimingAppData:{Lines:tyres},LapCount:{CurrentLap:Math.min(57,tick+1),TotalLaps:57},SessionStatus:{Status:state},TrackStatus:{Status:track,Message:message}};
+        const examples = ["", "CAR 2 (D02) AND CAR 3 (D03) INCIDENT NOTED", "CAR 4 (D04) UNDER INVESTIGATION", "CAR 2 (D02) - 5 SECOND TIME PENALTY", "DEBRIS AT TURN 4", "CAR 3 (D03) - NO FURTHER ACTION"];
+        const example = examples[tick % examples.length];
+        live.RaceControlMessages = {Messages:example ? [{Message:example,Utc:new Date().toISOString()}] : []};
         ready = true;
         if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
         render(); updateNextSession();
@@ -1035,6 +1072,11 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       render();
     });
 
+    byId("incidentToggle").checked = settings.incidentAlerts;
+    byId("incidentToggle").addEventListener("change", event => {
+      settings.incidentAlerts = event.target.checked;
+      save(); render();
+    });
     byId("autoReconnect").checked = settings.autoReconnect;
     byId("autoReconnect").addEventListener("change", event => {
       settings.autoReconnect = event.target.checked;
