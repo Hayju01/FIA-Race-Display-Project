@@ -864,6 +864,11 @@
       const headings = race ? ["POS", "±", "TEAM", "NO.", "DRIVER", "", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "NO.", "DRIVER", "", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
+        if (label === "") {
+          cell.className = "radio-heading";
+          cell.setAttribute("aria-label","Team radio");
+          cell.append(span("", "radio-mic"));
+        }
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
         return cell;
       }));
