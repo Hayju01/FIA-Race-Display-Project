@@ -520,17 +520,14 @@
         captionFrame = 0;
         const caption = byId("mapPositionLabel");
         const section = document.querySelector(".race");
-        if (caption.parentElement !== section || !caption.textContent) {
-          section.style.removeProperty("--compact-scale");
-          return;
-        }
+        if (caption.parentElement !== section) return;
         const lapBox = byId("lap").getBoundingClientRect();
         const captionY = lapBox.top + lapBox.height / 2 - section.getBoundingClientRect().top;
         section.style.setProperty("--lap-row-centre", captionY + "px");
         const svg = byId("circuitLayout");
         const height = svg.clientHeight;
         if (height) {
-          const space = caption.getBoundingClientRect().top - 3 - svg.getBoundingClientRect().top;
+          const space = section.getBoundingClientRect().top + captionY - 7 - svg.getBoundingClientRect().top;
           section.style.setProperty("--compact-scale", Math.min(1, Math.max(.1,space / height)));
         }
       });
