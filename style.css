@@ -644,3 +644,8 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 
 .driver-country {display:flex;align-items:center;justify-content:center;width:100%;}
 .driver-country img {display:block;width:min(100%,24px);height:1em;object-fit:contain;}
+
+/* Move position change halfway towards POS without shifting the other timing columns. */
+#drivers .position-change {justify-self:stretch;transform:translateX(calc(-50% - clamp(1.5px,.5vw,5px)));}
+.display .driver.headings > span:nth-child(2) {transform:translate(calc(-50% - clamp(1.5px,.5vw,5px)),4px);}
+@media(max-width:600px){#drivers .position-change {transform:translateX(calc(-50% - 1px));}.display .driver.headings > span:nth-child(2) {transform:translate(calc(-50% - 1px),4px);}}
