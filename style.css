@@ -590,3 +590,8 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .radio-button {display:flex;align-items:center;justify-content:center;margin:0;padding:0;width:100%;min-width:0;min-height:1em;height:1em;line-height:1;font:inherit;border:0;border-radius:0;background:transparent;cursor:pointer;}
 #drivers .radio-button.radio-playing .radio-mic {background:#65f69a;filter:drop-shadow(0 0 2px #65f69a);}
 @media(max-width:600px){.driver,.display.race-timing .driver {column-gap:2px;}}
+
+/* Tighten the driver code and radio icon visually without shifting other columns. */
+#drivers .driver-code {justify-self:end;}
+#drivers .radio-button {justify-content:flex-start;}
+.display .headings > :nth-child(5) {text-align:right;}
