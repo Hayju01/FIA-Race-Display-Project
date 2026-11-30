@@ -569,3 +569,5 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .pit-count.pit-in,.pit-count.pit-out {font-size:clamp(8px,1.2vw,12px);line-height:1.05;text-align:center;white-space:normal;}
 .pit-count.pit-in {color:#ffda44;}
 .pit-count.pit-out {color:#65f69a;}
+
+.pit-count.pit-duration {color:#65f69a;font-weight:700;white-space:nowrap;}
