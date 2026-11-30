@@ -535,5 +535,5 @@ footer:has(.quick-delay) {padding:2px 0;}
 .race-next {container-type:inline-size;}
 .race-next #nextDate {white-space:nowrap;font-size:min(1.35em,8.4cqw);}
 
-#flagPanel #circuitLayout {max-height:138px;}
-@media(max-width:600px){#flagPanel #circuitLayout {max-height:110px;}}
+#flagPanel #circuitLayout {height:138px;max-height:138px;width:100%;}
+@media(max-width:600px){#flagPanel #circuitLayout {height:110px;max-height:110px;}}
