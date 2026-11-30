@@ -620,7 +620,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .driver-code {justify-self:center;text-align:center;}
 #drivers .car-number {justify-self:end;text-align:right;}
 #drivers .radio-button {justify-content:flex-start;transform:none;}
-.display .driver.headings > .radio-heading {display:flex;justify-content:flex-start;align-items:center;}
+.display .driver.headings > .radio-heading {display:flex;justify-content:center;align-items:center;}
 .radio-heading .radio-mic {background:#fff;width:.67em;height:1em;}
 #drivers .tyre-cell {justify-content:flex-end;}
 #drivers .pit-count {justify-self:start;text-align:left;}
