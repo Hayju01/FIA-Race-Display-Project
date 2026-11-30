@@ -642,6 +642,8 @@
     const radioUntil = new Map();
     let latestRadioRecording = null;
     let radioTestAudio = null;
+    let playingRadioNumber = null;
+    const driverRecordings = new Map();
     function radioRecordingURL(record, session) {
       const path = String(record?.Path || "").trim();
       if (!path) return null;
@@ -654,30 +656,48 @@
         return url.href;
       } catch { return null; }
     }
-    async function testRadioPlayback() {
+    async function playRadioRecording(record) {
       const output = byId("radioTestResult");
       if (demoMode || picker.value !== "F1") { output.textContent = "Select live F1 to test radio."; return; }
-      if (!latestRadioRecording) { output.textContent = "No recording reference received yet. Reconnect and wait for the feed."; return; }
-      const url = radioRecordingURL(latestRadioRecording,immediate.SessionInfo);
+      if (!record) { output.textContent = "No recording reference received yet. Reconnect and wait for the feed."; return; }
+      const url = radioRecordingURL(record,immediate.SessionInfo);
       if (!url) { output.textContent = "Recording reference or session path unavailable."; return; }
       if (radioTestAudio) radioTestAudio.pause();
+      playingRadioNumber = null;
+      const number = String(record.RacingNumber);
       const player = radioTestAudio = new Audio(url);
       output.textContent = "Loading latest radio recording…";
-      player.addEventListener("ended",()=>{if(radioTestAudio===player) output.textContent="Playback completed.";});
-      player.addEventListener("error",()=>{if(radioTestAudio===player) output.textContent="Audio unavailable or access denied.";});
+      function finish(message) {
+        if (radioTestAudio!==player) return;
+        playingRadioNumber = null;
+        output.textContent = message;
+        render();
+      }
+      player.addEventListener("playing",()=>{
+        if (radioTestAudio!==player) return;
+        playingRadioNumber = number;
+        output.textContent = "Playing car " + number + " radio.";
+        render();
+      });
+      player.addEventListener("pause",()=>finish("Playback paused."));
+      player.addEventListener("ended",()=>finish("Playback completed."));
+      player.addEventListener("error",()=>finish("Audio unavailable or access denied."));
       try {
         await player.play();
-        if (radioTestAudio===player) output.textContent = "Playing car " + latestRadioRecording.RacingNumber + " radio.";
+
       } catch {
-        if (radioTestAudio===player) output.textContent = "Playback blocked or audio unavailable.";
+        finish("Playback blocked or audio unavailable.");
       }
     }
+
+    function testRadioPlayback() { return playRadioRecording(latestRadioRecording); }
 
     function observeRadio(data, baseline = false) {
       for (const item of Object.values(data?.Captures || {})) {
         if (item?.RacingNumber == null || !item.Utc) continue;
         if (!demoMode && item.Path && (!latestRadioRecording || String(item.Utc) >= String(latestRadioRecording.Utc))) latestRadioRecording = item;
         const number = String(item.RacingNumber);
+        if (!demoMode && item.Path && (!driverRecordings.has(number) || String(item.Utc) >= String(driverRecordings.get(number).Utc))) driverRecordings.set(number,item);
         const signature = number + "/" + item.Utc;
         if (radioSeen.has(signature)) continue;
         radioSeen.add(signature);
@@ -841,7 +861,7 @@
       }
       const incidentDrivers = renderIncident();
       document.querySelector(".display").classList.toggle("race-timing", race);
-      const headings = race ? ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "DRIVER", "TYRE", "PITS", "BEST LAP", "GAP"];
+      const headings = race ? ["POS", "±", "TEAM", "NO.", "DRIVER", "", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "NO.", "DRIVER", "", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
         if (label === "LAP Δ") cell.title = "Last lap difference to the leader";
@@ -866,7 +886,7 @@
         for (let i = 1; i <= slotCount; i++) {
           const row = document.createElement("div");
           row.className = "driver";
-          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—"), span("—", "tyre-cell"), span("—", "pit-count"));
+          row.append(span(i, "position-cell"), span("—", "position-change"), span("—", "team-logo"), span("—", "car-number"), span("—"), span("", "radio-cell"), span("—", "tyre-cell"), span("—", "pit-count"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           if (race) row.append(span("—", "gap-time"), span("—", "lap-time"));
           else row.append(span("—", "lap-time"), span("—", "gap-time"));
@@ -924,11 +944,21 @@
 
         const driver = live.DriverList?.[key] || {};
         const name = span(driver.Tla || key, "driver-code");
-        const radioActive = (radioUntil.get(driverNumber(key)) || 0) > Date.now();
+        const number = driverNumber(key);
+        const isPlaying = playingRadioNumber === number;
+        const radioActive = isPlaying || (radioUntil.get(number) || 0) > Date.now();
+        const radioButton = document.createElement("button");
+        radioButton.type = "button";
+        radioButton.className = "radio-button" + (isPlaying ? " radio-playing" : "");
+        radioButton.title = isPlaying ? "Playing team radio" : radioActive ? "Recent team radio notification" : "No recent team radio";
+        radioButton.setAttribute("aria-label",radioButton.title + " for " + (driver.Tla || number));
+        radioButton.setAttribute("aria-pressed",String(isPlaying));
         const mic = span("", "radio-mic" + (radioActive ? " radio-active" : ""));
-        mic.title = radioActive ? "Recent team radio notification" : "No recent team radio";
-        mic.setAttribute("aria-label",mic.title);
-        name.append(mic);
+        radioButton.append(mic);
+        radioButton.onclick = () => {
+          if (isPlaying && radioTestAudio) radioTestAudio.pause();
+          else if (driverRecordings.has(number)) playRadioRecording(driverRecordings.get(number));
+        };
         name.style.color = /^[0-9a-f]{6}$/i.test(driver.TeamColour || "")
           ? "#" + driver.TeamColour : "#ffffff";
 
@@ -953,7 +983,7 @@
         const [pitText,pitClass] = pitDisplay(timing, driverNumber(key));
         const pitCell = span(pitText, "pit-count " + pitClass);
         pitCell.title = "Pit stops: " + pitStopCount(timing.NumberOfPitStops);
-        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, pitCell);
+        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), span(driver.RacingNumber || (/^\d+$/.test(key) ? key : "—"),"car-number"), name, radioButton, tyreCell, pitCell);
         if (race) row.append(span(gap, "gap-time"), span(retired ? (ended ? "DNF" : "OUT") : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
         if (race) {
           const delta = retired ? "—" : lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -1173,7 +1203,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
       mapAnchors.clear();
       clearPitTimes();
-      radioSeen.clear(); radioUntil.clear(); latestRadioRecording = null;
+      radioSeen.clear(); radioUntil.clear(); driverRecordings.clear(); latestRadioRecording = null; playingRadioNumber = null;
       if (radioTestAudio) radioTestAudio.pause();
       radioTestAudio = null;
       byId("radioTestResult").textContent = "";
