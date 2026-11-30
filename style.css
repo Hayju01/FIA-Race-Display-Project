@@ -649,3 +649,9 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .position-change {justify-self:stretch;transform:translateX(calc(-50% - clamp(1.5px,.5vw,5px)));}
 .display .driver.headings > span:nth-child(2) {transform:translate(calc(-50% - clamp(1.5px,.5vw,5px)),4px);}
 @media(max-width:600px){#drivers .position-change {transform:translateX(calc(-50% - 1px));}.display .driver.headings > span:nth-child(2) {transform:translate(calc(-50% - 1px),4px);}}
+
+/* Small, consistent gaps between session detail rows within a stable panel. */
+.race[data-section="sessions"] {height:140px;}
+.race-current,.race-next {row-gap:2px;grid-template-rows:10fr 13fr 13fr 25fr 5fr 12fr 22fr;}
+.race-current > div:has(#trackTemp),.race-next > .next-session-details {grid-template-rows:repeat(2,1.15em);gap:3px!important;}
+@media(max-width:600px){.race[data-section="sessions"] {height:114px;}}
