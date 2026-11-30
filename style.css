@@ -573,7 +573,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .pit-count.pit-duration {color:#65f69a;font-weight:700;white-space:nowrap;text-align:center;justify-self:stretch;}
 
 .driver-code {position:relative;white-space:nowrap;overflow:visible;justify-self:center;width:max-content;line-height:1;}
-.radio-mic {display:block;width:.48em;height:.72em;background:#777;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Crect x='5' y='1' width='6' height='13' rx='3' fill='black'/%3E%3Cpath d='M2 10v2a6 6 0 0 0 12 0v-2M8 18v5M4 23h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;}
+.radio-mic {display:block;width:.48em;height:.72em;background:#4e5258;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Crect x='5' y='1' width='6' height='13' rx='3' fill='black'/%3E%3Cpath d='M2 10v2a6 6 0 0 0 12 0v-2M8 18v5M4 23h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;}
 
 /* Match Next Session typography and row positions to Current Session. */
 .race-next {grid-template-rows:10% 13% 13% 25% 5% 12% 22%;font-size:clamp(11px,1.8vw,16px);line-height:1.25;}
@@ -632,3 +632,6 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .position-change,#drivers .car-number,#drivers .driver-code,#drivers .pit-count {justify-self:center;text-align:center;}
 .display .driver.headings > span:nth-child(n) {text-align:center;justify-self:stretch;}
 .display .driver.headings > .radio-heading {justify-content:center;}
+
+.radio-mic.radio-available {background:#fff;}
+#drivers .radio-button:disabled {cursor:default;opacity:1;}
