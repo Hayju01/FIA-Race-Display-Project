@@ -491,18 +491,22 @@
       const expanded = trackerStage && !trackerStage.hidden && d;
       let view = "0 0 160 100";
       rotateTracker = false;
-      if (expanded) {
+      if (d) {
         if (lastTrackPath !== d) {
           trackBounds = path.getBBox();
           lastTrackPath = d;
         }
         const {x,y,width,height} = trackBounds;
-        const pad = 7;
+        const pad = expanded ? 7 : 5;
+        if (!expanded) {
+          view = [x-pad,y-pad,width+2*pad,height+2*pad].join(" ");
+        } else {
         const scale = (w,h) => Math.min(svg.clientWidth/(w+2*pad),window.innerHeight/(h+2*pad));
         rotateTracker = scale(height,width) > scale(width,height)*1.08;
         view = rotateTracker
           ? [-(y+height)-pad,x-5,height+2*pad,width+pad+5].join(" ")
           : [x-pad,y-5,width+2*pad,height+pad+5].join(" ");
+        }
       }
       if (rotateTracker) path.setAttribute("transform","rotate(90)");
       else path.removeAttribute("transform");
