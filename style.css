@@ -595,3 +595,10 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .driver-code {justify-self:end;}
 #drivers .radio-button {justify-content:flex-start;}
 .display .headings > :nth-child(5) {text-align:right;}
+
+/* Keep car number, driver code and microphone visually grouped. */
+#drivers .car-number {justify-self:end;text-align:right;}
+#drivers .driver-code {justify-self:start;}
+#drivers .radio-button {justify-content:flex-start;transform:translateX(-2px);}
+.display .headings > :nth-child(4) {text-align:right;}
+.display .headings > :nth-child(5) {text-align:left;}
