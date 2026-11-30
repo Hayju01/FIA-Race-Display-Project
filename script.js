@@ -648,6 +648,7 @@
         if (radioSeen.has(signature)) continue;
         radioSeen.add(signature);
         if (baseline) continue;
+        raceDebug(demoMode ? "DEMO radio notification (simulated)" : "F1 radio notification applied after TV delay", {driver:number,utc:item.Utc,recordingReferencePresent:!!item.Path});
         radioUntil.set(number,Date.now()+10000);
         const connectionGeneration = generation;
         setTimeout(() => { if (connectionGeneration === generation) render(); },10000);
@@ -975,11 +976,23 @@
             } else if (msg.type === 3 && msg.invocationId === "3") {
               if (!msg.error && msg.result?.PitStopSeries) queue("__pitSnapshot",msg.result.PitStopSeries);
             } else if (msg.type === 3 && msg.invocationId === "4") {
-              if (!msg.error && msg.result?.TeamRadio) queue("__radioSnapshot",msg.result.TeamRadio);
+              const radio = msg.result?.TeamRadio;
+              raceDebug("F1 radio subscription", {
+                status: msg.error ? "Rejected" : radio ? "Feed returned" : "Acknowledged; no radio data returned",
+                error: msg.error || undefined,
+                captures: Object.keys(radio?.Captures || {}).length
+              });
+              if (!msg.error && radio) queue("__radioSnapshot",radio);
             } else if (msg.type === 1) {
               const [channel, data] = msg.arguments || [];
               if (channel === "Position.z" && data) queueGPS(data,id);
-              else if ((channels.includes(channel) || channel === "PitStopSeries" || channel === "TeamRadio") && data) queue(channel, data);
+              else if ((channels.includes(channel) || channel === "PitStopSeries" || channel === "TeamRadio") && data) {
+                if (channel === "TeamRadio") raceDebug("F1 radio packet received", {
+                  captures: Object.keys(data.Captures || {}).length,
+                  fields: Object.keys(data)
+                });
+                queue(channel, data);
+              }
             } else if (msg.type === 6) {
               send({ type: 6 });
             }
