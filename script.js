@@ -754,13 +754,55 @@
         localStorage.setItem("race-grid:" + sessionKey, JSON.stringify(Object.fromEntries(grid)));
       } catch {}
     }
-    const countryCodes = {GBR:"GB",UK:"GB",ENG:"GB",SCO:"GB",WAL:"GB",NLD:"NL",NED:"NL",MON:"MC",MCO:"MC",AUS:"AU",NZL:"NZ",FRA:"FR",ESP:"ES",SPA:"ES",ITA:"IT",GER:"DE",DEU:"DE",AUT:"AT",FIN:"FI",BRA:"BR",ARG:"AR",MEX:"MX",JPN:"JP",CHN:"CN",USA:"US",CAN:"CA",THA:"TH",BEL:"BE",CHE:"CH",SUI:"CH",SWE:"SE",NOR:"NO",DNK:"DK",DEN:"DK",IRL:"IE",IND:"IN",POR:"PT",PRT:"PT",POL:"PL",CZE:"CZ",HUN:"HU",EST:"EE",LVA:"LV",LTU:"LT",ROU:"RO",RSA:"ZA",ZAF:"ZA",ARE:"AE",UAE:"AE",SAU:"SA",QAT:"QA",BHR:"BH",KOR:"KR",MYS:"MY",MAS:"MY",IDN:"ID",ISR:"IL",TUR:"TR",RUS:"RU",UKR:"UA",COL:"CO",VEN:"VE",PER:"PE",PHL:"PH",HKG:"HK",SGP:"SG",CYP:"CY",GRE:"GR",GRC:"GR",SVK:"SK",SVN:"SI",CRO:"HR",HRV:"HR"};
-    const countryNames = {british:"GB",english:"GB",scottish:"GB","UNITED KINGDOM":"GB",dutch:"NL",monégasque:"MC",monegasque:"MC",australian:"AU","new zealander":"NZ",french:"FR",spanish:"ES",italian:"IT",german:"DE",austrian:"AT",finnish:"FI",brazilian:"BR",argentine:"AR",argentinian:"AR",mexican:"MX",japanese:"JP",chinese:"CN",american:"US",canadian:"CA",thai:"TH",belgian:"BE",swiss:"CH",swedish:"SE",norwegian:"NO",danish:"DK",irish:"IE",indian:"IN",portuguese:"PT",polish:"PL",czech:"CZ",hungarian:"HU",estonian:"EE",malaysian:"MY",indonesian:"ID",colombian:"CO",turkish:"TR",emirati:"AE",saudi:"SA",qatari:"QA",bahraini:"BH",south_african:"ZA"};
-    function countryFlag(driver) {
+    const countryCodes = {BUL:"BG",BGR:"BG",PAR:"PY",PRY:"PY",CHI:"CL",CHL:"CL",GBR:"GB",UK:"GB",ENG:"GB",SCO:"GB",WAL:"GB",NLD:"NL",NED:"NL",MON:"MC",MCO:"MC",AUS:"AU",NZL:"NZ",FRA:"FR",ESP:"ES",SPA:"ES",ITA:"IT",GER:"DE",DEU:"DE",AUT:"AT",FIN:"FI",BRA:"BR",ARG:"AR",MEX:"MX",JPN:"JP",CHN:"CN",USA:"US",CAN:"CA",THA:"TH",BEL:"BE",CHE:"CH",SUI:"CH",SWE:"SE",NOR:"NO",DNK:"DK",DEN:"DK",IRL:"IE",IND:"IN",POR:"PT",PRT:"PT",POL:"PL",CZE:"CZ",HUN:"HU",EST:"EE",LVA:"LV",LTU:"LT",ROU:"RO",RSA:"ZA",ZAF:"ZA",ARE:"AE",UAE:"AE",SAU:"SA",QAT:"QA",BHR:"BH",KOR:"KR",MYS:"MY",MAS:"MY",IDN:"ID",ISR:"IL",TUR:"TR",RUS:"RU",UKR:"UA",COL:"CO",VEN:"VE",PER:"PE",PHL:"PH",HKG:"HK",SGP:"SG",CYP:"CY",GRE:"GR",GRC:"GR",SVK:"SK",SVN:"SI",CRO:"HR",HRV:"HR"};
+    const countryNames = {british:"GB",english:"GB",scottish:"GB","UNITED KINGDOM":"GB",dutch:"NL",monégasque:"MC",monegasque:"MC",australian:"AU","new zealander":"NZ",french:"FR",spanish:"ES",italian:"IT",german:"DE",austrian:"AT",finnish:"FI",brazilian:"BR",argentine:"AR",argentinian:"AR",mexican:"MX",japanese:"JP",chinese:"CN",american:"US",canadian:"CA",thai:"TH",belgian:"BE",swiss:"CH",swedish:"SE",norwegian:"NO",danish:"DK",irish:"IE",indian:"IN",portuguese:"PT",polish:"PL",czech:"CZ",hungarian:"HU",estonian:"EE",malaysian:"MY",indonesian:"ID",colombian:"CO",turkish:"TR",emirati:"AE",saudi:"SA",qatari:"QA",bahraini:"BH","south african":"ZA",south_african:"ZA",bulgarian:"BG",paraguayan:"PY",chilean:"CL"};
+    // Nationality fallback: F1 official 2026 standings, FIA F2 entry lists and driver profiles.
+    const f1CountryFallback = {ANT:"IT",VER:"NL",RUS:"GB",HAM:"GB",NOR:"GB",LEC:"MC",PIA:"AU",HAD:"FR",LAW:"NZ",GAS:"FR",LIN:"GB",COL:"AR",BEA:"GB",BOR:"BR",HUL:"DE",SAI:"ES",OCO:"FR",ALO:"ES",ALB:"TH",TSU:"JP",HIR:"JP",STR:"CA",BOT:"FI",PER:"MX",CAM:"BR"};
+    const f2CountryFallback = {
+      camara:"BR",durksen:"PY",miyata:"JP",herta:"US",leon:"MX",tsolov:"BG",beganovic:"SE",bilinski:"PL",mini:"IT",goethe:"DE",montoya:"CO",boya:"ES",stenshorne:"NO",dunne:"IE",maini:"IN",inthraphuvasak:"TH",fittipaldi:"BR",shields:"GB",yamakoshi:"JP",villagomez:"MX","van hoepen":"NL",bennett:"GB",slater:"GB",lacorte:"IT",pino:"CL",ugochukwu:"US",varrone:"AR"
+    };
+    const f2CodeFallback = {CAM:"BR",DUR:"PY",MIY:"JP",HER:"US",LEO:"MX",TSO:"BG",BEG:"SE",BIL:"PL",MIN:"IT",GOE:"DE",MON:"CO",BOY:"ES",STE:"NO",DUN:"IE",MAI:"IN",INT:"TH",FIT:"BR",SHI:"GB",YAM:"JP",VIL:"MX",VHO:"NL",BEN:"GB",SLA:"GB",LAC:"IT",PIN:"CL",UGO:"US",VAR:"AR"};
+    const nationalityDirectory = new Map();
+    const nationalityRequests = new Map();
+    function normalizeCountry(value) {
+      const raw = String(value || "").trim();
+      return countryCodes[raw.toUpperCase()] || countryNames[raw.toLowerCase()] || (/^[A-Z]{2}$/.test(raw.toUpperCase()) ? raw.toUpperCase() : "");
+    }
+    async function loadNationalityDirectory(session) {
+      if (demoMode || picker.value !== "F1") return;
+      const year = Number(session.Season || String(session.StartDate || "").slice(0,4)) || new Date().getUTCFullYear();
+      if (nationalityDirectory.has(year) || Date.now()-(nationalityRequests.get(year)||0)<300000) return;
+      nationalityRequests.set(year,Date.now());
+      try {
+        const response = await fetch("https://api.jolpi.ca/ergast/f1/"+year+"/drivers.json?limit=100",{signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(8000):undefined});
+        if (!response.ok) return;
+        const data = await response.json();
+        const list = data?.MRData?.DriverTable?.Drivers;
+        if (!Array.isArray(list) || !list.length) return;
+        const codes = new Map();
+        for (const driver of list) {
+          const country = normalizeCountry(driver.nationality);
+          if (country && driver.code) codes.set(String(driver.code).toUpperCase(),country);
+        }
+        nationalityDirectory.set(year,codes);
+        if (picker.value==="F1" && !demoMode) render();
+      } catch {}
+    }
+    function fallbackCountry(driver, session) {
+      if (demoMode) return "";
+      const code = String(driver.Tla || "").toUpperCase();
+      const year = Number(session.Season || String(session.StartDate || "").slice(0,4)) || new Date().getUTCFullYear();
+      if (picker.value==="F1") return nationalityDirectory.get(year)?.get(code) || (year===2026 ? f1CountryFallback[code] : "") || "";
+      if (year!==2026) return "";
+      const name = String(driver.FullName || driver.Tla || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const matches = Object.keys(f2CountryFallback).filter(surname=>name===surname||name.endsWith(" "+surname));
+      return (matches.length===1 ? f2CountryFallback[matches[0]] : f2CodeFallback[code]) || "";
+    }
+    function countryFlag(driver, session) {
       const raw = String(driver.CountryCode || driver.Nationality || driver.Country || "").trim();
-      const code = countryCodes[raw.toUpperCase()] || countryNames[raw.toLowerCase()] || (/^[A-Z]{2}$/.test(raw.toUpperCase()) ? raw.toUpperCase() : "");
+      const code = normalizeCountry(raw) || fallbackCountry(driver,session);
       const label = span(code ? String.fromCodePoint(...[...code].map(letter=>127397+letter.charCodeAt(0))) : "—", "driver-country");
-      label.title = raw || "Nationality unavailable";
+      label.title = code || "Nationality unavailable";
       label.setAttribute("aria-label",label.title);
       return label;
     }
@@ -804,6 +846,7 @@
 
     function render() {
       const session = immediate.SessionInfo || {};
+      if (ready && Object.values(live.DriverList || {}).some(driver=>!normalizeCountry(driver.CountryCode || driver.Nationality || driver.Country))) loadNationalityDirectory(session);
       renderCircuit(session);
       const race = session.Type === "Race";
       const state = live.SessionStatus?.Status;
@@ -1001,7 +1044,7 @@
         const [pitText,pitClass] = pitDisplay(timing, driverNumber(key));
         const pitCell = span(pitText, "pit-count " + pitClass);
         pitCell.title = "Pit stops: " + pitStopCount(timing.NumberOfPitStops);
-        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), span(driver.RacingNumber || (/^\d+$/.test(key) ? key : "—"),"car-number"), countryFlag(driver), name, radioButton, tyreCell, pitCell);
+        row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), span(driver.RacingNumber || (/^\d+$/.test(key) ? key : "—"),"car-number"), countryFlag(driver,session), name, radioButton, tyreCell, pitCell);
         if (race) row.append(span(gap, "gap-time"), span(retired ? (ended ? "DNF" : "OUT") : timing.LastLapTime?.Value || "—", retired ? "lap-time retired-status" : "lap-time"));
         if (race) {
           const delta = retired ? "—" : lastLapDelta(timing.LastLapTime?.Value, leaderLastLap, pos === 1);
@@ -1114,7 +1157,7 @@
               const name = driver?.TLA || driver?.BroadcastName || driver?.FullName;
               if (!name || !(Number(row.Number) > 0)) continue;
               const key = "F2-" + (driver.FullName || name);
-              drivers[key] = { Tla: name, RacingNumber: driver.RacingNumber, TeamName: driver.TeamName, CountryCode: driver.CountryCode || driver.Nationality || driver.Country };
+              drivers[key] = { Tla: name, RacingNumber: driver.RacingNumber, TeamName: driver.TeamName, FullName:driver.FullName || name, CountryCode: driver.CountryCode || driver.Nationality || driver.Country };
               const stats = snapshot.statsfeed?.[1];
 const driverStats = Object.values(stats?.lines || stats || {}).find(stat =>
   driver.RacingNumber != null &&
