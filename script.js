@@ -173,6 +173,13 @@
         if (channel === "__snapshot") {
           live = data || {};
           ready = true;
+        } else if (channel === "__pitSnapshot") {
+          live.PitStopSeries = data;
+          observePitStops(data,true);
+        } else if (channel === "PitStopSeries") {
+          live.PitStopSeries ||= {};
+          merge(live.PitStopSeries,data);
+          observePitStops(live.PitStopSeries);
         } else if (channel === "GPSPositions") {
           live.GPSPositions = data;
         } else {
@@ -592,11 +599,55 @@
       return timing?.Retired === true || timing?.Retired === 1 || /^(true|1)$/i.test(String(timing?.Retired ?? ""));
     }
 
-    function pitDisplay(timing) {
+    const seenPitStops = new Map();
+    const pendingPitStops = new Map();
+    const pitStopFlashes = new Map();
+    function stationarySeconds(value) {
+      const text = String(value ?? "").trim();
+      if (!text) return null;
+      const parts = text.split(":");
+      if (!parts.every(part=>/^\d+(?:\.\d+)?$/.test(part))) return null;
+      const seconds = parts.reduce((total,part)=>total*60+Number(part),0);
+      return seconds > 0 && Number.isFinite(seconds) ? seconds : null;
+    }
+    function observePitStops(data, baseline = false) {
+      const records = [];
+      function visit(node) {
+        if (!node || typeof node !== "object") return;
+        if (node.RacingNumber != null && node.PitStopTime != null) records.push(node);
+        for (const value of Object.values(node)) if (value && typeof value === "object") visit(value);
+      }
+      visit(data);
+      records.sort((a,b)=>(Number(a.Lap)||0)-(Number(b.Lap)||0) || String(a.Utc||"").localeCompare(String(b.Utc||"")));
+      for (const record of records) {
+        const duration = stationarySeconds(record.PitStopTime);
+        if (duration == null) continue;
+        const number = String(record.RacingNumber);
+        const signature = [record.Lap,record.Utc,duration].join("/");
+        let seen = seenPitStops.get(number);
+        if (!seen) { seen = new Set(); seenPitStops.set(number,seen); }
+        if (seen.has(signature)) continue;
+        seen.add(signature);
+        if (!baseline) pendingPitStops.set(number,duration);
+      }
+    }
+    function clearPitTimes() {
+      seenPitStops.clear(); pendingPitStops.clear(); pitStopFlashes.clear();
+    }
+    function pitDisplay(timing, number) {
       const on = value => value === true || value === 1 || /^(true|1)$/i.test(String(value ?? ""));
       if (!isRetired(timing)) {
         if (on(timing.InPit)) return ["IN PIT","pit-in"];
         if (on(timing.PitOut)) return ["PIT OUT","pit-out"];
+        if (pendingPitStops.has(number)) {
+          pitStopFlashes.set(number,{duration:pendingPitStops.get(number),until:Date.now()+5000});
+          pendingPitStops.delete(number);
+          const currentGeneration = generation;
+          setTimeout(() => { if (currentGeneration===generation) render(); },5000);
+        }
+        const flash = pitStopFlashes.get(number);
+        if (flash && Date.now() < flash.until) return [flash.duration.toFixed(1)+"s","pit-duration"];
+        if (flash) pitStopFlashes.delete(number);
       }
       return [pitStopCount(timing.NumberOfPitStops),""];
     }
@@ -839,7 +890,7 @@
         if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
-        const [pitText,pitClass] = pitDisplay(timing);
+        const [pitText,pitClass] = pitDisplay(timing, driverNumber(key));
         const pitCell = span(pitText, "pit-count " + pitClass);
         pitCell.title = "Pit stops: " + pitStopCount(timing.NumberOfPitStops);
         row.append(position, positionChange, teamLogoCell(driver,picker.value,session.Season), name, tyreCell, pitCell);
@@ -891,12 +942,15 @@
               status("Connected to F1 timing", "#65f69a");
               processBuffer();
               send({ type: 1, invocationId: "2", target: "Subscribe", arguments: [["Position.z"]] });
+              send({ type: 1, invocationId: "3", target: "Subscribe", arguments: [["PitStopSeries"]] });
             } else if (msg.type === 3 && msg.invocationId === "2") {
               if (!msg.error && msg.result?.["Position.z"]) queueGPS(msg.result["Position.z"],id);
+            } else if (msg.type === 3 && msg.invocationId === "3") {
+              if (!msg.error && msg.result?.PitStopSeries) queue("__pitSnapshot",msg.result.PitStopSeries);
             } else if (msg.type === 1) {
               const [channel, data] = msg.arguments || [];
               if (channel === "Position.z" && data) queueGPS(data,id);
-              else if (channels.includes(channel) && data) queue(channel, data);
+              else if ((channels.includes(channel) || channel === "PitStopSeries") && data) queue(channel, data);
             } else if (msg.type === 6) {
               send({ type: 6 });
             }
@@ -1017,6 +1071,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
         const examples = ["", "CAR 2 (D02) AND CAR 3 (D03) INCIDENT NOTED", "CAR 4 (D04) UNDER INVESTIGATION", "CAR 2 (D02) - 5 SECOND TIME PENALTY", "DEBRIS AT TURN 4", "CAR 3 (D03) - NO FURTHER ACTION"];
         const example = examples[tick % examples.length];
         live.RaceControlMessages = {Messages:example ? [{Message:example,Utc:new Date().toISOString()}] : []};
+        if (tick%6===4) observePitStops([{RacingNumber:"1",Lap:tick+1,PitStopTime:2.4+(tick%3)/10}]);
         ready = true;
         if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
         render(); updateNextSession();
@@ -1041,6 +1096,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       live = {};
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
       mapAnchors.clear();
+      clearPitTimes();
       immediate = {};
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
