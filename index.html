@@ -7,14 +7,14 @@
   <title>Race Display</title>
   <link rel="stylesheet" href="style.css?v=20261130-124">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261130-121" defer></script>
+  <script src="script.js?v=20261130-125" defer></script>
 </head>
 
 <body>
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 124" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v124</span></span>
+    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 125" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v125</span></span>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
     <div class="series-picker">
@@ -88,10 +88,10 @@
     <summary>⚙ Settings</summary>
     <div class="setting">
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center">
-        <label><input type="checkbox" id="f2DebugToggle" onchange="document.getElementById('f2DebugLog').hidden=!this.checked"> Debug mode (F2)</label>
+        <label><input type="checkbox" id="f2DebugToggle" onchange="document.getElementById('f2DebugLog').hidden=!this.checked"> Debug mode</label>
         <label><input type="checkbox" id="demoToggle"> Sample data</label>
       </div>
-      <textarea id="f2DebugLog" hidden readonly rows="12" placeholder="Waiting for F2 messages..." style="width:100%;box-sizing:border-box;font:12px monospace;background:#101217;color:#ddd"></textarea>
+      <textarea id="f2DebugLog" hidden readonly rows="12" placeholder="Waiting for timing feed diagnostics..." style="width:100%;box-sizing:border-box;font:12px monospace;background:#101217;color:#ddd"></textarea>
     </div>
 
     <div class="setting" style="display:flex;flex-flow:row nowrap;align-items:center;gap:10px">
