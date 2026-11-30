@@ -293,7 +293,7 @@
 
     const circuitAliases = {"qa-2004":"qatar|losail|lusail","au-1953":"australian|australia","bh-2002":"bahrain","cn-2004":"chinese|china","es-1991":"barcelona|catalunya|catalonia","es-2026":"madrid|madring|spanish","mc-1929":"monaco|monte carlo","ca-1978":"canadian|canada","at-1969":"austrian|austria","gb-1948":"british|great britain|united kingdom","hu-1986":"hungarian|hungary","be-1925":"belgian|belgium|spa","it-1922":"italian|italy","sg-2008":"singapore","jp-1962":"japanese|japan","us-2012":"united states|usa|austin|cota","mx-1962":"mexican|mexico","br-1940":"brazilian|brazil|sao paulo","ae-2009":"abu dhabi|yas marina","nl-1948":"dutch|netherlands","sa-2021":"saudi arabian|saudi arabia","us-2022":"miami","az-2016":"azerbaijan","us-2023":"las vegas","pt-2008":"portimao|algarve","it-1953":"imola|emilia romagna"};
     function circuitMatch(session, maps, isDemo) {
-      if (isDemo) return maps["qa-2004"];
+      if (isDemo && session?.Meeting?.DemoCircuit) return maps[session.Meeting.DemoCircuit];
       const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
       const meeting = session?.Meeting || {};
       const names = [meeting.Circuit?.ShortName,meeting.Circuit?.Name,meeting.Location,meeting.Name,meeting.Country?.Name].map(normalize).filter(Boolean);
@@ -931,6 +931,17 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
     // Local sample data only: no real timing connection is used in demo mode.
     function startDemo(id) {
       demoMapStarted = Date.now();
+      const maps = window.raceCircuitLayouts || {};
+      const season = scheduleFallback[picker.value.toLowerCase()] || scheduleFallback.f1;
+      const demoCircuits = season.map(event => {
+        const firstDate = Object.values(event.sessions).sort()[0] || "";
+        let name = event.name;
+        if (name === "USA" && firstDate.includes("-05-")) name = "Miami";
+        if (name === "Spanish" && firstDate.includes("-06-")) name = "Barcelona";
+        if (/Malaysia/i.test(name)) name = "Sepang";
+        const layout = circuitMatch({Meeting:{Name:name}},maps,false);
+        return layout ? {id:Object.keys(maps).find(key=>maps[key]===layout),name:layout.name,location:layout.location} : null;
+      }).filter(Boolean);
       const stages = [
         ["Inactive","1",""], ["FormationLap","1",""], ["Started","1",""],
         ["Started","2",""], ["Started","4",""], ["Started","4","Safety Car Ending"], ["Started","6",""],
@@ -944,6 +955,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       function step() {
         if (!demoMode || id !== generation) return;
         const [state, track, message] = stages[tick % stages.length];
+        const circuit = demoCircuits[tick % demoCircuits.length] || {id:"qa-2004",name:"Qatar",location:"Lusail"};
         const drivers = {}, lines = {}, tyres = {};
         for (let i = 0; i < 22; i++) {
           const key = "demo-" + i, pos = i === 0 ? 1 : 2 + (i - 1 + tick) % 21;
@@ -951,7 +963,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
           lines[key] = {Position:pos,Retired:tick >= 2 && i === 21,NumberOfPitStops:Math.min(3,Math.floor((tick+i%4)/4)),GapToLeader:pos===1?"":("+"+((pos-1)*1.43).toFixed(3)),LastLapTime:{Value:"1:"+String(20+(i+tick)%8)+"."+String((i*137+tick*43)%1000).padStart(3,"0")},BestLapTime:{Value:"1:"+String(19+i%5)+"."+String((i*97)%1000).padStart(3,"0")}};
           tyres[key] = {Stints:[{Compound:compounds[i%5],TotalLaps:3+(tick+i)%20}]};
         }
-        immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:"DEMO CIRCUIT"}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
+        immediate = {SessionInfo:{Key:"demo-race",Name:"Demo Race",Type:"Race",Meeting:{Key:"demo",Name:circuit.name,Location:circuit.location,DemoCircuit:circuit.id}},WeatherData:{TrackTemp:33.5,AirTemp:26.2}};
         live = {DriverList:drivers,TimingData:{Lines:lines},TimingAppData:{Lines:tyres},LapCount:{CurrentLap:Math.min(57,tick+1),TotalLaps:57},SessionStatus:{Status:state},TrackStatus:{Status:track,Message:message}};
         ready = true;
         if (demoNextStart <= Date.now()) demoNextStart = Date.now()+300000;
