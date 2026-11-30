@@ -19,7 +19,10 @@
 
     function syncSeriesLabel() {
       const label = byId("seriesFallback");
-      if (label) label.textContent = picker.value;
+      if (label) {
+        label.textContent = picker.value;
+        label.style.color = picker.value === "F2" ? "#42b6f5" : "#ff4444";
+      }
     }
     picker.addEventListener("change", syncSeriesLabel);
     syncSeriesLabel();
