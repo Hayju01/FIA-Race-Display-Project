@@ -570,4 +570,4 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .pit-count.pit-in {color:#ffda44;}
 .pit-count.pit-out {color:#65f69a;}
 
-.pit-count.pit-duration {color:#65f69a;font-weight:700;white-space:nowrap;}
+.pit-count.pit-duration {color:#65f69a;font-weight:700;white-space:nowrap;text-align:center;justify-self:stretch;}
