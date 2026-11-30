@@ -952,13 +952,15 @@
         const number = driverNumber(key);
         const isPlaying = playingRadioNumber === number;
         const radioActive = isPlaying || (radioUntil.get(number) || 0) > Date.now();
+        const hasRecording = driverRecordings.has(number);
         const radioButton = document.createElement("button");
         radioButton.type = "button";
         radioButton.className = "radio-button" + (isPlaying ? " radio-playing" : "");
-        radioButton.title = isPlaying ? "Playing team radio" : radioActive ? "Recent team radio notification" : "No recent team radio";
+        radioButton.title = isPlaying ? "Playing team radio" : radioActive ? "Recent team radio notification" : hasRecording ? "Radio recording available — tap to play" : "No radio recording available";
         radioButton.setAttribute("aria-label",radioButton.title + " for " + (driver.Tla || number));
         radioButton.setAttribute("aria-pressed",String(isPlaying));
-        const mic = span("", "radio-mic" + (radioActive ? " radio-active" : ""));
+        const mic = span("", "radio-mic" + (radioActive ? " radio-active" : hasRecording ? " radio-available" : ""));
+        radioButton.disabled = !hasRecording && !isPlaying;
         radioButton.append(mic);
         radioButton.onclick = () => {
           if (isPlaying && radioTestAudio) radioTestAudio.pause();
