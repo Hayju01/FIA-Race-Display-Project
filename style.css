@@ -584,8 +584,8 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .radio-mic.radio-active {background:#65f69a;}
 
 /* Dedicated car-number and radio columns keep the icons aligned. */
-.driver {grid-template-columns:repeat(3,minmax(0,9fr)) minmax(0,6fr) minmax(0,12fr) minmax(0,4fr) minmax(0,17fr) minmax(0,7fr) minmax(0,23fr) minmax(0,20fr);column-gap:clamp(3px,1vw,10px);}
-.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7fr)) minmax(0,5fr) minmax(0,10fr) minmax(0,3.5fr) minmax(0,12fr) minmax(0,6fr) minmax(0,13fr) minmax(0,16fr) minmax(0,13fr) minmax(0,16fr);}
+.driver {grid-template-columns:repeat(3,minmax(0,9fr)) minmax(0,4.5fr) minmax(0,12fr) minmax(0,4fr) minmax(0,17fr) minmax(0,7fr) minmax(0,23fr) minmax(0,20fr);column-gap:clamp(3px,1vw,10px);}
+.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7fr)) minmax(0,4fr) minmax(0,10fr) minmax(0,3.5fr) minmax(0,12fr) minmax(0,6fr) minmax(0,13fr) minmax(0,16fr) minmax(0,13fr) minmax(0,16fr);}
 .car-number {font-size:.75em;color:#bbb;font-variant-numeric:tabular-nums;}
 #drivers .radio-button {display:flex;align-items:center;justify-content:center;margin:0;padding:0;width:100%;min-width:0;min-height:1em;height:1em;line-height:1;font:inherit;border:0;border-radius:0;background:transparent;cursor:pointer;}
 #drivers .radio-button.radio-playing .radio-mic {background:#65f69a;filter:drop-shadow(0 0 2px #65f69a);}
@@ -602,3 +602,13 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 #drivers .radio-button {justify-content:flex-start;transform:translateX(-2px);}
 .display .headings > :nth-child(4) {text-align:right;}
 .display .headings > :nth-child(5) {text-align:left;}
+
+/* Compact the position pair and group the driver identifiers beside the team. */
+#drivers .position-cell {justify-content:flex-end;}
+#drivers .position-change {justify-self:start;text-align:left;}
+#drivers .team-logo {justify-content:flex-end;}
+#drivers .car-number {justify-self:center;text-align:center;}
+.display .headings > :nth-child(1) {text-align:right;}
+.display .headings > :nth-child(2) {text-align:left;}
+.display .headings > :nth-child(3) {text-align:right;}
+.display .headings > :nth-child(4) {text-align:center;}
