@@ -635,3 +635,9 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 
 .radio-mic.radio-available {background:#fff;}
 #drivers .radio-button:disabled {cursor:default;opacity:1;}
+
+/* Nationality flag in its own aligned column. */
+.driver {grid-template-columns:repeat(3,minmax(0,9fr)) minmax(0,4.5fr) minmax(0,5fr) minmax(0,12fr) minmax(0,4fr) minmax(0,17fr) minmax(0,7fr) minmax(0,23fr) minmax(0,20fr);}
+.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7fr)) minmax(0,4fr) minmax(0,5fr) minmax(0,10fr) minmax(0,3.5fr) minmax(0,12fr) minmax(0,6fr) minmax(0,13fr) minmax(0,16fr) minmax(0,13fr) minmax(0,16fr);}
+.driver-country {font-size:.8em;line-height:1;white-space:nowrap;justify-self:center;text-align:center;}
+.display .driver.headings > span:nth-child(n) {text-align:center;}
