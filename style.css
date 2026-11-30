@@ -573,7 +573,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .pit-count.pit-duration {color:#65f69a;font-weight:700;white-space:nowrap;text-align:center;justify-self:stretch;}
 
 .driver-code {position:relative;white-space:nowrap;overflow:visible;justify-self:center;width:max-content;line-height:1;}
-.driver-code .radio-mic {position:absolute;left:100%;top:50%;transform:translateY(-50%);width:.48em;height:.72em;margin-left:2px;background:#777;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Crect x='5' y='1' width='6' height='13' rx='3' fill='black'/%3E%3Cpath d='M2 10v2a6 6 0 0 0 12 0v-2M8 18v5M4 23h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;}
+.radio-mic {display:block;width:.48em;height:.72em;background:#777;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Crect x='5' y='1' width='6' height='13' rx='3' fill='black'/%3E%3Cpath d='M2 10v2a6 6 0 0 0 12 0v-2M8 18v5M4 23h8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;}
 
 /* Match Next Session typography and row positions to Current Session. */
 .race-next {grid-template-rows:10% 13% 13% 25% 5% 12% 22%;font-size:clamp(11px,1.8vw,16px);line-height:1.25;}
@@ -581,4 +581,12 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .race-next .next-session-details #nextDate {font:inherit;white-space:nowrap;font-size:min(1em,8.4cqw);}
 .race-next .next-session-details #nextCountdown {font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;}
 
-.driver-code .radio-mic.radio-active {background:#65f69a;}
+.radio-mic.radio-active {background:#65f69a;}
+
+/* Dedicated car-number and radio columns keep the icons aligned. */
+.driver {grid-template-columns:repeat(3,minmax(0,9fr)) minmax(0,6fr) minmax(0,12fr) minmax(0,4fr) minmax(0,17fr) minmax(0,7fr) minmax(0,23fr) minmax(0,20fr);column-gap:clamp(3px,1vw,10px);}
+.display.race-timing .driver {grid-template-columns:repeat(3,minmax(0,7fr)) minmax(0,5fr) minmax(0,10fr) minmax(0,3.5fr) minmax(0,12fr) minmax(0,6fr) minmax(0,13fr) minmax(0,16fr) minmax(0,13fr) minmax(0,16fr);}
+.car-number {font-size:.75em;color:#bbb;font-variant-numeric:tabular-nums;}
+#drivers .radio-button {display:flex;align-items:center;justify-content:center;margin:0;padding:0;width:100%;min-width:0;min-height:1em;height:1em;line-height:1;font:inherit;border:0;border-radius:0;background:transparent;cursor:pointer;}
+#drivers .radio-button.radio-playing .radio-mic {background:#65f69a;filter:drop-shadow(0 0 2px #65f69a);}
+@media(max-width:600px){.driver,.display.race-timing .driver {column-gap:2px;}}
