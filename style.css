@@ -571,3 +571,5 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .pit-count.pit-out {color:#65f69a;}
 
 .pit-count.pit-duration {color:#65f69a;font-weight:700;white-space:nowrap;text-align:center;justify-self:stretch;}
+
+.radio-mic {display:inline-block;color:#ffd15b;margin-left:2px;font-size:.7em;line-height:1;vertical-align:middle;}
