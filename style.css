@@ -655,3 +655,6 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 .race-current,.race-next {row-gap:2px;grid-template-rows:10fr 13fr 13fr 25fr 5fr 12fr 22fr;}
 .race-current > div:has(#trackTemp),.race-next > .next-session-details {grid-template-rows:repeat(2,1.15em);gap:3px!important;}
 @media(max-width:600px){.race[data-section="sessions"] {height:114px;}}
+
+/* Lower the first weather/date line within its reserved row. */
+#trackTemp,.race-next #nextDate {transform:translateY(2px);}
