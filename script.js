@@ -158,7 +158,9 @@
       const tolerance=60000;
       entries.forEach(entry=>{
         if (Math.abs(entry.start-cutoff)<tolerance) return;
-        (entry.start<cutoff?before:after).append(card(entry,entry.start<cutoff));
+        const previous = entry.start < cutoff;
+        if (previous && picker.value.toLowerCase() === "f2" && !/^(?:sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name.trim())) return;
+        (previous ? before : after).append(card(entry, previous));
       });
       strip.insertBefore(before,liveCard); strip.append(after);
       strip.dataset.initialized="1";
