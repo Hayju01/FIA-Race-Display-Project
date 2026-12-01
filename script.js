@@ -1132,7 +1132,8 @@
       }
 
       const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages) : [];
-      byId("flag").classList.toggle("caution-ending", cautionEnding);
+      byId("flag").classList.toggle("caution-ending", !ended && cautionEnding);
+      if (ended) byId("flag").replaceChildren(span("SESSION ENDED","session-ended-label"));
       if (pitLabels.length && !cautionEnding) {
         const bar = byId("flag");
         bar.replaceChildren();
