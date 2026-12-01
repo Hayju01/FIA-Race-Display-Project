@@ -774,3 +774,7 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 .race-current #trackTemp {transform:none;}
 
 .weekend-page:not(.is-selected) {contain:size;}
+
+#weekendSessions:not(:empty) {margin-block-start:5px;}
+.race-current.between-sessions > #currentStatus,
+.race-current.between-sessions > #lap {visibility:hidden;}
