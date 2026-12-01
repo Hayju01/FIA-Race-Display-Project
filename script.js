@@ -242,7 +242,7 @@
         if (page.contains(liveCard)) liveCard.hidden = !isLive;
         const details = page.querySelector(".weekend-details");
         details.hidden = isLive;
-        details.replaceChildren(span(entry.race,"history-venue"),span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
+        details.replaceChildren(span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
         nav.replaceChildren();
         const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
         for (const option of weeks.get(page.dataset.week)) {
@@ -262,13 +262,18 @@
         const page = document.createElement("section");
         page.className = "weekend-page";
         page.dataset.week = key;
+        const heading = document.createElement("h2");
+        heading.className = "weekend-title";
+        const race = sessions[0].race;
+        heading.textContent = series === "f1" && !/grand prix|\\bgp\\b/i.test(race) ? race + " Grand Prix" : race;
+        page.append(heading);
         page.selectedEntry = key === liveWeek ? anchor : sessions[sessions.length-1];
         if (key === liveWeek) {liveCard.hidden=false; page.append(liveCard);}
         const details = document.createElement("div");
         details.className = "weekend-details session-history-card";
         const entry = page.selectedEntry;
         details.hidden = key === liveWeek;
-        details.append(span(entry.race,"history-venue"),span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
+        details.append(span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
         page.append(details);
         strip.append(page);
       }
