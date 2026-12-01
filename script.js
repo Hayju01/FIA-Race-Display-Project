@@ -102,7 +102,7 @@
       if (request === scheduleRequest) {scheduleLoading = false; updateNextSession();}
     }
     const sessionEndObserved = new Map();
-    let historySignature = "", historySeries = "";
+    let historySignature = "", historySeries = "", previousDefaultWeekend;
     function ukSessionDate(start) {
       if (!Number.isFinite(start)) return "";
       const date = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short"}).format(start);
@@ -209,14 +209,29 @@
       const entries = (demoMode ? flattenSchedule(scheduleFallback[series] || []) : schedule)
         .slice().sort((a,b) => a.start-b.start);
       const cutoff = Number.isFinite(start) ? start : Date.now();
-      const anchor = entries.filter(e => e.start <= cutoff + 60000).pop() || entries[0];
+      const weekendKey = entry => new Date(entry.start).getUTCFullYear()+"|"+entry.race;
+      const finalSessionByWeekend = new Map(entries.map(entry => [weekendKey(entry), entry]));
+      const ukCalendar = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
+      const ukDay = value => {
+        const parts = Object.fromEntries(ukCalendar.formatToParts(value).map(({type,value}) => [type,value]));
+        return Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+      };
+      const today = ukDay(Date.now());
+      const openedWeekends = [...finalSessionByWeekend].filter(([,entry]) => {
+        const raceDay = new Date(ukDay(entry.start));
+        const daysSinceFriday = (raceDay.getUTCDay()+2)%7;
+        raceDay.setUTCDate(raceDay.getUTCDate()-daysSinceFriday);
+        return raceDay.getTime() <= today;
+      });
+      const defaultWeekend = openedWeekends.pop()?.[0] || finalSessionByWeekend.keys().next().value;
+      const weekendEntries = entries.filter(entry => weekendKey(entry) === defaultWeekend);
+      const anchor = weekendEntries.filter(entry => entry.start <= cutoff + 60000).pop() || weekendEntries[0];
       const signature = JSON.stringify([series,demoMode,anchor?.start,entries]);
       if (signature === historySignature) return;
       historySignature = signature;
       closeResults();
       const oldWeek = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))]?.dataset.week;
       const weeks = new Map();
-      const weekendKey = e => new Date(e.start).getUTCFullYear()+"|"+e.race;
       for (const entry of entries) {
         if (series === "f2" && entry !== anchor && entry.start < cutoff && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
         const key = weekendKey(entry);
@@ -285,13 +300,14 @@
       }
       const pages = Array.from(strip.children);
       const currentPage = pages.find(page => page.dataset.week === liveWeek);
-      visible = pages.find(page => historySeries === series && page.dataset.week === oldWeek) || currentPage;
+      visible = pages.find(page => historySeries === series && oldWeek !== previousDefaultWeekend && page.dataset.week === oldWeek) || currentPage;
       homeButton.onclick = () => {
         visible = currentPage;
         strip.scrollLeft = pages.indexOf(currentPage) * strip.clientWidth;
         select(currentPage, anchor);
       };
       historySeries = series;
+      previousDefaultWeekend = liveWeek;
       strip.scrollLeft = pages.indexOf(visible)*strip.clientWidth;
       select(visible,visible.selectedEntry);
       strip.onscroll = () => {
