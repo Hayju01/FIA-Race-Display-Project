@@ -247,6 +247,32 @@
       }
     }
 
+    function seasonSchedulePage(series) {
+      const page = document.createElement("section");
+      page.className = "weekend-page season-schedule";
+      page.dataset.week = "2027-schedule";
+      page.setAttribute("aria-label","2027 schedule");
+      const heading = document.createElement("h2");
+      heading.textContent = "2027 Schedule";
+      const table = document.createElement("table");
+      const header = table.createTHead().insertRow();
+      for (const label of ["Round","Venue","Dates"]) {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        header.append(cell);
+      }
+      const rows = table.createTBody();
+      addWeekendDates(series).forEach((event,index) => {
+        const row = rows.insertRow();
+        row.insertCell().textContent = index+1;
+        row.insertCell().textContent = event.race;
+        row.insertCell().textContent = scheduledDate(event);
+      });
+      page.append(heading,table);
+      return page;
+    }
+
     function updateSessionHistory() {
       const info = immediate.SessionInfo || {};
       const start = currentSessionStart(info);
@@ -304,6 +330,7 @@
       }
       const nav = byId("weekendSessions");
       nav.replaceChildren();
+      document.body.classList.remove("show-season-schedule");
       strip.replaceChildren();
       const homeButton = byId("returnToCurrentWeekend");
       homeButton.onclick = null;
@@ -313,6 +340,13 @@
       function select(page, entry, tapped = false) {
         strip.querySelector(".weekend-page.is-selected")?.classList.remove("is-selected");
         page.classList.add("is-selected");
+        const showingSchedule = page.classList.contains("season-schedule");
+        document.body.classList.toggle("show-season-schedule", showingSchedule);
+        if (showingSchedule) {
+          closeResults();
+          nav.replaceChildren();
+          return;
+        }
         page.selectedEntry = entry;
         const isLive = page.dataset.week === liveWeek && entry === anchor;
         const activeFeedSession = isLive && ready && !demoMode &&
@@ -342,7 +376,12 @@
           nav.append(button);
         }
       }
+      let schedulePageAdded = false;
       for (const [key, sessions] of weeks) {
+        if (!schedulePageAdded && key.startsWith("2027|")) {
+          strip.append(seasonSchedulePage(series));
+          schedulePageAdded = true;
+        }
         const page = document.createElement("section");
         page.className = "weekend-page";
         page.dataset.week = key;
