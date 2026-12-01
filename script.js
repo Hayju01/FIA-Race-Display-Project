@@ -228,7 +228,7 @@
       const nav = byId("weekendSessions");
       nav.replaceChildren();
       strip.replaceChildren();
-      if (!anchor) { liveCard.hidden=false; strip.append(liveCard); strip.onscroll=null; return; }
+      if (!anchor) { byId("liveWeekendTitle").textContent = info.Meeting?.Name || ""; liveCard.hidden=false; strip.append(liveCard); strip.onscroll=null; return; }
       const liveWeek = weekendKey(anchor);
       let visible;
       function select(page, entry, tapped = false) {
@@ -268,7 +268,7 @@
         heading.textContent = series === "f1" && !/grand prix|\\bgp\\b/i.test(race) ? race + " Grand Prix" : race;
         page.append(heading);
         page.selectedEntry = key === liveWeek ? anchor : sessions[sessions.length-1];
-        if (key === liveWeek) {liveCard.hidden=false; page.append(liveCard);}
+        if (key === liveWeek) { byId('liveWeekendTitle').textContent=heading.textContent; liveCard.hidden=false; page.append(liveCard); }
         const details = document.createElement("div");
         details.className = "weekend-details session-history-card";
         const entry = page.selectedEntry;
