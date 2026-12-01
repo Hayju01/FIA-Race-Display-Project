@@ -666,3 +666,14 @@ header .series-picker::after {display:none;content:none;}
 header .series-picker {border:0;box-shadow:none;outline:none;}
 header .series-picker:has(#timingSeries:focus-visible) {outline:1px solid #aaa;outline-offset:2px;}
 header .series-picker #timingSeries {border:0;box-shadow:none;}
+
+/* Compact labels retain full names on larger displays and fit their own columns on phones. */
+@media(max-width:700px) {
+  .display .driver {padding-inline:4px;column-gap:2px;}
+  .display .driver.headings > span {min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;line-height:1.2;}
+  .display .driver.headings > span[data-short] {font-size:0!important;}
+  .display .driver.headings > span[data-short]::after {content:attr(data-short);font-size:clamp(6px,1.65vw,11px);line-height:1.2;}
+  #drivers .position-change {transform:none;}
+  .display .driver.headings > span:nth-child(2) {transform:translateY(4px);}
+  .display .driver.headings > .radio-heading {overflow:hidden;}
+}
