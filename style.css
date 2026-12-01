@@ -751,10 +751,10 @@ header[data-section="header"] #seriesFallback {line-height:inherit;}
 
 header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 1.2);}
 
-/* Reclaim one line above the session controls without overlapping the date. */
+/* Keep the weekend panels compact above the session controls. */
 .weekend-page > .race[data-section="sessions"],
-.weekend-page > .session-history-card {height:140px;}
+.weekend-page > .session-history-card {height:124px;}
 @media(max-width:600px) {
   .weekend-page > .race[data-section="sessions"],
-  .weekend-page > .session-history-card {height:116px;}
+  .weekend-page > .session-history-card {height:100px;}
 }
