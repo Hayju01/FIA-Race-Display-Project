@@ -253,7 +253,7 @@
           button.onclick = () => select(page,option,true);
           nav.append(button);
         }
-        if (archived) {
+        if (archived && isLive) {
           const back = document.createElement('button'); back.textContent='Live timing';
           back.onclick=()=>{ const livePage=liveCard.parentElement; visible=livePage; strip.scrollLeft=Array.from(strip.children).indexOf(livePage)*strip.clientWidth; select(livePage,anchor,null); }; nav.append(back);
         }
