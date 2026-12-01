@@ -240,9 +240,6 @@
           (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
         if (archived) showResults(entry); else closeResults();
         document.body.classList.toggle("show-ended-session", entry.start < cutoff || (archived && isLive && ended));
-        if (page.contains(liveCard)) liveCard.hidden = !isLive;
-        const details = page.querySelector(".weekend-details");
-        details.hidden = isLive;
         page.querySelector(".weekend-date").textContent = ukSessionDate(entry.start);
         nav.replaceChildren();
         const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
