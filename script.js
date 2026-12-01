@@ -472,12 +472,12 @@
       }).map(([key])=>key));
       return {message,keys};
     }
-    function renderIncident() {
+    function renderIncident(ended) {
       const bar = byId("incidentAlerts");
-      bar.hidden = !settings.incidentAlerts;
-      const incident = ready && settings.incidentAlerts ? latestIncident(live.RaceControlMessages?.Messages,live.DriverList) : null;
+      bar.hidden = ended || !settings.incidentAlerts;
+      const incident = ready && !bar.hidden ? latestIncident(live.RaceControlMessages?.Messages,live.DriverList) : null;
       const label = byId("incidentMessage");
-      const text = incident?.message || (!ready ? "Awaiting race control" : picker.value === "F2" && !demoMode ? "F2 incident feed unavailable" : "No incidents reported");
+      const text = bar.hidden ? "" : incident?.message || (!ready ? "Awaiting race control" : picker.value === "F2" && !demoMode ? "F2 incident feed unavailable" : "No incidents reported");
       if (label.textContent !== text) label.textContent = text;
       label.title = text;
       bar.classList.toggle("has-incident",!!incident);
@@ -1060,7 +1060,7 @@
       renderCircuit(session);
       const race = session.Type === "Race";
       const state = live.SessionStatus?.Status;
-      const ended = ["Finished", "Finalised", "Ends"].includes(state);
+      const ended = /^(finished|finalised|ends|ended)$/i.test(String(state || ""));
       const title = picker.value + " TIMING";
       const phase = racePhase(demoMode ? "F1" : picker.value, race, state, String(live.TrackStatus?.Status || ""));
       const sessionKey = [demoMode ? "DEMO" : picker.value, session.Season || session.StartDate || session.Meeting?.Key, session.Meeting?.Key, session.Key].join("/");
@@ -1123,7 +1123,7 @@
           bar.append(span(label, label.endsWith(" CLOSED") ? "pit-closed" : ""));
         });
       }
-      const incidentDrivers = renderIncident();
+      const incidentDrivers = renderIncident(ended);
       document.querySelector(".display").classList.toggle("race-timing", race);
       const shortHeadings = {"POS":"POS","±":"±","TEAM":"TM","NO.":"#","CTRY":"CTY","DRIVER":"DRV","TYRE":"TYR","PITS":"PIT","GAP":"GAP","LAST LAP":"LAST","LAP Δ":"ΔLAP","BEST LAP":"BEST"};
       const headings = race ? ["POS", "±", "TEAM", "NO.", "CTRY", "DRIVER", "", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "NO.", "CTRY", "DRIVER", "", "TYRE", "PITS", "BEST LAP", "GAP"];
