@@ -922,9 +922,11 @@
       }
       const incidentDrivers = renderIncident();
       document.querySelector(".display").classList.toggle("race-timing", race);
+      const shortHeadings = {"POS":"POS","±":"±","TEAM":"TM","NO.":"#","CTRY":"CTY","DRIVER":"DRV","TYRE":"TYR","PITS":"PIT","GAP":"GAP","LAST LAP":"LAST","LAP Δ":"ΔLAP","BEST LAP":"BEST"};
       const headings = race ? ["POS", "±", "TEAM", "NO.", "CTRY", "DRIVER", "", "TYRE", "PITS", "GAP", "LAST LAP", "LAP Δ", "BEST LAP"] : ["POS", "±", "TEAM", "NO.", "CTRY", "DRIVER", "", "TYRE", "PITS", "BEST LAP", "GAP"];
       document.querySelector(".headings").replaceChildren(...headings.map(label => {
         const cell = span(label);
+        if (label) { cell.dataset.short = shortHeadings[label] || label; cell.setAttribute("aria-label",label); }
         if (label === "") {
           cell.className = "radio-heading";
           cell.setAttribute("aria-label","Team radio");
