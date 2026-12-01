@@ -737,3 +737,5 @@ header[data-section="header"] #seriesFallback {
 }
 header[data-section="header"] #displayVersion,
 header[data-section="header"] .display-title {color:#ff4444;white-space:nowrap;}
+
+header[data-section="header"] button.display-title {appearance:none;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;}
