@@ -208,7 +208,9 @@
       const pastEndWindow = ended && end && now - end >= 3600000;
       const nearNextSession = next && next.start - now <= 3600000;
       byId("currentSessionHeading").textContent = ready && pastEndWindow ? "LAST SESSION" : "CURRENT SESSION";
-      byId("currentSessionHeading").parentElement.classList.toggle("between-sessions", Boolean(pastEndWindow && !nearNextSession));
+      const betweenSessions = Boolean(pastEndWindow && !nearNextSession);
+      byId("currentSessionHeading").parentElement.classList.toggle("between-sessions", betweenSessions);
+      byId("mapPositionLabel").classList.toggle("between-sessions", betweenSessions);
       const strip = byId("sessionStrip");
       const liveCard = document.querySelector('.race[data-section="sessions"]');
       const series = picker.value.toLowerCase();
