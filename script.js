@@ -120,6 +120,78 @@
       const found = schedule.filter(e=>e.start<=Date.now() && name===String(e.name).toLowerCase() && meeting.includes(String(e.race).toLowerCase())).sort((a,b)=>b.start-a.start)[0];
       return found?.start ?? NaN;
     }
+    const archiveCache = new Map();
+    let archiveRequest = 0;
+
+    async function archiveRows(path) {
+      if (archiveCache.has(path)) return archiveCache.get(path);
+      const response = await fetch("https://api.openf1.org/v1/" + path);
+      if (!response.ok) throw new Error("Results service unavailable");
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("Invalid response");
+      if (rows.length) archiveCache.set(path, rows);
+      return rows;
+    }
+
+    function closeResults() {
+      archiveRequest++;
+      document.body.classList.remove("show-session-results");
+    }
+
+    async function showResults(entry) {
+      const request = ++archiveRequest;
+      const panel = byId("sessionResults");
+      const title = document.createElement("strong");
+      title.textContent = entry.race + " · " + entry.name;
+      const status = document.createElement("div");
+      panel.replaceChildren(title,status);
+      document.body.classList.add("show-session-results");
+      if (entry.start > Date.now()) {
+        status.textContent = "Session has not started";
+        return;
+      }
+      status.textContent = "Loading session results…";
+      try {
+        const sessions = await archiveRows("sessions?year="+new Date(entry.start).getUTCFullYear());
+        const norm = name => name.toLowerCase().replace("sprint shootout","sprint qualifying").replace("sprint race","sprint");
+        const session = sessions.filter(s => norm(s.session_name) === norm(entry.name) && Math.abs(Date.parse(s.date_start)-entry.start)<36*3600000)
+          .sort((a,b)=>Math.abs(Date.parse(a.date_start)-entry.start)-Math.abs(Date.parse(b.date_start)-entry.start))[0];
+        if (request !== archiveRequest) return;
+        if (!session) { status.textContent = "Session unavailable in results archive"; return; }
+        const query = "?session_key="+session.session_key;
+        const rows = await archiveRows("session_result"+query);
+        if (request !== archiveRequest) return;
+        if (!rows.length) { status.textContent = "Awaiting published results"; return; }
+        const drivers = await archiveRows("drivers"+query).catch(()=>[]);
+        if (request !== archiveRequest) return;
+        const names = new Map(drivers.map(d=>[d.driver_number,d.name_acronym || d.broadcast_name]));
+        const table = document.createElement("table");
+        const quali = /qualifying|shootout/i.test(entry.name);
+        const race = /^(race|sprint)$/i.test(entry.name);
+        const labels = ["Pos","Driver",...(quali?["Q1","Q2","Q3"]:["Time","Gap"]),"Laps",...(race?["Pts"]:[])];
+        const header = table.createTHead().insertRow();
+        labels.forEach(label=>{const th=document.createElement("th");th.textContent=label;header.append(th);});
+        const body = table.createTBody();
+        function time(value) {
+          if (typeof value !== "number") return value ?? "—";
+          const ms = Math.round(value*1000);
+          return Math.floor(ms/60000)+":"+((ms%60000)/1000).toFixed(3).padStart(6,"0");
+        }
+        for (const r of rows.slice().sort((a,b)=>(a.position??999)-(b.position??999))) {
+          const state = r.dsq?"DSQ":r.dns?"DNS":r.dnf?"DNF":null;
+          const gap = r.gap_to_leader;
+          const values = [r.position ?? "—",names.get(r.driver_number)||"#"+r.driver_number,
+            ...(quali?[0,1,2].map(i=>time(r.duration?.[i])):[state || time(r.duration),typeof gap==="number"?(gap?"+"+gap.toFixed(3):"—"):gap]),
+            r.number_of_laps,...(race?[r.points]:[])];
+          const row = body.insertRow();
+          values.forEach(value=>{row.insertCell().textContent=value??"—";});
+        }
+        status.replaceChildren(table);
+      } catch {
+        if (request === archiveRequest) status.textContent = "Couldn’t load results. Tap the session to retry.";
+      }
+    }
+
     function updateSessionHistory() {
       const info = immediate.SessionInfo || {};
       const start = currentSessionStart(info);
@@ -143,6 +215,7 @@
       const signature = JSON.stringify([series,demoMode,anchor?.start,entries]);
       if (signature === historySignature) return;
       historySignature = signature;
+      closeResults();
       const oldWeek = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))]?.dataset.week;
       const weeks = new Map();
       const weekendKey = e => new Date(e.start).getUTCFullYear()+"|"+e.race;
@@ -158,9 +231,11 @@
       if (!anchor) { liveCard.hidden=false; strip.append(liveCard); strip.onscroll=null; return; }
       const liveWeek = weekendKey(anchor);
       let visible;
-      function select(page, entry) {
+      function select(page, entry, tapped = false) {
         page.selectedEntry = entry;
         const isLive = page.dataset.week === liveWeek && entry === anchor;
+        const archived = series === "f1" && !demoMode && (!isLive || tapped || (ended && tapped !== null));
+        if (archived) showResults(entry); else closeResults();
         if (page.contains(liveCard)) liveCard.hidden = !isLive;
         const details = page.querySelector(".weekend-details");
         details.hidden = isLive;
@@ -172,8 +247,12 @@
           button.type = "button";
           button.textContent = labels[option.name] || option.name;
           button.setAttribute("aria-pressed",String(option === entry));
-          button.onclick = () => select(page,option);
+          button.onclick = () => select(page,option,true);
           nav.append(button);
+        }
+        if (archived) {
+          const back = document.createElement('button'); back.textContent='Live timing';
+          back.onclick=()=>{ const livePage=liveCard.parentElement; visible=livePage; strip.scrollLeft=Array.from(strip.children).indexOf(livePage)*strip.clientWidth; select(livePage,anchor,null); }; nav.append(back);
         }
       }
       for (const [key, sessions] of weeks) {
