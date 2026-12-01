@@ -716,7 +716,7 @@ body:has(.weekend-title) header #raceName {display:none;}
 #endedSessionBar {display:none;text-align:center;background:repeating-conic-gradient(#fff 0% 25%,#080a0c 0% 50%) 0 0 / 24px 24px;padding:2px;}
 #endedSessionBar span {display:inline-block;background:#080a0c;color:#fff;padding:2px 8px;font-size:clamp(10px,1.6vw,14px);font-weight:700;}
 .show-ended-session #endedSessionBar {display:block;}
-.show-ended-session #flag {display:none;}
+.show-ended-session #flag,.show-ended-session #incidentAlerts {display:none;}
 
 header[data-section="header"] {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;}
 header[data-section="header"] #displayVersion {grid-area:1 / 1;justify-self:start;}
