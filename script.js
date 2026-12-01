@@ -266,7 +266,6 @@
         heading.className = "weekend-title";
         const race = sessions[0].race;
         heading.textContent = series === "f1" && !/grand prix|\\bgp\\b/i.test(race) ? race + " Grand Prix" : race;
-        page.append(heading);
         page.selectedEntry = key === liveWeek ? anchor : sessions[sessions.length-1];
         if (key === liveWeek) {liveCard.hidden=false; page.append(liveCard);}
         const details = document.createElement("div");
@@ -274,7 +273,7 @@
         const entry = page.selectedEntry;
         details.hidden = key === liveWeek;
         details.append(span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
-        page.append(details);
+        page.append(details, heading);
         strip.append(page);
       }
       const pages = Array.from(strip.children);
