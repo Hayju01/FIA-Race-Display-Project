@@ -135,7 +135,7 @@
 
     function closeResults() {
       archiveRequest++;
-      document.body.classList.remove("show-session-results", "show-ended-session");
+      document.body.classList.remove("show-session-results", "show-ended-session", "show-current-track-status");
     }
 
     async function showResults(entry) {
@@ -160,6 +160,7 @@
         const rows = await archiveRows("session_result"+query);
         if (request !== archiveRequest) return;
         if (!rows.length) { status.textContent = "Awaiting published results"; return; }
+        document.body.classList.add("show-ended-session");
         const drivers = await archiveRows("drivers"+query).catch(()=>[]);
         if (request !== archiveRequest) return;
         const names = new Map(drivers.map(d=>[d.driver_number,d.name_acronym || d.broadcast_name]));
@@ -255,9 +256,10 @@
           (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
         if (archived) showResults(entry); else closeResults();
         const completedEarlier = entry.start < anchor.start && entry.start <= Date.now();
-        const completedLiveSession = archived && isLive && ended &&
-          Number.isFinite(start) && Math.abs(entry.start - start) < 60000;
-        document.body.classList.toggle("show-ended-session", completedEarlier || completedLiveSession);
+        const matchesFeedSession = isLive && Number.isFinite(start) &&
+          Math.abs(entry.start - start) < 60000;
+        document.body.classList.toggle("show-current-track-status", isLive);
+        document.body.classList.toggle("show-ended-session", completedEarlier || (matchesFeedSession && ended));
         page.querySelector(".weekend-date").textContent = ukSessionDate(entry.start);
         nav.replaceChildren();
         const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
