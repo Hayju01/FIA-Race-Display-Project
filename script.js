@@ -248,6 +248,8 @@
       const liveWeek = weekendKey(anchor);
       let visible;
       function select(page, entry, tapped = false) {
+        strip.querySelector('.weekend-page.is-selected')?.classList.remove('is-selected');
+        page.classList.add('is-selected');
         page.selectedEntry = entry;
         const isLive = page.dataset.week === liveWeek && entry === anchor;
         const activeFeedSession = isLive && ready && !demoMode &&
