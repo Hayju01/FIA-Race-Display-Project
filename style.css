@@ -696,7 +696,10 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 
 .weekend-page { flex:0 0 100%; min-width:0; scroll-snap-align:center; scroll-snap-stop:always; }
 .weekend-page [hidden] { display:none!important; }
-#weekendSessions { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; }
+#weekendSessions { display:flex; justify-content:flex-start; flex-wrap:nowrap; gap:4px; min-width:0; max-width:100%; overflow-x:auto; }
+#weekendSessions button:first-child { margin-inline-start:auto; }
+#weekendSessions button:last-child { margin-inline-end:auto; }
+#weekendSessions > button { flex:0 0 auto; white-space:nowrap; }
 #weekendSessions button { background:transparent; color:#aaa; border:0; padding:4px 7px; font:inherit; font-size:clamp(10px,1.7vw,14px); cursor:pointer; }
 #weekendSessions button[aria-pressed=true] { color:white; box-shadow:inset 0 -2px currentColor; }
 
