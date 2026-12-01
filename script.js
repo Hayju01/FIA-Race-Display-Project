@@ -226,6 +226,8 @@
       const nav = byId("weekendSessions");
       nav.replaceChildren();
       strip.replaceChildren();
+      const homeButton = byId("returnToCurrentWeekend");
+      homeButton.onclick = null;
       if (!anchor) { liveCard.hidden=false; strip.append(liveCard); strip.onscroll=null; return; }
       const liveWeek = weekendKey(anchor);
       let visible;
@@ -285,7 +287,13 @@
         strip.append(page);
       }
       const pages = Array.from(strip.children);
-      visible = pages.find(p => historySeries === series && p.dataset.week === oldWeek) || pages.find(p => p.dataset.week === liveWeek);
+      const currentPage = pages.find(page => page.dataset.week === liveWeek);
+      visible = pages.find(page => historySeries === series && page.dataset.week === oldWeek) || currentPage;
+      homeButton.onclick = () => {
+        visible = currentPage;
+        strip.scrollLeft = pages.indexOf(currentPage) * strip.clientWidth;
+        select(currentPage, anchor);
+      };
       historySeries = series;
       strip.scrollLeft = pages.indexOf(visible)*strip.clientWidth;
       select(visible,visible.selectedEntry);
