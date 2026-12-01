@@ -233,7 +233,7 @@
       const oldWeek = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))]?.dataset.week;
       const weeks = new Map();
       for (const entry of entries) {
-        if (series === "f2" && entry !== anchor && entry.start < cutoff && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
+        if (series === "f2" && entry !== anchor && entry.start < anchor.start && entry.start <= Date.now() && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
         const key = weekendKey(entry);
         if (!weeks.has(key)) weeks.set(key,[]);
         weeks.get(key).push(entry);
@@ -254,7 +254,10 @@
         const archived = series === "f1" &&
           (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
         if (archived) showResults(entry); else closeResults();
-        document.body.classList.toggle("show-ended-session", entry.start < cutoff || (archived && isLive && ended));
+        const completedEarlier = entry.start < anchor.start && entry.start <= Date.now();
+        const completedLiveSession = archived && isLive && ended &&
+          Number.isFinite(start) && Math.abs(entry.start - start) < 60000;
+        document.body.classList.toggle("show-ended-session", completedEarlier || completedLiveSession);
         page.querySelector(".weekend-date").textContent = ukSessionDate(entry.start);
         nav.replaceChildren();
         const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
