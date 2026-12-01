@@ -677,3 +677,19 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
   .display .driver.headings > span:nth-child(2) {transform:translateY(4px);}
   .display .driver.headings > .radio-heading {overflow:hidden;}
 }
+
+/* Horizontal session history; the live card remains the default. */
+.session-strip {display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;flex-shrink:0;min-width:0;}
+.session-strip::-webkit-scrollbar {display:none;}
+.session-strip > .race,.session-history-card {flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;}
+.session-strip > .race,.session-history-card {height:156px;}
+.race[data-section="sessions"] {height:156px;}
+.race-current,.race-next {grid-template-rows:10fr 12fr 12fr 12fr 24fr 4fr 10fr 16fr;}
+.race-current > #currentStatus {grid-row:7;}
+.race-current > #lap {grid-row:8;}
+.race-next > .next-session-details {grid-row:4 / span 2;align-self:start;}
+#currentDate {font-size:.85em;color:#aaa;white-space:nowrap;}
+.session-history-card {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-align:center;color:#aaa;}
+.history-venue,.history-type {font-weight:700;color:#ddd;}
+.history-date,.history-note {font-size:clamp(10px,1.5vw,13px);}
+@media(max-width:600px){.session-strip > .race,.race[data-section="sessions"],.session-history-card {height:132px;}#currentDate {font-size:.75em;}}
