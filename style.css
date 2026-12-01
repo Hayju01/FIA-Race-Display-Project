@@ -728,7 +728,7 @@ header[data-section="header"] #displayVersion {grid-area:1 / 1;justify-self:star
 header[data-section="header"] .display-title {grid-area:1 / 2;text-align:center;white-space:nowrap;}
 header[data-section="header"] #raceName {grid-row:2;grid-column:1 / -1;}
 
-.weekend-date {display:block;text-align:center;color:#aaa;font-size:clamp(11px,1.65vw,14.3px);line-height:.96;transform:translateY(2px);}
+.weekend-date {display:block;text-align:center;color:#aaa;font-size:clamp(11px,1.65vw,14.3px);line-height:1.15;padding-block-start:2px;}
 .weekend-circuit {width:min(75%,240px);height:90%;color:#ddd;}
 .weekend-circuit path {fill:none;stroke:currentColor;stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round;}
 
