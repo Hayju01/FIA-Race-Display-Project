@@ -771,6 +771,5 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 
 .weekend-page:not(.is-selected) {contain:size;}
 
-#weekendSessions:not(:empty) {margin-block-start:3px;}
 .race-current.between-sessions > #currentStatus,
 .race-current.between-sessions > #lap {visibility:hidden;}
