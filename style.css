@@ -474,8 +474,6 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 body.fullscreen-mode #trackerStage:not([hidden]) {flex:0 1 auto;min-height:0;display:flex;flex-direction:column;}
 body.fullscreen-mode #trackerStage #circuitLayout {flex:0 1 auto;min-height:0;height:auto;}
 
-#flag.session-ended {background:repeating-conic-gradient(#fff 0% 25%,#101010 0% 50%) 0 0 / 24px 24px !important;color:#000 !important;isolation:isolate;position:relative;}
-#flag.session-ended::before {content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:16ch;height:1.6em;background:#fff;border-radius:3px;}
 
 footer:has(.quick-delay) {padding:2px 0;}
 .quick-delay {display:inline-flex;align-items:center;gap:1px;margin-inline:auto;color:#aaa;font:normal 11px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;}
@@ -713,8 +711,14 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 .weekend-title {margin:0;padding:2px 6px;text-align:center;color:#fff;font-size:clamp(15.73px,2.783vw,24.2px);line-height:1.15;}
 body:has(.weekend-title) header #raceName {display:none;}
 
-#endedSessionBar {display:none;text-align:center;background:repeating-conic-gradient(#fff 0% 25%,#080a0c 0% 50%) 0 0 / 24px 24px;padding:2px;}
-#endedSessionBar span {display:inline-block;background:#080a0c;color:#fff;padding:2px 8px;font-size:clamp(10px,1.6vw,14px);font-weight:700;}
+#endedSessionBar {display:none;}
+#flag.session-ended,#endedSessionBar {
+  background:repeating-conic-gradient(#fff 0% 25%,#080a0c 0% 50%) 0 0 / 24px 24px !important;
+  padding:2px;
+  border-radius:0;
+  text-align:center;
+}
+.session-ended-label {display:inline-block;background:#080a0c;color:#fff;padding:2px 8px;font-size:clamp(10px,1.6vw,14px);font-weight:700;line-height:normal;}
 .show-ended-session #endedSessionBar {display:block;}
 .show-ended-session #flag,.show-ended-session #incidentAlerts {display:none;}
 
