@@ -705,7 +705,7 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 
 #sessionResults {display:none;text-align:center;padding:5px 0;color:#ddd;}
 .show-session-results #sessionResults {display:block;}
-.show-session-results [data-section="timing"],.show-session-results #incidentAlerts,.show-session-results #flag {display:none!important;}
+.show-session-results [data-section="timing"],.show-session-results #incidentAlerts,.show-session-results:not(.show-current-track-status) #flag {display:none!important;}
 #sessionResults table {border-collapse:collapse;margin:6px auto;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(10px,2.6vw,16px);}
 #sessionResults th,#sessionResults td {padding:3px 1px;text-align:center;}
 #sessionResults th {color:#aaa;}
