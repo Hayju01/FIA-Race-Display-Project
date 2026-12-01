@@ -712,27 +712,3 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 
 .weekend-title {margin:0;padding:2px 6px;text-align:center;color:#fff;font-size:clamp(13px,2.3vw,20px);line-height:1.15;}
 body:has(.weekend-title) header #raceName {visibility:hidden;}
-
-/* Align both session panels with the venue while keeping the map below it. */
-.weekend-page:has(> .race:not([hidden])) {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  --venue-row-height:calc(clamp(13px,2.3vw,20px) * 1.15 + 4px);
-}
-.weekend-page:has(> .race:not([hidden])) > .weekend-title,
-.weekend-page > .race:not([hidden]) {
-  grid-area:1 / 1;
-}
-.weekend-page:has(> .race:not([hidden])) > .weekend-title {
-  z-index:1;
-  align-self:start;
-  justify-self:center;
-  width:30%;
-  box-sizing:border-box;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.weekend-page > .race:not([hidden]) > .race-flag {
-  margin-top:var(--venue-row-height);
-}
