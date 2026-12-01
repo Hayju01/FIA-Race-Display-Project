@@ -5,16 +5,16 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261201-154">
+  <link rel="stylesheet" href="style.css?v=20261201-155">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261201-154" defer></script>
+  <script src="script.js?v=20261201-155" defer></script>
 </head>
 
 <body>
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 154" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v154</span></span>
+    <span>RACE DISPLAY <span id="displayVersion" aria-label="Version 155" style="display:inline-block;font-size:0.85em;font-weight:600;color:#fff;white-space:nowrap">v155</span></span>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
     <div class="series-picker">
@@ -29,12 +29,8 @@
 
   <div id="sessionStrip" class="session-strip" aria-label="Swipe to change race weekend" tabindex="0">
   <div class="race" data-section="sessions" role="region" aria-label="Sessions">
-    <div class="session-heading-row">
-      <div class="next-label" id="currentSessionHeading">CURRENT SESSION</div>
-      <h2 class="weekend-title" id="liveWeekendTitle"></h2>
-      <div class="next-label">NEXT SESSION</div>
-    </div>
     <div class="race-current">
+      <div class="next-label" id="currentSessionHeading">CURRENT SESSION</div>
       <div id="currentVenue" style="color:#aaa"></div>
       <div id="currentSession"></div>
       <div id="currentDate"></div>
@@ -49,6 +45,7 @@
       <div id="flagPanel"><svg id="circuitLayout" viewBox="0 0 160 100" role="button" tabindex="0" aria-label="Open driver tracker" aria-expanded="false" hidden><title id="circuitTitle">Circuit layout unavailable</title><path id="circuitOutline" d="" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><g id="circuitDrivers"></g></svg><span id="flagPanelStatus">AWAITING TRACK STATUS</span></div>
     </div>
     <div class="race-next">
+      <div class="next-label">NEXT SESSION</div>
       <div id="nextVenue" style="color:#aaa"></div>
       <div id="nextSession"></div>
       <div class="next-session-details">
