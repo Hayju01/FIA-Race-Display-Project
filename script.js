@@ -101,7 +101,73 @@
       } catch { if (request === scheduleRequest) scheduleError = true; }
       if (request === scheduleRequest) {scheduleLoading = false; updateNextSession();}
     }
+    const sessionEndObserved = new Map();
+    let historySignature = "", historySeries = "";
+    function ukSessionDate(start) {
+      if (!Number.isFinite(start)) return "";
+      const date = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short"}).format(start);
+      const time = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(start);
+      return date+" "+time+"\u00a0UK";
+    }
+    function currentSessionStart(info) {
+      if (demoMode) return demoNextStart-300000;
+      const raw = String(info.StartDate || "");
+      const offset = String(info.GmtOffset || "");
+      const start = Date.parse(raw && !/(Z|[+-]\d\d:\d\d)$/i.test(raw) ? raw+(offset ? (/^-/.test(offset)?"-":"+")+offset.replace(/^[+-]/,"").slice(0,5) : "Z") : raw);
+      if (Number.isFinite(start)) return start;
+      const name = String(info.Name || "").toLowerCase();
+      const meeting = String(info.Meeting?.Name || "").toLowerCase();
+      const found = schedule.filter(e=>e.start<=Date.now() && name===String(e.name).toLowerCase() && meeting.includes(String(e.race).toLowerCase())).sort((a,b)=>b.start-a.start)[0];
+      return found?.start ?? NaN;
+    }
+    function updateSessionHistory() {
+      const info = immediate.SessionInfo || {};
+      const start = currentSessionStart(info);
+      byId("currentDate").textContent = ukSessionDate(start);
+      const ended = /^(finished|finalised|ends|ended)$/i.test(String(live.SessionStatus?.Status || ""));
+      const key = [picker.value,info.Meeting?.Key,info.Key,info.Name,Number.isFinite(start)?start:""].join("/");
+      let end = sessionEndObserved.get(key);
+      if (ready && ended && (info.Key != null || info.Meeting?.Key != null)) {
+        if (!end && !demoMode) try { end=Number(localStorage.getItem("race-ended:"+key))||0; } catch {}
+        if (!end) {end=Date.now();if(!demoMode) try {localStorage.setItem("race-ended:"+key,String(end));} catch {}}
+        sessionEndObserved.set(key,end);
+      }
+      byId("currentSessionHeading").textContent = ready && ended && end && Date.now()-end>=3600000 ? "LAST SESSION" : "CURRENT SESSION";
+      const strip=byId("sessionStrip"), liveCard=document.querySelector(".race");
+      const series=picker.value+(demoMode?"-demo":"");
+      const entries=(demoMode?flattenSchedule(scheduleFallback[picker.value.toLowerCase()]||[]):schedule).slice().sort((a,b)=>a.start-b.start);
+      const cutoff=Number.isFinite(start)?start:Date.now();
+      // If no actual session start is known, use a stable calendar boundary.
+      const stableSignature=series+"|"+(Number.isFinite(start)?start:entries.filter(e=>e.start<=cutoff).length)+"|"+entries.map(e=>e.start+e.name).join(",");
+      if(stableSignature===historySignature) return;
+      historySignature=stableSignature;
+      const reset=series!==historySeries || !strip.dataset.initialized;
+      historySeries=series;
+      const oldCards=Array.from(strip.children);
+      const oldIndex=Math.round(strip.scrollLeft/Math.max(1,strip.clientWidth));
+      const oldCard=oldCards[oldIndex], oldKey=oldCard?.dataset.sessionKey;
+      strip.querySelectorAll(".session-history-card").forEach(card=>card.remove());
+      function card(entry,previous) {
+        const el=document.createElement("div");
+        el.className="session-history-card";
+        el.dataset.sessionKey=String(entry.start);
+        el.append(span(previous?"PREVIOUS SESSION":"UPCOMING SESSION","next-label"),span(entry.race,"history-venue"),span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"),span("Scheduled session · swipe to return","history-note"));
+        return el;
+      }
+      const before=document.createDocumentFragment(),after=document.createDocumentFragment();
+      const tolerance=60000;
+      entries.forEach(entry=>{
+        if (Math.abs(entry.start-cutoff)<tolerance) return;
+        (entry.start<cutoff?before:after).append(card(entry,entry.start<cutoff));
+      });
+      strip.insertBefore(before,liveCard); strip.append(after);
+      strip.dataset.initialized="1";
+      const target=!reset&&oldKey?Array.from(strip.children).find(el=>el.dataset.sessionKey===oldKey)||liveCard:liveCard;
+      strip.scrollLeft=Array.from(strip.children).indexOf(target)*strip.clientWidth;
+    }
+
     function updateNextSession() {
+      updateSessionHistory();
       if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
       const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
