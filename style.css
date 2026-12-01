@@ -706,3 +706,6 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 #sessionResults table {border-collapse:collapse;margin:6px auto;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(10px,2.6vw,16px);}
 #sessionResults th,#sessionResults td {padding:3px 1px;text-align:center;}
 #sessionResults th {color:#aaa;}
+
+.weekend-title {margin:0;padding:2px 6px;text-align:center;color:#fff;font-size:clamp(13px,2.3vw,20px);line-height:1.15;}
+body:has(.weekend-title) header #raceName {visibility:hidden;}
