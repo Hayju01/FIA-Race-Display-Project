@@ -756,18 +756,13 @@ header[data-section="header"] #seriesFallback {line-height:inherit;}
 
 header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 1.2);}
 
-/* Keep the weekend panels compact above the session controls. */
+/* Keep the position-caption row reserved on every weekend. */
 .weekend-page > .race[data-section="sessions"],
-.weekend-page > .session-history-card {height:124px;}
+.weekend-page > .session-history-card {height:140px;}
+.weekend-page > .session-history-card {padding-block-end:16px;}
 @media(max-width:600px) {
   .weekend-page > .race[data-section="sessions"],
-  .weekend-page > .session-history-card {height:100px;}
-}
-
-/* Reserve two full temperature lines before status and lap information. */
-.weekend-page > .race[data-section="sessions"] {height:140px;}
-@media(max-width:600px) {
-  .weekend-page > .race[data-section="sessions"] {height:116px;}
+  .weekend-page > .session-history-card {height:116px;}
 }
 .race-current {
   grid-template-rows:10fr 12fr 12fr 12fr minmax(calc(2em + 3px),24fr) 5px 10fr 16fr;
