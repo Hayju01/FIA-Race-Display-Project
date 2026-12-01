@@ -241,7 +241,7 @@
         if (page.contains(liveCard)) liveCard.hidden = !isLive;
         const details = page.querySelector(".weekend-details");
         details.hidden = isLive;
-        details.replaceChildren(span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
+        page.querySelector(".weekend-date").textContent = ukSessionDate(entry.start);
         nav.replaceChildren();
         const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
         for (const option of weeks.get(page.dataset.week)) {
@@ -271,8 +271,21 @@
         details.className = "weekend-details session-history-card";
         const entry = page.selectedEntry;
         details.hidden = key === liveWeek;
-        details.append(span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
-        page.append(details, heading);
+        const circuit = circuitMatch({Meeting:{Name:entry.race}}, window.raceCircuitLayouts || {}, false);
+        if (circuit?.d) {
+          const map = document.createElementNS(svgNS,"svg");
+          map.setAttribute("viewBox","0 0 160 100");
+          map.setAttribute("class","weekend-circuit");
+          map.setAttribute("role","img");
+          map.setAttribute("aria-label",circuit.name + " circuit layout");
+          const outline = document.createElementNS(svgNS,"path");
+          outline.setAttribute("d",circuit.d);
+          map.append(outline);
+          details.append(map);
+        } else {
+          details.append(span("Circuit layout unavailable","history-note"));
+        }
+        page.append(details, heading, span(ukSessionDate(entry.start),"history-date weekend-date"));
         strip.append(page);
       }
       const pages = Array.from(strip.children);
