@@ -710,10 +710,15 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 #sessionResults th,#sessionResults td {padding:3px 1px;text-align:center;}
 #sessionResults th {color:#aaa;}
 
-.weekend-title {margin:0;padding:2px 6px;text-align:center;color:#fff;font-size:clamp(13px,2.3vw,20px);line-height:1.15;}
-body:has(.weekend-title) header #raceName {visibility:hidden;}
+.weekend-title {margin:0;padding:2px 6px;text-align:center;color:#fff;font-size:clamp(14.3px,2.53vw,22px);line-height:1.15;}
+body:has(.weekend-title) header #raceName {display:none;}
 
 #endedSessionBar {display:none;text-align:center;background:repeating-conic-gradient(#fff 0% 25%,#080a0c 0% 50%) 0 0 / 24px 24px;padding:2px;}
 #endedSessionBar span {display:inline-block;background:#080a0c;color:#fff;padding:2px 8px;font-size:clamp(10px,1.6vw,14px);font-weight:700;}
 .show-ended-session #endedSessionBar {display:block;}
 .show-ended-session #flag {display:none;}
+
+header[data-section="header"] {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;}
+header[data-section="header"] #displayVersion {grid-area:1 / 1;justify-self:start;}
+header[data-section="header"] .display-title {grid-area:1 / 2;text-align:center;white-space:nowrap;font-size:clamp(13px,3vw,24px);font-weight:700;color:#fff;}
+header[data-section="header"] #raceName {grid-row:2;grid-column:1 / -1;}
