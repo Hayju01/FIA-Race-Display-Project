@@ -135,16 +135,14 @@
 
     function closeResults() {
       archiveRequest++;
-      document.body.classList.remove("show-session-results");
+      document.body.classList.remove("show-session-results", "show-ended-session");
     }
 
     async function showResults(entry) {
       const request = ++archiveRequest;
       const panel = byId("sessionResults");
-      const title = document.createElement("strong");
-      title.textContent = entry.race + " · " + entry.name;
       const status = document.createElement("div");
-      panel.replaceChildren(title,status);
+      panel.replaceChildren(status);
       document.body.classList.add("show-session-results");
       if (entry.start > Date.now()) {
         status.textContent = "Session has not started";
@@ -239,6 +237,7 @@
         const archived = series === "f1" && tapped !== null &&
           (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
         if (archived) showResults(entry); else closeResults();
+        document.body.classList.toggle("show-ended-session", entry.start < cutoff || (archived && isLive && ended));
         if (page.contains(liveCard)) liveCard.hidden = !isLive;
         const details = page.querySelector(".weekend-details");
         details.hidden = isLive;
