@@ -711,14 +711,4 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 #sessionResults th {color:#aaa;}
 
 .weekend-title {margin:0;padding:2px 6px;text-align:center;color:#fff;font-size:clamp(13px,2.3vw,20px);line-height:1.15;}
-body:has(.weekend-page) header #raceName {visibility:hidden;}
-
-.weekend-page:has(> .race:not([hidden])) > .weekend-title {display:none;}
-.race[data-section="sessions"] {grid-template-rows:auto minmax(0,1fr);row-gap:2px;}
-.session-heading-row {grid-column:1 / -1;display:grid;grid-template-columns:inherit;column-gap:inherit;align-items:center;}
-.session-heading-row .next-label {color:white;font-size:clamp(9px,1.45vw,13px);white-space:nowrap;}
-.session-heading-row .next-label:last-child {text-align:right;}
-.race-current,.race-next {grid-template-rows:12fr 12fr 12fr 24fr 4fr 10fr 16fr;}
-.race-current > #currentStatus {grid-row:6;}
-.race-current > #lap {grid-row:7;}
-.race-next > .next-session-details {grid-row:3 / span 2;}
+body:has(.weekend-title) header #raceName {visibility:hidden;}
