@@ -234,7 +234,10 @@
       function select(page, entry, tapped = false) {
         page.selectedEntry = entry;
         const isLive = page.dataset.week === liveWeek && entry === anchor;
-        const archived = series === "f1" && !demoMode && (!isLive || tapped || (ended && tapped !== null));
+        const activeFeedSession = isLive && ready && !demoMode &&
+          /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
+        const archived = series === "f1" && tapped !== null &&
+          (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
         if (archived) showResults(entry); else closeResults();
         if (page.contains(liveCard)) liveCard.hidden = !isLive;
         const details = page.querySelector(".weekend-details");
