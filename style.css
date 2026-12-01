@@ -739,3 +739,12 @@ header[data-section="header"] #displayVersion,
 header[data-section="header"] .display-title {color:#ff4444;white-space:nowrap;}
 
 header[data-section="header"] button.display-title {appearance:none;background:none;border:0;padding:0;font-family:inherit;cursor:pointer;}
+
+header[data-section="header"] #displayVersion,
+header[data-section="header"] button.display-title,
+header[data-section="header"] .series-picker {
+  align-self:center;
+  margin-block:0;
+  line-height:1.2;
+}
+header[data-section="header"] #seriesFallback {line-height:inherit;}
