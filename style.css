@@ -773,3 +773,12 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 
 .race-current.between-sessions > #currentStatus,
 .race-current.between-sessions > #lap {visibility:hidden;}
+
+.show-season-schedule .display > :not(header):not(.session-strip) {display:none!important;}
+.season-schedule {box-sizing:border-box;max-height:max(160px,calc(100dvh - 90px));overflow-y:auto;padding:6px 8px 12px;}
+.season-schedule h2 {margin:0 0 8px;text-align:center;font-size:clamp(17px,3vw,24px);}
+.season-schedule table {width:min(100%,640px);margin-inline:auto;border-collapse:collapse;font-size:clamp(12px,2vw,16px);}
+.season-schedule th,.season-schedule td {padding:6px;text-align:left;border-bottom:1px solid #292d34;}
+.season-schedule th {color:#aaa;}
+.season-schedule th:first-child,.season-schedule td:first-child {text-align:center;}
+.season-schedule td:last-child {white-space:nowrap;}
