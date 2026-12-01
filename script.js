@@ -234,7 +234,7 @@
         const isLive = page.dataset.week === liveWeek && entry === anchor;
         const activeFeedSession = isLive && ready && !demoMode &&
           /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
-        const archived = series === "f1" && tapped !== null &&
+        const archived = series === "f1" &&
           (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
         if (archived) showResults(entry); else closeResults();
         document.body.classList.toggle("show-ended-session", entry.start < cutoff || (archived && isLive && ended));
@@ -251,10 +251,6 @@
           button.setAttribute("aria-pressed",String(option === entry));
           button.onclick = () => select(page,option,true);
           nav.append(button);
-        }
-        if (archived && isLive) {
-          const back = document.createElement('button'); back.textContent='Live timing';
-          back.onclick=()=>{ const livePage=liveCard.parentElement; visible=livePage; strip.scrollLeft=Array.from(strip.children).indexOf(livePage)*strip.clientWidth; select(livePage,anchor,null); }; nav.append(back);
         }
       }
       for (const [key, sessions] of weeks) {
