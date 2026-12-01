@@ -699,3 +699,10 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 #weekendSessions { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; }
 #weekendSessions button { background:transparent; color:#aaa; border:0; padding:4px 7px; font:inherit; font-size:clamp(10px,1.7vw,14px); cursor:pointer; }
 #weekendSessions button[aria-pressed=true] { color:white; box-shadow:inset 0 -2px currentColor; }
+
+#sessionResults {display:none;text-align:center;padding:5px 0;color:#ddd;}
+.show-session-results #sessionResults {display:block;}
+.show-session-results [data-section="timing"],.show-session-results #incidentAlerts,.show-session-results #flag {display:none!important;}
+#sessionResults table {border-collapse:collapse;margin:6px auto;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(10px,2.6vw,16px);}
+#sessionResults th,#sessionResults td {padding:3px 1px;text-align:center;}
+#sessionResults th {color:#aaa;}
