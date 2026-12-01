@@ -70,6 +70,58 @@
     const scheduleFallback = {"f1":[{"name":"Australian","sessions":{"fp1":"2026-03-06T01:30:00Z","fp2":"2026-03-06T05:00:00Z","fp3":"2026-03-07T01:30:00Z","qualifying":"2026-03-07T05:00:00Z","gp":"2026-03-08T04:00:00Z"}},{"name":"Chinese","sessions":{"fp1":"2026-03-13T03:30:00Z","sprintQualifying":"2026-03-13T07:30:00Z","sprint":"2026-03-14T03:00:00Z","qualifying":"2026-03-14T07:00:00Z","gp":"2026-03-15T07:00:00Z"}},{"name":"Japanese","sessions":{"fp1":"2026-03-27T02:30:00Z","fp2":"2026-03-27T06:00:00Z","fp3":"2026-03-28T02:30:00Z","qualifying":"2026-03-28T06:00:00Z","gp":"2026-03-29T05:00:00Z"}},{"name":"Miami","sessions":{"fp1":"2026-05-01T16:00:00Z","sprintQualifying":"2026-05-01T20:30:00Z","sprint":"2026-05-02T16:00:00Z","qualifying":"2026-05-02T20:00:00Z","gp":"2026-05-03T17:00:00Z"}},{"name":"Canadian","sessions":{"fp1":"2026-05-22T16:30:00Z","sprintQualifying":"2026-05-22T20:30:00Z","sprint":"2026-05-23T16:00:00Z","qualifying":"2026-05-23T20:00:00Z","gp":"2026-05-24T20:00:00Z"}},{"name":"Monaco","sessions":{"fp1":"2026-06-05T11:30:00Z","fp2":"2026-06-05T15:00:00Z","fp3":"2026-06-06T10:30:00Z","qualifying":"2026-06-06T14:00:00Z","gp":"2026-06-07T13:00:00Z"}},{"name":"Barcelona-Catalunya","sessions":{"fp1":"2026-06-12T11:30:00Z","fp2":"2026-06-12T15:00:00Z","fp3":"2026-06-13T10:30:00Z","qualifying":"2026-06-13T14:00:00Z","gp":"2026-06-14T13:00:00Z"}},{"name":"Austrian","sessions":{"fp1":"2026-06-26T11:30:00Z","fp2":"2026-06-26T15:00:00Z","fp3":"2026-06-27T10:30:00Z","qualifying":"2026-06-27T14:00:00Z","gp":"2026-06-28T13:00:00Z"}},{"name":"British","sessions":{"fp1":"2026-07-03T11:30:00Z","sprintQualifying":"2026-07-03T15:30:00Z","sprint":"2026-07-04T11:00:00Z","qualifying":"2026-07-04T15:00:00Z","gp":"2026-07-05T14:00:00Z"}},{"name":"Belgian","sessions":{"fp1":"2026-07-17T11:30:00Z","fp2":"2026-07-17T15:00:00Z","fp3":"2026-07-18T10:30:00Z","qualifying":"2026-07-18T14:00:00Z","gp":"2026-07-19T13:00:00Z"}},{"name":"Hungarian","sessions":{"fp1":"2026-07-24T11:30:00Z","fp2":"2026-07-24T15:00:00Z","fp3":"2026-07-25T10:30:00Z","qualifying":"2026-07-25T14:00:00Z","gp":"2026-07-26T13:00:00Z"}},{"name":"Dutch","sessions":{"fp1":"2026-08-21T10:30:00Z","sprintQualifying":"2026-08-21T14:30:00Z","sprint":"2026-08-22T10:00:00Z","qualifying":"2026-08-22T14:00:00Z","gp":"2026-08-23T13:00:00Z"}},{"name":"Italian","sessions":{"fp1":"2026-09-04T10:30:00Z","fp2":"2026-09-04T14:00:00Z","fp3":"2026-09-05T10:30:00Z","qualifying":"2026-09-05T14:00:00Z","gp":"2026-09-06T13:00:00Z"}},{"name":"Spanish","sessions":{"fp1":"2026-09-11T11:30:00Z","fp2":"2026-09-11T15:00:00Z","fp3":"2026-09-12T10:30:00Z","qualifying":"2026-09-12T14:00:00Z","gp":"2026-09-13T13:00:00Z"}},{"name":"Azerbaijan","sessions":{"fp1":"2026-09-24T08:30:00Z","fp2":"2026-09-24T12:00:00Z","fp3":"2026-09-25T08:30:00Z","qualifying":"2026-09-25T12:00:00Z","gp":"2026-09-26T11:00:00Z"}},{"name":"Bahrain Grand Prix (Malaysia)","sessions":{"fp1":"2026-10-02T04:30:00Z","fp2":"2026-10-02T08:00:00Z","fp3":"2026-10-03T04:30:00Z","qualifying":"2026-10-03T08:00:00Z","gp":"2026-10-04T07:00:00Z"}},{"name":"Singapore","sessions":{"fp1":"2026-10-09T08:30:00Z","sprintQualifying":"2026-10-09T12:30:00Z","sprint":"2026-10-10T09:00:00Z","qualifying":"2026-10-10T13:00:00Z","gp":"2026-10-11T12:00:00Z"}},{"name":"United States","sessions":{"fp1":"2026-10-23T17:30:00Z","fp2":"2026-10-23T21:00:00Z","fp3":"2026-10-24T17:30:00Z","qualifying":"2026-10-24T21:00:00Z","gp":"2026-10-25T20:00:00Z"}},{"name":"Mexican","sessions":{"fp1":"2026-10-30T18:30:00Z","fp2":"2026-10-30T22:00:00Z","fp3":"2026-10-31T17:30:00Z","qualifying":"2026-10-31T21:00:00Z","gp":"2026-11-01T20:00:00Z"}},{"name":"Brazilian","sessions":{"fp1":"2026-11-06T15:30:00Z","fp2":"2026-11-06T19:00:00Z","fp3":"2026-11-07T14:30:00Z","qualifying":"2026-11-07T18:00:00Z","gp":"2026-11-08T17:00:00Z"}},{"name":"Las Vegas","sessions":{"fp1":"2026-11-20T00:30:00Z","fp2":"2026-11-20T04:00:00Z","fp3":"2026-11-21T00:30:00Z","qualifying":"2026-11-21T04:00:00Z","gp":"2026-11-22T04:00:00Z"}},{"name":"Qatar","sessions":{"fp1":"2026-11-27T13:30:00Z","fp2":"2026-11-27T17:00:00Z","fp3":"2026-11-28T14:30:00Z","qualifying":"2026-11-28T18:00:00Z","gp":"2026-11-29T16:00:00Z"}},{"name":"Abu Dhabi","sessions":{"fp1":"2026-12-04T09:30:00Z","fp2":"2026-12-04T13:00:00Z","fp3":"2026-12-05T10:30:00Z","qualifying":"2026-12-05T14:00:00Z","gp":"2026-12-06T13:00:00Z"}}],"f2":[{"name":"Australian","sessions":{"practice":"2026-03-05T23:00:00Z","qualifying":"2026-03-06T03:55:00Z","sprint":"2026-03-07T03:30:00Z","feature":"2026-03-08T00:25:00Z"}},{"name":"USA","sessions":{"practice":"2026-05-01T13:30:00Z","qualifying":"2026-05-01T18:30:00Z","sprint":"2026-05-02T14:00:00Z","feature":"2026-05-03T13:25:00Z"}},{"name":"Canada","sessions":{"practice":"2026-05-22T14:05:00Z","qualifying":"2026-05-22T18:20:00Z","sprint":"2026-05-23T18:10:00Z","feature":"2026-05-24T16:05:00Z"}},{"name":"Monaco","sessions":{"practice":"2026-06-04T13:00:00Z","qualifying":"2026-06-05T13:10:00Z","sprint":"2026-06-06T12:15:00Z","feature":"2026-06-07T07:25:00Z"}},{"name":"Spanish","sessions":{"practice":"2026-06-12T09:05:00Z","qualifying":"2026-06-12T13:55:00Z","sprint":"2026-06-13T12:15:00Z","feature":"2026-06-14T09:25:00Z"}},{"name":"Austrian","sessions":{"practice":"2026-06-26T09:05:00Z","qualifying":"2026-06-26T13:55:00Z","sprint":"2026-06-27T12:15:00Z","feature":"2026-06-28T08:10:00Z"}},{"name":"British","sessions":{"practice":"2026-07-03T09:00:00Z","qualifying":"2026-07-03T13:55:00Z","sprint":"2026-07-04T12:45:00Z","feature":"2026-07-05T10:15:00Z"}},{"name":"Belgian","sessions":{"practice":"2026-07-17T09:05:00Z","qualifying":"2026-07-17T13:55:00Z","sprint":"2026-07-18T12:15:00Z","feature":"2026-07-19T08:00:00Z"}},{"name":"Hungarian","sessions":{"practice":"2026-07-24T09:05:00Z","qualifying":"2026-07-24T13:55:00Z","sprint":"2026-07-25T12:15:00Z","feature":"2026-07-26T09:25:00Z"}},{"name":"Italian","sessions":{"practice":"2026-09-04T08:00:00Z","qualifying":"2026-09-04T12:55:00Z","sprint":"2026-09-05T12:15:00Z","feature":"2026-09-06T07:45:00Z"}},{"name":"Spanish","sessions":{"practice":"2026-09-11T09:05:00Z","qualifying":"2026-09-11T13:00:00Z","sprint":"2026-09-12T12:15:00Z","feature":"2026-09-13T09:25:00Z"}},{"name":"Azerbaijan","sessions":{"practice":"2026-09-24T06:00:00Z","sprint":"2026-09-25T04:15:00Z","qualifying":"2026-09-24T10:00:00Z","feature":"2026-09-26T07:00:00Z"}},{"name":"Qatar","sessions":{"practice":"2026-11-27T09:00:00Z","qualifying":"2026-11-27T13:00:00Z","sprint":"2026-11-28T10:00:00Z","feature":"2026-11-29T09:00:00Z"}},{"name":"Abu Dhabi","sessions":{"practice":"2026-12-04T07:55:00Z","qualifying":"2026-12-04T11:55:00Z","sprint":"2026-12-05T06:35:00Z","feature":"2026-12-06T06:40:00Z"}}]};
     const sessionLabels = {fp1:"Practice 1",fp2:"Practice 2",fp3:"Practice 3",practice:"Practice",qualifying:"Qualifying",sprintQualifying:"Sprint Qualifying",sprint:"Sprint",gp:"Race",feature:"Feature Race"};
     let schedule = [], scheduleLoading = false, scheduleError = false, scheduleRequest = 0;
+    // Official 2027 race weekends. Times come from the session calendar when published.
+    const weekends2027 = [
+      ["03-12", "Bahrain", "Bahrain"],
+      ["03-19", "Saudi Arabian", "Jeddah"],
+      ["04-02", "Australian", "Melbourne"],
+      ["04-09", "Japanese"],
+      ["04-16", "Chinese"],
+      ["04-30", "Miami"],
+      ["05-21", "Canadian", "Montreal"],
+      ["06-04", "Monaco", "Monaco"],
+      ["06-18", "Portuguese"],
+      ["07-02", "British", "Silverstone"],
+      ["07-09", "Austrian", "Spielberg"],
+      ["07-23", "Belgian"],
+      ["07-30", "Hungarian"],
+      ["09-03", "Italian", "Monza"],
+      ["09-10", "Spanish", "Madrid"],
+      ["09-24", "Azerbaijan", "Baku"],
+      ["10-01", "Turkish", "Istanbul"],
+      ["10-08", "Singapore"],
+      ["10-22", "United States"],
+      ["10-29", "Mexico City", "Mexico City"],
+      ["11-05", "São Paulo"],
+      ["11-18", "Las Vegas"],
+      ["12-03", "Qatar", "Lusail"],
+      ["12-10", "Abu Dhabi", "Yas Island"],
+    ];
+    const dayMs = 86400000;
+    const weekendDateFormat = new Intl.DateTimeFormat("en-GB", {
+      timeZone:"UTC", day:"numeric", month:"short", year:"numeric"
+    });
+
+    function addWeekendDates(series, sessions = []) {
+      const weekends = weekends2027.flatMap(([date, f1, f2]) => {
+        const race = series === "f1" ? f1 : f2;
+        if (!race) return [];
+        const start = Date.parse("2027-"+date+"T00:00:00Z");
+        const weekendEnd = start + 2 * dayMs;
+        // Allow for sessions on adjacent UTC dates, including Las Vegas.
+        const hasSessions = sessions.some(session => session.start >= start-dayMs && session.start < weekendEnd+2*dayMs);
+        return hasSessions ? [] : [{race, name:"Session times TBC", start, weekendEnd}];
+      });
+      return sessions.concat(weekends);
+    }
+
+    function scheduledDate(entry) {
+      if (entry.weekendEnd == null) return ukSessionDate(entry.start);
+      return typeof weekendDateFormat.formatRange === "function"
+        ? weekendDateFormat.formatRange(entry.start,entry.weekendEnd)
+        : weekendDateFormat.format(entry.start)+" – "+weekendDateFormat.format(entry.weekendEnd);
+    }
+
     function nextSessionAfter(entries, now) {
       return entries.filter(e => e.start > now).sort((a,b) => a.start-b.start)[0];
     }
@@ -87,15 +139,19 @@
           if (!response.ok) throw new Error("calendar unavailable");
           const data = await response.json();
           if (!Array.isArray(data.races)) throw new Error("invalid calendar");
-          return flattenSchedule(data.races);
+          const sessions = flattenSchedule(data.races);
+          return y === 2027 ? addWeekendDates(series, sessions) : sessions;
         } catch {
+          if (y === 2027) return addWeekendDates(series);
           if (y === 2026 && scheduleFallback[series]) return flattenSchedule(scheduleFallback[series]);
           throw new Error("calendar unavailable");
         }
       }
       try {
-        let entries = await getYear(year);
-        if (!nextSessionAfter(entries,Date.now())) entries = entries.concat(await getYear(year+1).catch(()=>[]));
+        const years = [...new Set([2026, 2027, year, year+1])].sort();
+        const calendars = await Promise.allSettled(years.map(getYear));
+        const entries = calendars.flatMap(result => result.status === "fulfilled" ? result.value : []);
+        if (!entries.length) throw new Error("calendar unavailable");
         if (request !== scheduleRequest) return;
         schedule = entries;
       } catch { if (request === scheduleRequest) scheduleError = true; }
@@ -206,7 +262,7 @@
       const now = Date.now();
       const next = demoMode ? {start:demoNextStart} : nextSessionAfter(schedule,now);
       const pastEndWindow = ended && end && now - end >= 3600000;
-      const nearNextSession = next && next.start - now <= 3600000;
+      const nearNextSession = next && next.weekendEnd == null && next.start - now <= 3600000;
       byId("currentSessionHeading").textContent = ready && pastEndWindow ? "LAST SESSION" : "CURRENT SESSION";
       const betweenSessions = Boolean(pastEndWindow && !nearNextSession);
       byId("currentSessionHeading").parentElement.classList.toggle("between-sessions", betweenSessions);
@@ -214,7 +270,7 @@
       const strip = byId("sessionStrip");
       const liveCard = document.querySelector('.race[data-section="sessions"]');
       const series = picker.value.toLowerCase();
-      const entries = (demoMode ? flattenSchedule(scheduleFallback[series] || []) : schedule)
+      const entries = (demoMode ? flattenSchedule(scheduleFallback[series] || []).concat(addWeekendDates(series)) : schedule)
         .slice().sort((a,b) => a.start-b.start);
       const cutoff = Number.isFinite(start) ? start : Date.now();
       const weekendKey = entry => new Date(entry.start).getUTCFullYear()+"|"+entry.race;
@@ -226,7 +282,7 @@
       };
       const today = ukDay(Date.now());
       const openedWeekends = [...finalSessionByWeekend].filter(([,entry]) => {
-        const raceDay = new Date(ukDay(entry.start));
+        const raceDay = new Date(ukDay(entry.weekendEnd ?? entry.start));
         const daysSinceFriday = (raceDay.getUTCDay()+2)%7;
         raceDay.setUTCDate(raceDay.getUTCDate()-daysSinceFriday);
         return raceDay.getTime() <= today;
@@ -241,7 +297,7 @@
       const oldWeek = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))]?.dataset.week;
       const weeks = new Map();
       for (const entry of entries) {
-        if (series === "f2" && entry !== anchor && entry.start < anchor.start && entry.start <= Date.now() && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
+        if (series === "f2" && entry.weekendEnd == null && entry !== anchor && entry.start < anchor.start && entry.start <= Date.now() && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
         const key = weekendKey(entry);
         if (!weeks.has(key)) weeks.set(key,[]);
         weeks.get(key).push(entry);
@@ -263,16 +319,21 @@
           /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
         const archived = series === "f1" &&
           (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
-        if (archived) showResults(entry); else closeResults();
-        const completedEarlier = entry.start < anchor.start && entry.start <= Date.now();
+        if (entry.weekendEnd != null) {
+          closeResults();
+          byId("sessionResults").replaceChildren(span(entry.name));
+          document.body.classList.add("show-session-results");
+        } else if (archived) showResults(entry); else closeResults();
+        const completedEarlier = entry.weekendEnd == null && entry.start < anchor.start && entry.start <= Date.now();
         const matchesFeedSession = isLive && Number.isFinite(start) &&
           Math.abs(entry.start - start) < 60000;
-        document.body.classList.toggle("show-current-track-status", isLive);
+        document.body.classList.toggle("show-current-track-status", isLive && entry.weekendEnd == null);
         document.body.classList.toggle("show-ended-session", completedEarlier || (matchesFeedSession && ended));
-        page.querySelector(".weekend-date").textContent = ukSessionDate(entry.start);
+        page.querySelector(".weekend-date").textContent = scheduledDate(entry);
         nav.replaceChildren();
         const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
         for (const option of weeks.get(page.dataset.week)) {
+          if (option.weekendEnd != null) continue;
           const button = document.createElement("button");
           button.type = "button";
           button.textContent = labels[option.name] || option.name;
@@ -290,11 +351,11 @@
         const race = sessions[0].race;
         heading.textContent = series === "f1" && !/grand prix|\\bgp\\b/i.test(race) ? race + " Grand Prix" : race;
         page.selectedEntry = key === liveWeek ? anchor : sessions[sessions.length-1];
-        if (key === liveWeek) {liveCard.hidden=false; page.append(liveCard);}
+        if (key === liveWeek && page.selectedEntry.weekendEnd == null) {liveCard.hidden=false; page.append(liveCard);}
         const details = document.createElement("div");
         details.className = "weekend-details session-history-card";
         const entry = page.selectedEntry;
-        details.hidden = key === liveWeek;
+        details.hidden = key === liveWeek && page.selectedEntry.weekendEnd == null;
         const circuit = circuitMatch({Meeting:{Name:entry.race}}, window.raceCircuitLayouts || {}, false);
         if (circuit?.d) {
           const map = document.createElementNS(svgNS,"svg");
@@ -309,7 +370,7 @@
         } else {
           details.append(span("Circuit layout unavailable","history-note"));
         }
-        page.append(details, heading, span(ukSessionDate(entry.start),"history-date weekend-date"));
+        page.append(details, heading, span(scheduledDate(entry),"history-date weekend-date"));
         strip.append(page);
       }
       const pages = Array.from(strip.children);
@@ -341,8 +402,11 @@
       }
       if (byId("nextVenue")) byId("nextVenue").textContent = next.race || "";
       byId("nextSession").textContent = next.name;
-      byId("nextDate").textContent = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short"}).format(next.start) + " " +
-        new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(next.start) + "\u00a0UK";
+      byId("nextDate").textContent = scheduledDate(next);
+      if (next.weekendEnd != null) {
+        byId("nextCountdown").textContent = "";
+        return;
+      }
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
       const days=Math.floor(seconds/86400), hours=Math.floor(seconds/3600)%24, minutes=Math.floor(seconds/60)%60;
       byId("nextCountdown").textContent = ready ? (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":") : "";
