@@ -456,7 +456,8 @@ header {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);}
 @media(max-width:600px){.race {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);} #flagPanel #circuitLayout {height:105px;}}
 
 #mapPositionLabel {color:#aaa;font-size:clamp(8px,1.2vw,11px);letter-spacing:.04em;text-align:center;}
-#mapPositionLabel:empty {display:none;}
+#mapPositionLabel {min-block-size:1.2em;line-height:1.2;}
+#mapPositionLabel.between-sessions {visibility:hidden;}
 
 /* Countdown follows Next Session until its UK calendar day. */
 .race-next #nextCountdown {color:#aaa;font-size:clamp(14px,2.2vw,22px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;}
