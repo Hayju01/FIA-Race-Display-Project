@@ -765,3 +765,8 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 
 /* Size the strip to the visible weekend so other titles cannot leave a gap below it. */
 .weekend-page:not(.is-selected) {contain:size;}
+
+.weekend-page .race-current {
+  grid-template-rows:10fr 12fr 12fr 12fr minmax(calc(2em + 3px),24fr) 4fr 10fr 16fr;
+}
+.race-current #trackTemp {transform:none;}
