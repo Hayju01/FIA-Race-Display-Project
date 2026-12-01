@@ -133,39 +133,72 @@
         sessionEndObserved.set(key,end);
       }
       byId("currentSessionHeading").textContent = ready && ended && end && Date.now()-end>=3600000 ? "LAST SESSION" : "CURRENT SESSION";
-      const strip=byId("sessionStrip"), liveCard=document.querySelector(".race");
-      const series=picker.value+(demoMode?"-demo":"");
-      const entries=(demoMode?flattenSchedule(scheduleFallback[picker.value.toLowerCase()]||[]):schedule).slice().sort((a,b)=>a.start-b.start);
-      const cutoff=Number.isFinite(start)?start:Date.now();
-      // If no actual session start is known, use a stable calendar boundary.
-      const stableSignature=series+"|"+(Number.isFinite(start)?start:entries.filter(e=>e.start<=cutoff).length)+"|"+entries.map(e=>e.start+e.name).join(",");
-      if(stableSignature===historySignature) return;
-      historySignature=stableSignature;
-      const reset=series!==historySeries || !strip.dataset.initialized;
-      historySeries=series;
-      const oldCards=Array.from(strip.children);
-      const oldIndex=Math.round(strip.scrollLeft/Math.max(1,strip.clientWidth));
-      const oldCard=oldCards[oldIndex], oldKey=oldCard?.dataset.sessionKey;
-      strip.querySelectorAll(".session-history-card").forEach(card=>card.remove());
-      function card(entry,previous) {
-        const el=document.createElement("div");
-        el.className="session-history-card";
-        el.dataset.sessionKey=String(entry.start);
-        el.append(span(previous?"PREVIOUS SESSION":"UPCOMING SESSION","next-label"),span(entry.race,"history-venue"),span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"),span("Scheduled session · swipe to return","history-note"));
-        return el;
+      const strip = byId("sessionStrip");
+      const liveCard = document.querySelector('.race[data-section="sessions"]');
+      const series = picker.value.toLowerCase();
+      const entries = (demoMode ? flattenSchedule(scheduleFallback[series] || []) : schedule)
+        .slice().sort((a,b) => a.start-b.start);
+      const cutoff = Number.isFinite(start) ? start : Date.now();
+      const anchor = entries.filter(e => e.start <= cutoff + 60000).pop() || entries[0];
+      const signature = JSON.stringify([series,demoMode,anchor?.start,entries]);
+      if (signature === historySignature) return;
+      historySignature = signature;
+      const oldWeek = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))]?.dataset.week;
+      const weeks = new Map();
+      const weekendKey = e => new Date(e.start).getUTCFullYear()+"|"+e.race;
+      for (const entry of entries) {
+        if (series === "f2" && entry !== anchor && entry.start < cutoff && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
+        const key = weekendKey(entry);
+        if (!weeks.has(key)) weeks.set(key,[]);
+        weeks.get(key).push(entry);
       }
-      const before=document.createDocumentFragment(),after=document.createDocumentFragment();
-      const tolerance=60000;
-      entries.forEach(entry=>{
-        if (Math.abs(entry.start-cutoff)<tolerance) return;
-        const previous = entry.start < cutoff;
-        if (previous && picker.value.toLowerCase() === "f2" && !/^(?:sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name.trim())) return;
-        (previous ? before : after).append(card(entry, previous));
-      });
-      strip.insertBefore(before,liveCard); strip.append(after);
-      strip.dataset.initialized="1";
-      const target=!reset&&oldKey?Array.from(strip.children).find(el=>el.dataset.sessionKey===oldKey)||liveCard:liveCard;
-      strip.scrollLeft=Array.from(strip.children).indexOf(target)*strip.clientWidth;
+      const nav = byId("weekendSessions");
+      nav.replaceChildren();
+      strip.replaceChildren();
+      if (!anchor) { liveCard.hidden=false; strip.append(liveCard); strip.onscroll=null; return; }
+      const liveWeek = weekendKey(anchor);
+      let visible;
+      function select(page, entry) {
+        page.selectedEntry = entry;
+        const isLive = page.dataset.week === liveWeek && entry === anchor;
+        if (page.contains(liveCard)) liveCard.hidden = !isLive;
+        const details = page.querySelector(".weekend-details");
+        details.hidden = isLive;
+        details.replaceChildren(span(entry.race,"history-venue"),span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
+        nav.replaceChildren();
+        const labels = {"Practice 1":"FP1","Practice 2":"FP2","Practice 3":"FP3","Qualifying":"Quali","Sprint Qualifying":"Sprint Quali"};
+        for (const option of weeks.get(page.dataset.week)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = labels[option.name] || option.name;
+          button.setAttribute("aria-pressed",String(option === entry));
+          button.onclick = () => select(page,option);
+          nav.append(button);
+        }
+      }
+      for (const [key, sessions] of weeks) {
+        const page = document.createElement("section");
+        page.className = "weekend-page";
+        page.dataset.week = key;
+        page.selectedEntry = key === liveWeek ? anchor : sessions[sessions.length-1];
+        if (key === liveWeek) {liveCard.hidden=false; page.append(liveCard);}
+        const details = document.createElement("div");
+        details.className = "weekend-details session-history-card";
+        const entry = page.selectedEntry;
+        details.hidden = key === liveWeek;
+        details.append(span(entry.race,"history-venue"),span(entry.name,"history-type"),span(ukSessionDate(entry.start),"history-date"));
+        page.append(details);
+        strip.append(page);
+      }
+      const pages = Array.from(strip.children);
+      visible = pages.find(p => historySeries === series && p.dataset.week === oldWeek) || pages.find(p => p.dataset.week === liveWeek);
+      historySeries = series;
+      strip.scrollLeft = pages.indexOf(visible)*strip.clientWidth;
+      select(visible,visible.selectedEntry);
+      strip.onscroll = () => {
+        const page = pages[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))];
+        if (page && page !== visible) { visible=page; select(page,page.selectedEntry); }
+      };
     }
 
     function updateNextSession() {
