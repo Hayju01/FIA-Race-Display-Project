@@ -5,16 +5,16 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261201-174">
+  <link rel="stylesheet" href="style.css?v=20261201-175">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261201-174" defer></script>
+  <script src="script.js?v=20261201-175" defer></script>
 </head>
 
 <body>
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span id="displayVersion" aria-label="Version 174">v174</span>
+    <span id="displayVersion" aria-label="Version 175">v175</span>
     <button type="button" class="display-title" id="returnToCurrentWeekend" aria-label="Race Display, return to current weekend">RACE DISPLAY</button>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
@@ -59,7 +59,7 @@
   </div>
 
   <nav id="weekendSessions" aria-label="Weekend sessions"></nav>
-  <div id="endedSessionBar" role="status"><span>SESSION ENDED</span></div>
+  <div id="endedSessionBar" role="status"><span class="session-ended-label">SESSION ENDED</span></div>
   <section id="sessionResults" aria-label="Selected session results"></section>
   <div id="flag" data-section="track-status" role="region" aria-label="Track status">AWAITING TRACK STATUS</div>
 
