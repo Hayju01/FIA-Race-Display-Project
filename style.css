@@ -762,3 +762,13 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
   .weekend-page > .race[data-section="sessions"],
   .weekend-page > .session-history-card {height:100px;}
 }
+
+/* Reserve two full temperature lines before status and lap information. */
+.weekend-page > .race[data-section="sessions"] {height:140px;}
+@media(max-width:600px) {
+  .weekend-page > .race[data-section="sessions"] {height:116px;}
+}
+.race-current {
+  grid-template-rows:10fr 12fr 12fr 12fr minmax(calc(2em + 3px),24fr) 5px 10fr 16fr;
+}
+.race-current #trackTemp {transform:none;}
