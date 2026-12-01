@@ -693,3 +693,9 @@ header .series-picker #timingSeries {border:0;box-shadow:none;}
 .history-venue,.history-type {font-weight:700;color:#ddd;}
 .history-date,.history-note {font-size:clamp(10px,1.5vw,13px);}
 @media(max-width:600px){.session-strip > .race,.race[data-section="sessions"],.session-history-card {height:132px;}#currentDate {font-size:.75em;}}
+
+.weekend-page { flex:0 0 100%; min-width:0; scroll-snap-align:center; scroll-snap-stop:always; }
+.weekend-page [hidden] { display:none!important; }
+#weekendSessions { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; }
+#weekendSessions button { background:transparent; color:#aaa; border:0; padding:4px 7px; font:inherit; font-size:clamp(10px,1.7vw,14px); cursor:pointer; }
+#weekendSessions button[aria-pressed=true] { color:white; box-shadow:inset 0 -2px currentColor; }
