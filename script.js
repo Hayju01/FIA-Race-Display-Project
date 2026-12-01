@@ -203,7 +203,12 @@
         if (!end) {end=Date.now();if(!demoMode) try {localStorage.setItem("race-ended:"+key,String(end));} catch {}}
         sessionEndObserved.set(key,end);
       }
-      byId("currentSessionHeading").textContent = ready && ended && end && Date.now()-end>=3600000 ? "LAST SESSION" : "CURRENT SESSION";
+      const now = Date.now();
+      const next = demoMode ? {start:demoNextStart} : nextSessionAfter(schedule,now);
+      const pastEndWindow = ended && end && now - end >= 3600000;
+      const nearNextSession = next && next.start - now <= 3600000;
+      byId("currentSessionHeading").textContent = ready && pastEndWindow ? "LAST SESSION" : "CURRENT SESSION";
+      byId("currentSessionHeading").parentElement.classList.toggle("between-sessions", Boolean(pastEndWindow && !nearNextSession));
       const strip = byId("sessionStrip");
       const liveCard = document.querySelector('.race[data-section="sessions"]');
       const series = picker.value.toLowerCase();
