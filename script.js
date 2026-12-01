@@ -247,6 +247,72 @@
       }
     }
 
+    function standingsPage(series, kind) {
+      const page = document.createElement("section");
+      page.className = "weekend-page season-schedule";
+      page.dataset.week = "2026-" + kind + "-standings";
+      const drivers = kind === "drivers";
+      const title = "2026 " + (drivers ? "Driver" : "Team") + " Standings";
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const status = document.createElement("p");
+      status.setAttribute("role","status");
+      const source = document.createElement("a");
+      source.href = series === "f2"
+        ? "https://www.fiaformula2.com/en/standings/2026/" + kind
+        : "https://www.formula1.com/en/results/2026/" + kind;
+      source.textContent = "Official standings";
+      page.append(heading, status, source);
+      const f2 = drivers
+        ? [["A. Dunne",219],["N. Tsolov",213],["R. Camara",207],["G. Mini",175],["N. Leon",157],["D. Beganovic",137],["M. Stenshorne",118],["J. Dürksen",100],["L. van Hoepen",96],["K. Maini",94],["R. Miyata",82],["T. Inthraphuvasak",71],["O. Goethe",55],["R. Villagomez",43],["J. Bennett",38],["R. Bilinski",36],["S. Montoya",31],["E. Fittipaldi",28],["C. Herta",26],["M. Boya",21],["N. Varrone",15],["C. Shields",10],["H. Yamakoshi",2],["U. Ugochukwu",2],["N. Lacorte",0],["N. Pino",0],["F. Slater",0]]
+        : [["Campos Racing",370],["Rodin Motorsport",337],["Invicta Racing",307],["MP Motorsport",230],["DAMS Lucas Oil",174],["ART Grand Prix",165],["TRIDENT",134],["Hitech",108],["Van Amersfoort Racing",62],["PREMA Racing",51],["AIX Racing",38]];
+      let loading = false;
+      page.loadStandings = async () => {
+        if (loading || page.querySelector("table")) return;
+        loading = true;
+        status.textContent = "Loading standings…";
+        try {
+          let rows;
+          if (series === "f2") {
+            rows = f2.map(([name,points],index) => [index+1,name,points]);
+            status.textContent = "Standings as of 1 December 2026";
+          } else {
+            const endpoint = drivers ? "driverstandings" : "constructorstandings";
+            const response = await fetch("https://api.jolpi.ca/ergast/f1/2026/" + endpoint + "/?limit=100");
+            if (!response.ok) throw new Error("Standings unavailable");
+            const payload = await response.json();
+            const list = payload.MRData.StandingsTable.StandingsLists[0];
+            rows = list[drivers ? "DriverStandings" : "ConstructorStandings"].map(row => [
+              row.position,
+              drivers ? row.Driver.givenName + " " + row.Driver.familyName : row.Constructor.name,
+              row.points
+            ]);
+            status.textContent = "After round " + list.round;
+          }
+          if (!rows.length) throw new Error("No standings returned");
+          const table = document.createElement("table");
+          const header = table.createTHead().insertRow();
+          for (const label of ["Pos", drivers ? "Driver" : "Team", "Points"]) {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            cell.textContent = label;
+            header.append(cell);
+          }
+          const body = table.createTBody();
+          for (const values of rows) {
+            const row = body.insertRow();
+            for (const value of values) row.insertCell().textContent = value;
+          }
+          page.insertBefore(table,source);
+        } catch {
+          status.textContent = "Standings unavailable. See the official standings below.";
+        } finally {
+          loading = false;
+        }
+      };
+      return page;
+    }
+
     function seasonSchedulePage(series) {
       const page = document.createElement("section");
       page.className = "weekend-page season-schedule";
@@ -343,6 +409,7 @@
         const showingSchedule = page.classList.contains("season-schedule");
         document.body.classList.toggle("show-season-schedule", showingSchedule);
         if (showingSchedule) {
+          page.loadStandings?.();
           closeResults();
           nav.replaceChildren();
           return;
@@ -379,7 +446,7 @@
       let schedulePageAdded = false;
       for (const [key, sessions] of weeks) {
         if (!schedulePageAdded && key.startsWith("2027|")) {
-          strip.append(seasonSchedulePage(series));
+          strip.append(standingsPage(series,"drivers"), standingsPage(series,"teams"), seasonSchedulePage(series));
           schedulePageAdded = true;
         }
         const page = document.createElement("section");
