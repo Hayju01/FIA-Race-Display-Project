@@ -748,3 +748,5 @@ header[data-section="header"] .series-picker {
   line-height:1.2;
 }
 header[data-section="header"] #seriesFallback {line-height:inherit;}
+
+header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 1.2);}
