@@ -165,7 +165,7 @@
       if (request === scheduleRequest) {scheduleLoading = false; updateNextSession();}
     }
     const sessionEndObserved = new Map();
-    let historySignature = "", historySeries = "", previousDefaultWeekend;
+    let historySignature = "", historySeries = "", previousDefaultWeekend, weekendBeforeSeriesSwitch;
     function ukSessionDate(start) {
       if (!Number.isFinite(start)) return "";
       const date = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",weekday:"short",day:"numeric",month:"short"}).format(start);
@@ -881,6 +881,7 @@
       const strip = byId("sessionStrip");
       const liveCard = document.querySelector('.race[data-section="sessions"]');
       const series = picker.value.toLowerCase();
+      if (scheduleLoading && weekendBeforeSeriesSwitch && !demoMode) return;
       const seriesEntries = demoMode
         ? flattenSchedule(scheduleFallback[series] || []).concat(addWeekendDates(series))
         : schedule;
@@ -978,6 +979,8 @@
         const page = document.createElement("section");
         page.className = "weekend-page";
         page.dataset.week = key;
+        const lastSession = sessions.at(-1);
+        page.dataset.weekendEnd = lastSession.weekendEnd ?? lastSession.start;
         const heading = document.createElement("h2");
         heading.className = "weekend-title";
         const race = sessions[0].race;
@@ -1011,7 +1014,19 @@
       }
       const pages = Array.from(strip.children);
       const currentPage = pages.find(page => page.dataset.week === liveWeek);
-      visible = pages.find(page => historySeries === series && oldWeek !== previousDefaultWeekend && page.dataset.week === oldWeek) || currentPage;
+      const previous = weekendBeforeSeriesSwitch;
+      let matchingPage;
+      if (previous) {
+        const sameKey = pages.find(page => page.dataset.week === previous.week);
+        const distance = page => Math.abs(Number(page.dataset.weekendEnd) - Number(previous.weekendEnd));
+        matchingPage = sameKey;
+        if (!matchingPage && previous.weekendEnd) {
+          matchingPage = pages.filter(page => distance(page) < 3*dayMs)
+            .sort((a,b) => distance(a)-distance(b))[0];
+        }
+        weekendBeforeSeriesSwitch = null;
+      }
+      visible = matchingPage || pages.find(page => historySeries === series && oldWeek !== previousDefaultWeekend && page.dataset.week === oldWeek) || currentPage;
       homeButton.onclick = () => {
         visible = currentPage;
         strip.scrollLeft = pages.indexOf(currentPage) * strip.clientWidth;
@@ -2228,8 +2243,15 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       demoToggle.addEventListener("change", () => { demoMode = demoToggle.checked; connect(); if (!demoMode) loadSchedule(); });
     }
     window.connectLive = connect;
-    picker.addEventListener("change", connect);
-    picker.addEventListener("change", loadSchedule);
+    picker.addEventListener("change", () => {
+      const page = byId("sessionStrip").querySelector(".weekend-page.is-selected");
+      if (page) weekendBeforeSeriesSwitch = {
+        week:page.dataset.week, weekendEnd:page.dataset.weekendEnd
+      };
+      closeResults();
+      loadSchedule();
+      connect();
+    });
     setInterval(updateNextSession, 1000);
     setInterval(() => { if (demoMode && ready) renderCircuit(immediate.SessionInfo || {}); }, 100);
     setInterval(loadSchedule, 15 * 60 * 1000);
