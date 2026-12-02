@@ -329,6 +329,17 @@
         header.append(cell);
       }
       const rows = table.createTBody();
+      if (series === "f1") {
+        const testing = rows.insertRow();
+        testing.insertCell().textContent = "Testing";
+        const link = document.createElement("a");
+        link.href = "https://www.formula1.com/en/racing/2027/pre-season-testing";
+        link.textContent = "Bahrain · Day 1–4 times TBC";
+        testing.insertCell().append(link);
+        testing.insertCell().textContent = scheduledDate({
+          start:Date.UTC(2027,1,24), weekendEnd:Date.UTC(2027,1,27)
+        });
+      }
       addWeekendDates(series).forEach((event,index) => {
         const row = rows.insertRow();
         row.insertCell().textContent = index+1;
