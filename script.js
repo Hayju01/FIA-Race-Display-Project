@@ -194,6 +194,415 @@
       document.body.classList.remove("show-session-results", "show-ended-session", "show-current-track-status");
     }
 
+    // Classifications published by Formula 1 for the first three 2026 weekends.
+    const early2026Results = {
+      Australian: {
+        "Practice 1": {
+          url: "https://www.formula1.com/en/results/2026/races/1279/australia/practice/1",
+          rows: [
+            ["1","LEC","1:20.267","33"],
+            ["2","HAM","+0.469s","30"],
+            ["3","VER","+0.522s","27"],
+            ["4","HAD","+0.820s","24"],
+            ["5","LIN","+1.046s","22"],
+            ["6","PIA","+1.075s","21"],
+            ["7","RUS","+1.104s","26"],
+            ["8","ANT","+1.109s","24"],
+            ["9","BOR","+1.429s","23"],
+            ["10","HUL","+1.702s","21"],
+            ["11","OCO","+1.894s","28"],
+            ["12","SAI","+2.056s","30"],
+            ["13","LAW","+2.346s","28"],
+            ["14","BEA","+2.415s","25"],
+            ["15","ALB","+2.863s","24"],
+            ["16","COL","+3.058s","26"],
+            ["17","BOT","+3.755s","24"],
+            ["18","GAS","+3.768s","27"],
+            ["19","NOR","+4.124s","7"],
+            ["20","PER","+4.353s","14"],
+            ["21","STR","+30.067s","3"]
+          ]
+        },
+        "Practice 2": {
+          url: "https://www.formula1.com/en/results/2026/races/1279/australia/practice/2",
+          rows: [
+            ["1","PIA","1:19.729","26"],
+            ["2","ANT","+0.214s","31"],
+            ["3","RUS","+0.320s","28"],
+            ["4","HAM","+0.321s","32"],
+            ["5","LEC","+0.562s","30"],
+            ["6","VER","+0.637s","13"],
+            ["7","NOR","+1.065s","29"],
+            ["8","LIN","+1.193s","30"],
+            ["9","HAD","+1.212s","28"],
+            ["10","OCO","+1.450s","29"],
+            ["11","BEA","+1.597s","31"],
+            ["12","HUL","+1.622s","34"],
+            ["13","LAW","+1.629s","29"],
+            ["14","BOR","+1.939s","28"],
+            ["15","ALB","+2.118s","32"],
+            ["16","GAS","+2.438s","16"],
+            ["17","SAI","+2.524s","10"],
+            ["18","COL","+2.890s","27"],
+            ["19","BOT","+3.931s","28"],
+            ["20","ALO","+4.933s","18"],
+            ["21","STR","+6.087s","13"],
+            ["22","PER","","2"]
+          ]
+        },
+        "Practice 3": {
+          url: "https://www.formula1.com/en/results/2026/races/1279/australia/practice/3",
+          rows: [
+            ["1","RUS","1:19.053","23"],
+            ["2","HAM","+0.616s","22"],
+            ["3","LEC","+0.774s","20"],
+            ["4","PIA","+1.034s","17"],
+            ["5","HAD","+1.084s","15"],
+            ["6","VER","+1.144s","15"],
+            ["7","ANT","+1.271s","18"],
+            ["8","NOR","+1.390s","22"],
+            ["9","BOR","+1.406s","19"],
+            ["10","BEA","+1.725s","18"],
+            ["11","LIN","+1.785s","15"],
+            ["12","LAW","+1.837s","13"],
+            ["13","OCO","+1.930s","19"],
+            ["14","HUL","+2.014s","22"],
+            ["15","GAS","+2.018s","26"],
+            ["16","COL","+2.360s","22"],
+            ["17","ALB","+2.611s","17"],
+            ["18","ALO","+3.667s","20"],
+            ["19","BOT","+4.461s","12"],
+            ["20","PER","+5.344s","21"],
+            ["21","SAI","","1"]
+          ]
+        },
+        "Qualifying": {
+          url: "https://www.formula1.com/en/results/2026/races/1279/australia/qualifying",
+          rows: [
+            ["1","RUS","1:19.507","1:18.934","1:18.518","22"],
+            ["2","ANT","1:20.120","1:19.435","1:18.811","18"],
+            ["3","HAD","1:20.023","1:19.653","1:19.303","19"],
+            ["4","LEC","1:20.226","1:19.357","1:19.327","24"],
+            ["5","PIA","1:19.664","1:19.525","1:19.380","26"],
+            ["6","NOR","1:20.010","1:19.882","1:19.475","26"],
+            ["7","HAM","1:19.811","1:19.921","1:19.478","25"],
+            ["8","LAW","1:20.491","1:20.144","1:19.994","24"],
+            ["9","LIN","1:20.409","1:19.971","1:21.247","25"],
+            ["10","BOR","1:20.495","1:20.221","","14"],
+            ["11","HUL","1:21.024","1:20.303","","18"],
+            ["12","BEA","1:21.247","1:20.311","","18"],
+            ["13","OCO","1:20.759","1:20.491","","18"],
+            ["14","GAS","1:21.138","1:20.501","","18"],
+            ["15","ALB","1:21.051","1:20.941","","19"],
+            ["16","COL","1:21.200","1:21.270","","18"],
+            ["17","ALO","1:21.969","","","10"],
+            ["18","PER","1:22.605","","","7"],
+            ["19","BOT","1:23.244","","","8"]
+          ]
+        },
+        "Race": {
+          url: "https://www.formula1.com/en/results/2026/races/1279/australia/race-result",
+          rows: [
+            ["1","RUS","58","1:23:06.801","25"],
+            ["2","ANT","58","+2.974s","18"],
+            ["3","LEC","58","+15.519s","15"],
+            ["4","HAM","58","+16.144s","12"],
+            ["5","NOR","58","+51.741s","10"],
+            ["6","VER","58","+54.617s","8"],
+            ["7","BEA","57","+1 lap","6"],
+            ["8","LIN","57","+1 lap","4"],
+            ["9","BOR","57","+1 lap","2"],
+            ["10","GAS","57","+1 lap","1"],
+            ["11","OCO","57","+1 lap","0"],
+            ["12","ALB","57","+1 lap","0"],
+            ["13","LAW","57","+1 lap","0"],
+            ["14","COL","56","+2 laps","0"],
+            ["15","SAI","56","+2 laps","0"],
+            ["16","PER","55","+3 laps","0"],
+            ["NC","STR","43","+15 laps","0"],
+            ["NC","ALO","21","DNF","0"],
+            ["NC","BOT","15","DNF","0"],
+            ["NC","HAD","10","DNF","0"],
+            ["NC","PIA","0","DNS","0"],
+            ["NC","HUL","0","DNS","0"]
+          ]
+        }
+      },
+      Chinese: {
+        "Practice 1": {
+          url: "https://www.formula1.com/en/results/2026/races/1280/china/practice/1",
+          rows: [
+            ["1","RUS","1:32.741","29"],
+            ["2","ANT","+0.120s","30"],
+            ["3","NOR","+0.555s","29"],
+            ["4","PIA","+0.731s","28"],
+            ["5","LEC","+0.858s","28"],
+            ["6","HAM","+1.388s","26"],
+            ["7","BEA","+1.685s","28"],
+            ["8","VER","+1.800s","24"],
+            ["9","HUL","+1.898s","27"],
+            ["10","GAS","+1.935s","28"],
+            ["11","LAW","+2.032s","29"],
+            ["12","BOR","+2.087s","26"],
+            ["13","HAD","+2.115s","26"],
+            ["14","OCO","+2.136s","25"],
+            ["15","COL","+2.206s","26"],
+            ["16","ALB","+2.739s","31"],
+            ["17","SAI","+2.938s","18"],
+            ["18","ALO","+3.115s","18"],
+            ["19","BOT","+3.316s","25"],
+            ["20","STR","+4.483s","20"],
+            ["21","LIN","+5.155s","6"],
+            ["22","PER","+6.459s","13"]
+          ]
+        },
+        "Sprint Qualifying": {
+          url: "https://www.formula1.com/en/results/2026/races/1280/china/sprint-qualifying",
+          rows: [
+            ["1","RUS","1:33.030","1:32.241","1:31.520","13"],
+            ["2","ANT","1:33.455","1:32.291","1:31.809","13"],
+            ["3","NOR","1:33.783","1:33.086","1:32.141","13"],
+            ["4","HAM","1:33.148","1:33.042","1:32.161","15"],
+            ["5","PIA","1:33.813","1:33.038","1:32.224","13"],
+            ["6","LEC","1:33.194","1:32.602","1:32.528","16"],
+            ["7","GAS","1:33.970","1:33.405","1:32.888","15"],
+            ["8","VER","1:34.170","1:33.564","1:33.254","17"],
+            ["9","BEA","1:34.280","1:33.501","1:33.409","16"],
+            ["10","HAD","1:34.447","1:33.620","1:33.723","15"],
+            ["11","HUL","1:33.997","1:33.635","","14"],
+            ["12","OCO","1:34.087","1:33.639","","13"],
+            ["13","LAW","1:34.110","1:33.714","","13"],
+            ["14","BOR","1:34.291","1:33.774","","14"],
+            ["15","LIN","1:34.495","1:34.048","","13"],
+            ["16","COL","1:34.592","1:34.327","","12"],
+            ["17","SAI","1:34.761","","","6"],
+            ["18","ALB","1:35.305","","","6"],
+            ["19","ALO","1:35.581","","","5"],
+            ["20","STR","1:36.151","","","7"],
+            ["21","BOT","1:37.378","","","8"]
+          ]
+        },
+        "Sprint": {
+          url: "https://www.formula1.com/en/results/2026/races/1280/china/sprint-results",
+          rows: [
+            ["1","RUS","19","33:38.998","8"],
+            ["2","LEC","19","+0.674s","7"],
+            ["3","HAM","19","+2.554s","6"],
+            ["4","NOR","19","+4.433s","5"],
+            ["5","ANT","19","+5.688s","4"],
+            ["6","PIA","19","+6.809s","3"],
+            ["7","LAW","19","+10.900s","2"],
+            ["8","BEA","19","+11.271s","1"],
+            ["9","VER","19","+11.619s","0"],
+            ["10","OCO","19","+13.887s","0"],
+            ["11","GAS","19","+14.780s","0"],
+            ["12","SAI","19","+15.753s","0"],
+            ["13","BOR","19","+15.858s","0"],
+            ["14","COL","19","+16.393s","0"],
+            ["15","HAD","19","+16.430s","0"],
+            ["16","ALB","19","+20.014s","0"],
+            ["17","ALO","19","+21.599s","0"],
+            ["18","STR","19","+21.971s","0"],
+            ["19","PER","19","+28.241s","0"],
+            ["NC","HUL","12","DNF","0"],
+            ["NC","BOT","12","DNF","0"],
+            ["NC","LIN","11","DNF","0"]
+          ]
+        },
+        "Qualifying": {
+          url: "https://www.formula1.com/en/results/2026/races/1280/china/qualifying",
+          rows: [
+            ["1","ANT","1:33.305","1:32.443","1:32.064","15"],
+            ["2","RUS","1:33.262","1:32.523","1:32.286","13"],
+            ["3","HAM","1:33.522","1:32.567","1:32.415","19"],
+            ["4","LEC","1:33.175","1:32.486","1:32.428","20"],
+            ["5","PIA","1:33.590","1:33.130","1:32.550","20"],
+            ["6","NOR","1:33.535","1:32.910","1:32.608","20"],
+            ["7","GAS","1:33.788","1:33.003","1:32.873","21"],
+            ["8","VER","1:33.417","1:33.098","1:33.002","20"],
+            ["9","HAD","1:33.632","1:33.352","1:33.121","20"],
+            ["10","BEA","1:33.687","1:33.197","1:33.292","19"],
+            ["11","HUL","1:34.116","1:33.354","","12"],
+            ["12","COL","1:33.634","1:33.357","","15"],
+            ["13","OCO","1:33.974","1:33.538","","14"],
+            ["14","LAW","1:34.139","1:33.765","","15"],
+            ["15","LIN","1:33.906","1:33.784","","15"],
+            ["16","BOR","1:33.549","1:33.965","","14"],
+            ["17","SAI","1:34.317","","","10"],
+            ["18","ALB","1:34.772","","","10"],
+            ["19","ALO","1:35.203","","","9"],
+            ["20","BOT","1:35.436","","","9"],
+            ["21","STR","1:35.995","","","9"],
+            ["22","PER","1:36.906","","","6"]
+          ]
+        },
+        "Race": {
+          url: "https://www.formula1.com/en/results/2026/races/1280/china/race-result",
+          rows: [
+            ["1","ANT","56","1:33:15.607","25"],
+            ["2","RUS","56","+5.515s","18"],
+            ["3","HAM","56","+25.267s","15"],
+            ["4","LEC","56","+28.894s","12"],
+            ["5","BEA","56","+57.268s","10"],
+            ["6","GAS","56","+59.647s","8"],
+            ["7","LAW","56","+80.588s","6"],
+            ["8","HAD","56","+87.247s","4"],
+            ["9","SAI","55","+1 lap","2"],
+            ["10","COL","55","+1 lap","1"],
+            ["11","HUL","55","+1 lap","0"],
+            ["12","LIN","55","+1 lap","0"],
+            ["13","BOT","55","+1 lap","0"],
+            ["14","OCO","55","+1 lap","0"],
+            ["15","PER","55","+1 lap","0"],
+            ["NC","VER","45","DNF","0"],
+            ["NC","ALO","32","DNF","0"],
+            ["NC","STR","9","DNF","0"],
+            ["NC","PIA","0","DNS","0"],
+            ["NC","NOR","0","DNS","0"],
+            ["NC","BOR","0","DNS","0"],
+            ["NC","ALB","0","DNS","0"]
+          ]
+        }
+      },
+      Japanese: {
+        "Practice 1": {
+          url: "https://www.formula1.com/en/results/2026/races/1281/japan/practice/1",
+          rows: [
+            ["1","RUS","1:31.666","27"],
+            ["2","ANT","+0.026s","26"],
+            ["3","NOR","+0.132s","20"],
+            ["4","PIA","+0.199s","23"],
+            ["5","LEC","+0.289s","25"],
+            ["6","HAM","+0.374s","23"],
+            ["7","VER","+0.791s","27"],
+            ["8","LAW","+0.863s","27"],
+            ["9","OCO","+0.935s","23"],
+            ["10","LIN","+0.999s","29"],
+            ["11","BOR","+1.093s","27"],
+            ["12","HUL","+1.132s","26"],
+            ["13","HAD","+1.137s","27"],
+            ["14","BEA","+1.234s","27"],
+            ["15","GAS","+1.312s","25"],
+            ["16","COL","+1.695s","24"],
+            ["17","SAI","+1.717s","26"],
+            ["18","ALB","+2.031s","22"],
+            ["19","PER","+2.555s","18"],
+            ["20","BOT","+2.824s","24"],
+            ["21","STR","+3.628s","22"],
+            ["22","CRA","+4.696s","11"]
+          ]
+        },
+        "Practice 2": {
+          url: "https://www.formula1.com/en/results/2026/races/1281/japan/practice/2",
+          rows: [
+            ["1","PIA","1:30.133","29"],
+            ["2","ANT","+0.092s","28"],
+            ["3","RUS","+0.205s","29"],
+            ["4","NOR","+0.516s","17"],
+            ["5","LEC","+0.713s","28"],
+            ["6","HAM","+0.847s","27"],
+            ["7","HUL","+1.308s","27"],
+            ["8","ALB","+1.363s","30"],
+            ["9","BEA","+1.365s","28"],
+            ["10","VER","+1.376s","29"],
+            ["11","OCO","+1.399s","30"],
+            ["12","LAW","+1.457s","31"],
+            ["13","SAI","+1.475s","30"],
+            ["14","GAS","+1.601s","29"],
+            ["15","HAD","+1.626s","29"],
+            ["16","BOR","+1.800s","11"],
+            ["17","COL","+2.305s","28"],
+            ["18","BOT","+2.482s","28"],
+            ["19","ALO","+3.463s","24"],
+            ["20","PER","+3.556s","14"],
+            ["21","STR","+3.818s","21"],
+            ["22","LIN","","1"]
+          ]
+        },
+        "Practice 3": {
+          url: "https://www.formula1.com/en/results/2026/races/1281/japan/practice/3",
+          rows: [
+            ["1","ANT","1:29.362","18"],
+            ["2","RUS","+0.254s","18"],
+            ["3","LEC","+0.867s","20"],
+            ["4","PIA","+1.002s","19"],
+            ["5","HAM","+1.021s","23"],
+            ["6","NOR","+1.238s","13"],
+            ["7","HUL","+1.296s","21"],
+            ["8","VER","+1.548s","22"],
+            ["9","BOR","+1.638s","21"],
+            ["10","GAS","+1.720s","20"],
+            ["11","HAD","+1.732s","21"],
+            ["12","LAW","+1.735s","21"],
+            ["13","LIN","+1.926s","17"],
+            ["14","OCO","+1.964s","22"],
+            ["15","BEA","+2.196s","18"],
+            ["16","ALB","+2.371s","20"],
+            ["17","COL","+2.397s","25"],
+            ["18","SAI","+2.467s","26"],
+            ["19","BOT","+3.141s","20"],
+            ["20","PER","+3.178s","18"],
+            ["21","STR","+4.123s","19"],
+            ["22","ALO","+4.167s","14"]
+          ]
+        },
+        "Qualifying": {
+          url: "https://www.formula1.com/en/results/2026/races/1281/japan/qualifying",
+          rows: [
+            ["1","ANT","1:30.035","1:29.048","1:28.778","15"],
+            ["2","RUS","1:29.967","1:29.686","1:29.076","21"],
+            ["3","PIA","1:30.200","1:29.451","1:29.132","20"],
+            ["4","LEC","1:29.915","1:29.303","1:29.405","18"],
+            ["5","NOR","1:30.401","1:29.795","1:29.409","20"],
+            ["6","HAM","1:30.309","1:29.589","1:29.567","20"],
+            ["7","GAS","1:30.584","1:29.874","1:29.691","18"],
+            ["8","HAD","1:30.662","1:30.104","1:29.978","17"],
+            ["9","BOR","1:30.359","1:29.990","1:30.274","20"],
+            ["10","LIN","1:30.781","1:30.109","1:30.319","21"],
+            ["11","VER","1:30.519","1:30.262","","12"],
+            ["12","OCO","1:30.915","1:30.309","","15"],
+            ["13","HUL","1:30.358","1:30.387","","14"],
+            ["14","LAW","1:30.657","1:30.495","","15"],
+            ["15","COL","1:30.931","1:30.627","","12"],
+            ["16","SAI","1:30.927","1:31.033","","15"],
+            ["17","ALB","1:31.088","","","9"],
+            ["18","BEA","1:31.090","","","9"],
+            ["19","PER","1:32.206","","","6"],
+            ["20","BOT","1:32.330","","","9"],
+            ["21","ALO","1:32.646","","","9"],
+            ["22","STR","1:32.920","","","9"]
+          ]
+        },
+        "Race": {
+          url: "https://www.formula1.com/en/results/2026/races/1281/japan/race-result",
+          rows: [
+            ["1","ANT","53","1:28:03.403","25"],
+            ["2","PIA","53","+13.722s","18"],
+            ["3","LEC","53","+15.270s","15"],
+            ["4","RUS","53","+15.754s","12"],
+            ["5","NOR","53","+23.479s","10"],
+            ["6","HAM","53","+25.037s","8"],
+            ["7","GAS","53","+32.340s","6"],
+            ["8","VER","53","+32.677s","4"],
+            ["9","LAW","53","+50.180s","2"],
+            ["10","OCO","53","+51.216s","1"],
+            ["11","HUL","53","+52.280s","0"],
+            ["12","HAD","53","+56.154s","0"],
+            ["13","BOR","53","+59.078s","0"],
+            ["14","LIN","53","+59.848s","0"],
+            ["15","SAI","53","+65.008s","0"],
+            ["16","COL","53","+65.773s","0"],
+            ["17","PER","53","+92.453s","0"],
+            ["18","ALO","52","+1 lap","0"],
+            ["19","BOT","52","+1 lap","0"],
+            ["20","ALB","51","+2 laps","0"],
+            ["NC","STR","30","DNF","0"],
+            ["NC","BEA","20","DNF","0"]
+          ]
+        }
+      }
+    };
+
     async function showResults(entry) {
       const request = ++archiveRequest;
       const panel = byId("sessionResults");
@@ -206,34 +615,45 @@
       }
       status.textContent = "Loading session results…";
       const year = new Date(entry.start).getUTCFullYear();
-      const officialWeekend = year === 2026 ? {
-        Australian:["Australia","1279/australia"],
-        Chinese:["China","1280/china"]
-      }[entry.race] : null;
-      function reportUnavailable(message) {
-        status.textContent = message;
-        if (!officialWeekend || panel.querySelector("a")) return;
-        const link = document.createElement("a");
-        link.href = "https://www.formula1.com/en/results/2026/races/" + officialWeekend[1] + "/race-result";
-        link.textContent = "Official " + officialWeekend[0] + " weekend results";
-        link.style.color = "#55e9ff";
-        panel.append(link);
+      const official = year === 2026 ? early2026Results[entry.race]?.[entry.name] : null;
+      if (official) {
+        const qualifying = entry.name.includes("Qualifying");
+        const race = entry.name === "Race" || entry.name === "Sprint";
+        const columns = ["Pos","Driver",...(qualifying ? ["Q1","Q2","Q3","Laps"] : race ? ["Laps","Time / Retired","Pts"] : ["Time / Gap","Laps"])];
+        const table = document.createElement("table");
+        const header = table.createTHead().insertRow();
+        for (const label of columns) {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = label;
+          header.append(cell);
+        }
+        const body = table.createTBody();
+        for (const values of official.rows) {
+          const row = body.insertRow();
+          for (const value of values) row.insertCell().textContent = value || "—";
+        }
+        const source = document.createElement("a");
+        source.href = official.url;
+        source.textContent = "Official session results";
+        source.style.color = "#55e9ff";
+        status.replaceChildren(table,source);
+        queueMicrotask(() => {
+          if (request === archiveRequest) document.body.classList.add("show-ended-session");
+        });
+        return;
       }
       try {
-        const path = "sessions?year="+year;
-        let sessions = officialWeekend
-          ? await archiveRows(path+"&country_name="+officialWeekend[0]).catch(()=>[])
-          : await archiveRows(path);
-        if (!sessions.length && officialWeekend) sessions = await archiveRows(path);
+        const sessions = await archiveRows("sessions?year="+year);
         const norm = name => name.toLowerCase().replace("sprint shootout","sprint qualifying").replace("sprint race","sprint");
         const session = sessions.filter(s => norm(s.session_name) === norm(entry.name) && Math.abs(Date.parse(s.date_start)-entry.start)<36*3600000)
           .sort((a,b)=>Math.abs(Date.parse(a.date_start)-entry.start)-Math.abs(Date.parse(b.date_start)-entry.start))[0];
         if (request !== archiveRequest) return;
-        if (!session) { reportUnavailable("Session unavailable in results archive"); return; }
+        if (!session) { status.textContent = "Session unavailable in results archive"; return; }
         const query = "?session_key="+session.session_key;
         const rows = await archiveRows("session_result"+query);
         if (request !== archiveRequest) return;
-        if (!rows.length) { reportUnavailable("Awaiting published results"); return; }
+        if (!rows.length) { status.textContent = "Awaiting published results"; return; }
         document.body.classList.add("show-ended-session");
         const drivers = await archiveRows("drivers"+query).catch(()=>[]);
         if (request !== archiveRequest) return;
@@ -261,7 +681,7 @@
         }
         status.replaceChildren(table);
       } catch {
-        if (request === archiveRequest) reportUnavailable("Couldn’t load results. Tap the session to retry.");
+        if (request === archiveRequest) status.textContent = "Couldn’t load results. Tap the session to retry.";
       }
     }
 
