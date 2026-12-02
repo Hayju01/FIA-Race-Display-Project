@@ -785,3 +785,5 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 
 .season-schedule a,
 .season-schedule a:visited {color:#55e9ff;}
+
+.season-schedule > p[role="status"] {text-align:center;}
