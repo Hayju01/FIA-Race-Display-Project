@@ -782,3 +782,6 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 .season-schedule th {color:#aaa;}
 .season-schedule th:first-child,.season-schedule td:first-child {text-align:center;}
 .season-schedule td:last-child {white-space:nowrap;}
+
+.season-schedule a,
+.season-schedule a:visited {color:#55e9ff;}
