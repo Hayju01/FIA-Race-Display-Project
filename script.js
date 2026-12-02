@@ -692,6 +692,54 @@
       }
     }
 
+    const juniorResults = [
+      {"date":"2026-03-08","url":"https://www.fiaformula3.com/en/racing/2026/melbourne","sprint":"B. Del Pino","rows":[["1","Ugo Ugochukwu UGO","42:59.653","25"],["2","Freddie Slater SLA","+0.693s","18"],["3","Taito Kato KAI","+2.272s","15"],["4","Bruno Del Pino DEL","+2.716s","13"],["5","Maciej Gladysz GLA","+3.253s","10"]]},
+      {"date":"2026-06-07","url":"https://www.fiaformula3.com/en/racing/2026/monte-carlo","sprint":"G. Xie","rows":[["1","Brando Badoer BAD","41:14.986","25"],["2","Théophile Naël NAE","+0.527s","18"],["3","Freddie Slater SLA","+17.240s","16"],["4","Ugo Ugochukwu UGO","+17.962s","12"],["5","Ernesto Rivera RIV","+21.965s","10"]]},
+      {"date":"2026-06-14","url":"https://www.fiaformula3.com/en/racing/2026/barcelona","sprint":"J. Wharton","rows":[["1","Théophile Naël NAE","39:36.183","25"],["2","Hiyu Yamakoshi YAM","+0.740s","19"],["3","Ugo Ugochukwu UGO","+7.110s","15"],["4","Brando Badoer BAD","+9.257s","12"],["5","Enzo Deligny DIL","+10.359s","10"]]},
+      {"date":"2026-06-28","url":"https://www.fiaformula3.com/en/racing/2026/spielberg","sprint":"E. Rivera","rows":[["1","Noah Stromsted STR","39:16.300","26"],["2","Ugo Ugochukwu UGO","+1.373s","18"],["3","Freddie Slater SLA","+2.043s","15"],["4","Pedro Clerot CLE","+3.095s","12"],["5","Jin Nakamura NAK","+4.066s","10"]]},
+      {"date":"2026-07-05","url":"https://www.fiaformula3.com/en/racing/2026/silverstone","sprint":"U. Ugochukwu","rows":[["1","Maciej Gladysz GLA","40:51.625","25"],["2","Freddie Slater SLA","+0.908s","18"],["3","Ugo Ugochukwu UGO","+1.160s","15"],["4","Louis Sharp SHA","+2.858s","12"],["5","Noah Stromsted STR","+3.269s","10"]]},
+      {"date":"2026-07-19","url":"https://www.fiaformula3.com/en/racing/2026/spa-francorchamps","sprint":"J. Nakamura","rows":[["1","Ernesto Rivera RIV","34:44.732","25"],["2","Hiyu Yamakoshi YAM","+1.685s","18"],["3","Freddie Slater SLA","+4.453s","15"],["4","Mattia Colnaghi COL","+4.927s","12"],["5","Maciej Gladysz GLA","+5.337s","10"]]},
+      {"date":"2026-07-26","url":"https://www.fiaformula3.com/en/racing/2026/budapest","sprint":"T. Naël","rows":[["1","Freddie Slater SLA","43:51.807","26"],["2","Ugo Ugochukwu UGO","+1.484s","18"],["3","Brando Badoer BAD","+3.098s","15"],["4","Mattia Colnaghi COL","+3.380s","12"],["5","Tuukka Taponen TAP","+5.973s","10"]]},
+      {"date":"2026-09-06","url":"https://www.fiaformula3.com/en/racing/2026/monza","sprint":"T. Kato","rows":[["1","Nicola Lacorte LAC","40:35.487","25"],["2","Tuukka Taponen TAP","+0.723s","18"],["3","Taito Kato KAI","+2.212s","15"],["4","Yevan David DAV","+4.041s","12"],["5","Kanato Le KLE","+4.403s","10"]]},
+      {"date":"2026-09-13","url":"https://www.fiaformula3.com/en/racing/2026/madrid","sprint":"T. Naël","rows":[["1","Tuukka Taponen TAP","37:25.407","26"],["2","Ugo Ugochukwu UGO","+1.398s","18"],["3","Pedro Clerot CLE","+2.302s","15"],["4","Taito Kato KAI","+2.701s","12"],["5","Mattia Colnaghi COL","+3.321s","10"]]}
+    ];
+    function showF3Session(entry) {
+      closeResults();
+      const panel = byId("sessionResults");
+      panel.replaceChildren();
+      document.body.classList.add("show-session-results");
+      const round = juniorResults.find(item => {
+        const offset = entry.start - Date.parse(item.date);
+        return offset >= -4*dayMs && offset < dayMs;
+      });
+      if (entry.start > Date.now() || !round) {
+        panel.textContent = entry.start > Date.now() ? "Session has not started" : "Results unavailable";
+        return;
+      }
+      if (/feature/i.test(entry.name)) {
+        const table = document.createElement("table");
+        const head = table.createTHead().insertRow();
+        for (const title of ["Pos","Driver","Time / Gap","Pts"]) {
+          const th = document.createElement("th");
+          th.textContent = title;
+          head.append(th);
+        }
+        const body = table.createTBody();
+        for (const result of round.rows) {
+          const row = body.insertRow();
+          for (const value of result) row.insertCell().textContent = value;
+        }
+        panel.append(table);
+      } else if (/sprint/i.test(entry.name)) {
+        panel.append(span("Sprint winner · " + round.sprint));
+      }
+      const link = document.createElement("a");
+      link.href = round.url;
+      link.style.cssText = "display:block;color:#55e9ff";
+      link.textContent = "Official weekend results";
+      panel.append(link);
+    }
+
     function standingsPage(series, kind) {
       const page = document.createElement("section");
       page.className = "weekend-page season-schedule";
@@ -901,7 +949,8 @@
           closeResults();
           byId("sessionResults").replaceChildren(span(entry.name));
           document.body.classList.add("show-session-results");
-        } else if (archived) showResults(entry); else closeResults();
+        } else if (series === "f3" && (!isLive || ended || (tapped && !activeFeedSession))) showF3Session(entry);
+        else if (archived) showResults(entry); else closeResults();
         const completedEarlier = entry.weekendEnd == null && entry.start < anchor.start && entry.start <= Date.now();
         const matchesFeedSession = isLive && Number.isFinite(start) &&
           Math.abs(entry.start - start) < 60000;
