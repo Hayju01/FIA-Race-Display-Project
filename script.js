@@ -205,17 +205,35 @@
         return;
       }
       status.textContent = "Loading session results…";
+      const year = new Date(entry.start).getUTCFullYear();
+      const officialWeekend = year === 2026 ? {
+        Australian:["Australia","1279/australia"],
+        Chinese:["China","1280/china"]
+      }[entry.race] : null;
+      function reportUnavailable(message) {
+        status.textContent = message;
+        if (!officialWeekend || panel.querySelector("a")) return;
+        const link = document.createElement("a");
+        link.href = "https://www.formula1.com/en/results/2026/races/" + officialWeekend[1] + "/race-result";
+        link.textContent = "Official " + officialWeekend[0] + " weekend results";
+        link.style.color = "#55e9ff";
+        panel.append(link);
+      }
       try {
-        const sessions = await archiveRows("sessions?year="+new Date(entry.start).getUTCFullYear());
+        const path = "sessions?year="+year;
+        let sessions = officialWeekend
+          ? await archiveRows(path+"&country_name="+officialWeekend[0]).catch(()=>[])
+          : await archiveRows(path);
+        if (!sessions.length && officialWeekend) sessions = await archiveRows(path);
         const norm = name => name.toLowerCase().replace("sprint shootout","sprint qualifying").replace("sprint race","sprint");
         const session = sessions.filter(s => norm(s.session_name) === norm(entry.name) && Math.abs(Date.parse(s.date_start)-entry.start)<36*3600000)
           .sort((a,b)=>Math.abs(Date.parse(a.date_start)-entry.start)-Math.abs(Date.parse(b.date_start)-entry.start))[0];
         if (request !== archiveRequest) return;
-        if (!session) { status.textContent = "Session unavailable in results archive"; return; }
+        if (!session) { reportUnavailable("Session unavailable in results archive"); return; }
         const query = "?session_key="+session.session_key;
         const rows = await archiveRows("session_result"+query);
         if (request !== archiveRequest) return;
-        if (!rows.length) { status.textContent = "Awaiting published results"; return; }
+        if (!rows.length) { reportUnavailable("Awaiting published results"); return; }
         document.body.classList.add("show-ended-session");
         const drivers = await archiveRows("drivers"+query).catch(()=>[]);
         if (request !== archiveRequest) return;
@@ -243,7 +261,7 @@
         }
         status.replaceChildren(table);
       } catch {
-        if (request === archiveRequest) status.textContent = "Couldn’t load results. Tap the session to retry.";
+        if (request === archiveRequest) reportUnavailable("Couldn’t load results. Tap the session to retry.");
       }
     }
 
