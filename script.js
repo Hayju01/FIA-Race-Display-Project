@@ -934,7 +934,11 @@
         const race = sessions[0].race;
         heading.textContent = series === "f1" && !/grand prix|\\bgp\\b/i.test(race) ? race + " Grand Prix" : race;
         page.selectedEntry = key === liveWeek ? anchor : sessions[sessions.length-1];
-        if (key === liveWeek && page.selectedEntry.weekendEnd == null) {liveCard.hidden=false; page.append(liveCard);}
+        if (key === liveWeek) {
+          // Timing updates still need these elements on date-only and off-weekend pages.
+          liveCard.hidden = page.selectedEntry.weekendEnd != null;
+          page.append(liveCard);
+        }
         const details = document.createElement("div");
         details.className = "weekend-details session-history-card";
         const entry = page.selectedEntry;
@@ -1950,7 +1954,8 @@
       if (id !== generation || disconnected) return;
       disconnected = true;
       clearTimeout(pollTimer);
-      status(message + (settings.autoReconnect ? " — retrying in 15s" : ""), "orange");
+      raceDebug("Timing connection error", message);
+      status(settings.autoReconnect ? "Retrying timing in 15s" : "Timing unavailable", "orange");
       if (settings.autoReconnect) retryTimer = setTimeout(connect, 15000);
     }
 
