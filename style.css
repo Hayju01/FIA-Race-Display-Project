@@ -809,3 +809,7 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
   .weekend-page > .race[data-section="sessions"],
   .session-strip .session-history-card {height:158px;}
 }
+
+/* v210: expanded circuit replaces historical results as well as live timings. */
+.show-session-results .display.tracker-open #trackerStage:not([hidden]) {display:block!important;}
+.show-session-results .display.tracker-open #sessionResults {display:none!important;}
