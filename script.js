@@ -989,6 +989,7 @@
         if (key === liveWeek) {
           // Timing updates still need these elements on date-only and off-weekend pages.
           liveCard.hidden = page.selectedEntry.weekendEnd != null;
+          liveCard.dataset.scheduledRace = race;
           page.append(liveCard);
         }
         const details = document.createElement("div");
@@ -1044,6 +1045,7 @@
 
     function updateNextSession() {
       updateSessionHistory();
+      renderCircuit(immediate.SessionInfo || {});
       if (!byId("nextSession") || !byId("nextDate") || !byId("nextCountdown")) return;
       const now = Date.now(), next = demoMode ? {race:"Demo",name:"Practice",start:demoNextStart} : nextSessionAfter(schedule,now);
       if (!next) {
@@ -1528,9 +1530,14 @@
     function renderCircuit(session) {
       const svg = byId("circuitLayout"), path = byId("circuitOutline"), title = byId("circuitTitle");
       if (!svg || !path || !title) return;
-      const map = circuitMatch(session,window.raceCircuitLayouts || {},demoMode);
-      if (!demoMode && picker.value === "F1" && live.GPSPositions) loadGPSGeometry(session);
-      const geometry = !demoMode && picker.value === "F1" && live.GPSPositions ? gpsGeometry : null;
+      const maps = window.raceCircuitLayouts || {};
+      const feedMap = circuitMatch(session,maps,demoMode);
+      const scheduledRace = svg.closest('.race')?.dataset.scheduledRace;
+      const scheduledMap = !demoMode && scheduledRace ? circuitMatch({Meeting:{Name:scheduledRace}},maps,false) : null;
+      const map = scheduledMap || feedMap;
+      const matchingFeed = !!feedMap && feedMap === map;
+      if (!demoMode && matchingFeed && picker.value === "F1" && live.GPSPositions) loadGPSGeometry(session);
+      const geometry = !demoMode && matchingFeed && picker.value === "F1" && live.GPSPositions && gpsGeometryKey === session.Meeting?.Circuit?.Key + '/' + Number(session.Season || String(session.StartDate || '').slice(0,4)) ? gpsGeometry : null;
       const d = geometry?.d || map?.d || "";
       if (path.getAttribute("d") !== d) path.setAttribute("d",d);
       title.textContent = map ? map.name + " — circuit outline" : "Circuit layout unavailable";
