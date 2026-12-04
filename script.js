@@ -1559,7 +1559,7 @@
       if (!svg || !path || !title) return;
       const maps = window.raceCircuitLayouts || {};
       const feedMap = circuitMatch(session,maps,demoMode);
-      const scheduledRace = svg.closest('.race')?.dataset.scheduledRace;
+      const scheduledRace = document.querySelector('.race[data-section="sessions"]')?.dataset.scheduledRace;
       const scheduledMap = !demoMode && scheduledRace ? circuitMatch({Meeting:{Name:scheduledRace}},maps,false) : null;
       const map = scheduledMap || feedMap;
       const matchingFeed = !!feedMap && feedMap === map;
