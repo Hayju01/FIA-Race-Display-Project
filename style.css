@@ -787,3 +787,25 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 .season-schedule a:visited {color:#55e9ff;}
 
 .season-schedule > p[role="status"] {text-align:center;}
+
+/* v205: reserve actual line heights rather than compressing fractional rows. */
+.session-strip > .race[data-section="sessions"],
+.weekend-page > .race[data-section="sessions"],
+.session-strip .session-history-card {height:190px;}
+.race[data-section="sessions"] .race-current,
+.race[data-section="sessions"] .race-next {
+  grid-template-rows:repeat(4,minmax(1.3em,auto)) minmax(2.5em,auto) 2px minmax(1.3em,auto) minmax(1.6em,auto);
+  align-content:start; row-gap:2px; line-height:1.25;
+}
+.race[data-section="sessions"] .race-current > div,
+.race[data-section="sessions"] .race-next > div {max-height:none;overflow:visible;overflow-wrap:anywhere;}
+.race[data-section="sessions"] .race-current > div:has(#trackTemp),
+.race[data-section="sessions"] .race-next > .next-session-details {grid-template-rows:repeat(2,minmax(1.25em,auto));gap:2px!important;}
+.race[data-section="sessions"] #currentDate,
+.race[data-section="sessions"] #nextDate {white-space:normal;transform:none;line-height:1.25;}
+.race[data-section="sessions"] #lap {line-height:1.2;}
+@media(max-width:600px) {
+  .session-strip > .race[data-section="sessions"],
+  .weekend-page > .race[data-section="sessions"],
+  .session-strip .session-history-card {height:158px;}
+}
