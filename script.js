@@ -610,6 +610,28 @@
       }
     };
 
+    function savedTimingKey(start) { return "race-final:F1:"+Math.round(start/60000); }
+    function saveFinalTiming(session) {
+      if (demoMode || picker.value !== "F1" || !ready || !/^(finished|finalised|ends|ended)$/i.test(String(live.SessionStatus?.Status||""))) return;
+      const start = currentSessionStart(session);
+      if (!Number.isFinite(start)) return;
+      const rows = Object.entries(live.TimingData?.Lines||{}).filter(([,r])=>Number(r.Position)>0).sort((a,b)=>Number(a[1].Position)-Number(b[1].Position)).map(([k,r])=>[r.Position,live.DriverList?.[k]?.Tla||"#"+k,r.BestLapTime?.Value||"—",r.LastLapTime?.Value||"—",r.NumberOfLaps??"—"]);
+      if (!rows.length) return;
+      try { localStorage.setItem(savedTimingKey(start),JSON.stringify(rows)); } catch {}
+    }
+    function showSavedTiming(entry, status) {
+      let rows;
+      try { rows=JSON.parse(localStorage.getItem(savedTimingKey(entry.start))||"null"); } catch {}
+      if (!rows?.length) return false;
+      const table=document.createElement("table");
+      const head=table.createTHead().insertRow();
+      for(const label of ["Pos","Driver","Best lap","Last lap","Laps"]) {const th=document.createElement("th");th.textContent=label;head.append(th);}
+      const body=table.createTBody();
+      for(const values of rows){const row=body.insertRow();for(const value of values)row.insertCell().textContent=value;}
+      status.replaceChildren(table,span("Saved final live timing"));
+      document.body.classList.add("show-ended-session");
+      return true;
+    }
     async function showResults(entry) {
       const request = ++archiveRequest;
       const panel = byId("sessionResults");
@@ -620,6 +642,8 @@
         status.textContent = "Session has not started";
         return;
       }
+      saveFinalTiming(immediate.SessionInfo || {});
+      if (showSavedTiming(entry,status)) return;
       status.textContent = "Loading session results…";
       const year = new Date(entry.start).getUTCFullYear();
       const official = year === 2026 ? early2026Results[entry.race]?.[entry.name] : null;
@@ -688,7 +712,7 @@
         }
         status.replaceChildren(table);
       } catch {
-        if (request === archiveRequest) status.textContent = "Couldn’t load results. Tap the session to retry.";
+        if (request === archiveRequest && !showSavedTiming(entry,status)) status.textContent = "Historical results service unavailable. Tap the session to retry.";
       }
     }
 
@@ -1809,6 +1833,7 @@
       const session = immediate.SessionInfo || {};
       if (ready && Object.values(live.DriverList || {}).some(driver=>!normalizeCountry(driver.CountryCode || driver.Nationality || driver.Country))) loadNationalityDirectory(session);
       renderCircuit(session);
+      saveFinalTiming(session);
       const race = session.Type === "Race";
       const state = live.SessionStatus?.Status;
       const ended = /^(finished|finalised|ends|ended)$/i.test(String(state || ""));
