@@ -203,6 +203,7 @@
 
     // Classifications published by Formula 1 for the first three 2026 weekends.
     const early2026Results = {
+      "Abu Dhabi": {"Practice 1":{"url":"https://www.the-race.com/formula-1/f1-abu-dhabi-grand-prix-practice-results/","rows":[["1","VER","1:26.381","—"],["2","LEC","+0.254s","—"],["3","HAM","+0.292s","—"],["4","PIA","+0.326s","—"],["5","IWA","+0.342s","—"],["6","ANT","+0.346s","—"],["7","VES","+0.642s","—"],["8","NOR","+0.676s","—"],["9","BEA","+0.859s","—"],["10","GAS","+0.902s","—"],["11","SAI","+0.975s","—"],["12","LIN","+0.999s","—"],["13","BOR","+1.118s","—"],["14","HUL","+1.155s","—"],["15","COL","+1.202s","—"],["16","LAW","+1.370s","—"],["17","ALB","+1.711s","—"],["18","CAM","+1.728s","—"],["19","PER","+2.360s","—"],["20","VAN","+2.383s","—"],["21","CRA","+2.861s","—"],["22","BOT","+5.021s","—"]]}},
       Australian: {
         "Practice 1": {
           url: "https://www.formula1.com/en/results/2026/races/1279/australia/practice/1",
