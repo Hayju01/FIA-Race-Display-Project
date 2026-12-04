@@ -908,11 +908,13 @@
       const defaultWeekend = openedWeekends.pop()?.[0] || finalSessionByWeekend.keys().next().value;
       const weekendEntries = entries.filter(entry => weekendKey(entry) === defaultWeekend);
       const anchor = weekendEntries.filter(entry => entry.start <= cutoff + 60000).pop() || weekendEntries[0];
-      const signature = JSON.stringify([series,demoMode,anchor?.start,entries]);
+      const signature = JSON.stringify([series,demoMode,anchor?.start,entries,Number.isFinite(start)?start:null,ready,ended]);
       if (signature === historySignature) return;
       historySignature = signature;
       closeResults();
-      const oldWeek = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))]?.dataset.week;
+      const oldPage = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))];
+      const oldWeek = oldPage?.dataset.week;
+      const oldEntry = oldPage?.selectedEntry;
       const weeks = new Map();
       for (const entry of entries) {
         if (series !== "f1" && entry.weekendEnd == null && entry !== anchor && entry.start < anchor.start && entry.start <= Date.now() && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
@@ -942,10 +944,11 @@
         }
         page.selectedEntry = entry;
         const isLive = page.dataset.week === liveWeek && entry === anchor;
-        const activeFeedSession = isLive && ready && !demoMode &&
+        const matchesFeedSession = isLive && Number.isFinite(start) && Math.abs(entry.start - start) < 60000;
+        const activeFeedSession = matchesFeedSession && ready && !demoMode &&
           /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
         const archived = series === "f1" &&
-          (!isLive || (tapped && !activeFeedSession) || (!demoMode && ended));
+          (!isLive || (!demoMode && !activeFeedSession));
         if (entry.weekendEnd != null) {
           closeResults();
           byId("sessionResults").replaceChildren(span(entry.name));
@@ -953,8 +956,6 @@
         } else if (series === "f3" && (!isLive || ended || (tapped && !activeFeedSession))) showF3Session(entry);
         else if (archived) showResults(entry); else closeResults();
         const completedEarlier = entry.weekendEnd == null && entry.start < anchor.start && entry.start <= Date.now();
-        const matchesFeedSession = isLive && Number.isFinite(start) &&
-          Math.abs(entry.start - start) < 60000;
         document.body.classList.toggle("show-current-track-status", isLive && entry.weekendEnd == null);
         document.body.classList.toggle("show-ended-session", completedEarlier || (matchesFeedSession && ended));
         page.querySelector(".weekend-date").textContent = scheduledDate(entry);
@@ -1036,7 +1037,8 @@
       historySeries = series;
       previousDefaultWeekend = liveWeek;
       strip.scrollLeft = pages.indexOf(visible)*strip.clientWidth;
-      select(visible,visible.selectedEntry);
+      const preserved = historySeries === series && oldWeek === visible.dataset.week && oldEntry && oldEntry.start !== anchor.start ? weeks.get(oldWeek)?.find(e => e.start === oldEntry.start && e.name === oldEntry.name) : null;
+      select(visible,preserved || visible.selectedEntry);
       strip.onscroll = () => {
         const page = pages[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))];
         if (page && page !== visible) { visible=page; select(page,page.selectedEntry); }
