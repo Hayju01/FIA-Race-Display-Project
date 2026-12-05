@@ -2330,6 +2330,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
     }
     window.toggleFullscreen = async function () {
       const entering = document.body.classList.toggle("fullscreen-mode");
+      fullscreenLabel();
       try {
         if (entering) {
           const root = document.documentElement;
@@ -2343,6 +2344,12 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       } catch {}
       fullscreenLabel();
     };
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.classList.contains("fullscreen-mode") && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        document.body.classList.remove("fullscreen-mode");
+        fullscreenLabel();
+      }
+    });
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) document.body.classList.remove("fullscreen-mode");
       fullscreenLabel();
