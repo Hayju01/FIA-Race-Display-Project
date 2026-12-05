@@ -1209,6 +1209,11 @@
     }
 
     function updateClock() {
+      const phaseLabel = byId("qualifyingPhase");
+      const qualifying = picker.value === "F1" && /qualifying/i.test(immediate.SessionInfo?.Name || immediate.SessionInfo?.Type || "");
+      const part = Number(live.TimingData?.SessionPart ?? live.SessionData?.Series?.[Object.keys(live.SessionData?.Series || {}).pop()]?.QualifyingPart);
+      phaseLabel.textContent = ready && qualifying && !/^(finished|finalised|ends|ended)$/i.test(String(live.SessionStatus?.Status || "")) && part >= 1 && part <= 3 ? (/sprint/i.test(immediate.SessionInfo?.Name || "") ? "SQ" : "Q") + part : "";
+      phaseLabel.hidden = !phaseLabel.textContent;
       if (!ready) { byId("lap").textContent = ""; return; }
       if (immediate.SessionInfo?.Type === "Race" || (picker.value !== "F1" && /sprint|feature|race/i.test(immediate.SessionInfo?.Name || ""))) {
         if (picker.value !== "F1" && live.LapCount?.CurrentLap == null) byId("lap").textContent = live.ExtrapolatedClock?.Remaining || "";
