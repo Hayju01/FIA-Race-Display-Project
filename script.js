@@ -1878,7 +1878,7 @@
       }
       const laps = live.LapCount || {};
       byId("lap").textContent = race && laps.CurrentLap != null
-        ? `LAP ${laps.CurrentLap}/${laps.TotalLaps || "—"}`
+        ? `LAP ${laps.CurrentLap}/${laps.TotalLaps || (picker.value === "F2" && schedule.some(e => e.race === "Abu Dhabi" && new Date(e.start).getUTCFullYear() === 2026 && Math.abs(Date.now()-e.start)<86400000 && sessionIdentity(e.name)===sessionIdentity(session.Name)) ? ({sprint:23,feature:33}[sessionIdentity(session.Name)] || "—") : "—")}`
         : live.ExtrapolatedClock?.Remaining || "";
       updateClock();
 
@@ -2197,8 +2197,10 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
                 // FIA 2026 Yas Marina event visa, Appendix 1, section 6.
                 const venue = String(details.Race || "");
                 const abuDhabi2026 = series === "F2" && /abu dhabi|yas marina/i.test(venue) && String(details.Season || new Date().getUTCFullYear()) === "2026";
-                const scheduledTotal = abuDhabi2026 ? ({sprint:23,feature:33}[sessionIdentity(name)]) : undefined;
-                const total = Number(details.TotalLaps || details.Laps || details.RaceLaps) || scheduledTotal;
+                const scheduledEntry = schedule.filter(e => e.start <= Date.now() && e.start > Date.now()-86400000 && sessionIdentity(e.name) === sessionIdentity(name)).sort((a,b)=>b.start-a.start)[0];
+                const scheduledAbuDhabi = series === "F2" && scheduledEntry?.race === "Abu Dhabi" && new Date(scheduledEntry.start).getUTCFullYear() === 2026;
+                const scheduledTotal = (abuDhabi2026 || scheduledAbuDhabi) ? ({sprint:23,feature:33}[sessionIdentity(name)]) : undefined;
+                const total = Number(details.TotalLaps || details.RaceLaps) || scheduledTotal || Number(details.Laps) || undefined;
                 const racing = /sprint|feature|race/i.test(name);
                 const finished = /finished|finalised|ended|ends/i.test(String(snapshot.sessionfeed?.[1]?.Value || ""));
                 return {CompletedLaps:completed, ...(racing ? {CurrentLap: finished ? completed : Math.min(total || Infinity, completed+1),TotalLaps:total} : {})};
