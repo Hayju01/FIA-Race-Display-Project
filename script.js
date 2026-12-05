@@ -172,6 +172,15 @@
       const time = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(start);
       return date+" "+time+"\u00a0UK";
     }
+    function sessionIdentity(value) {
+      const n=String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+      if(n.includes("sprint")) return "sprint";
+      if(n.includes("qualif")) return "qualifying";
+      if(n.includes("practice")) return "practice";
+      if(n.includes("feature") || n==="race2") return "feature";
+      if(n==="race1") return "sprint";
+      return n;
+    }
     function currentSessionStart(info) {
       if (demoMode) return demoNextStart-300000;
       const raw = String(info.StartDate || "");
@@ -180,7 +189,7 @@
       if (Number.isFinite(start)) return start;
       const name = String(info.Name || "").toLowerCase();
       const meeting = String(info.Meeting?.Name || "").toLowerCase();
-      const found = schedule.filter(e=>e.start<=Date.now() && name===String(e.name).toLowerCase() && meeting.includes(String(e.race).toLowerCase())).sort((a,b)=>b.start-a.start)[0];
+      const found = schedule.filter(e=>e.start<=Date.now() && (picker.value === "F1" ? name===String(e.name).toLowerCase() : sessionIdentity(name)===sessionIdentity(e.name)) && (meeting.includes(String(e.race).toLowerCase()) || (e.race==="Abu Dhabi" && /yas marina/.test(meeting)))).sort((a,b)=>b.start-a.start)[0];
       return found?.start ?? NaN;
     }
     const archiveCache = new Map();
@@ -969,7 +978,7 @@
         }
         page.selectedEntry = entry;
         const isLive = page.dataset.week === liveWeek && entry === anchor;
-        const matchesFeedSession = isLive && Number.isFinite(start) && Math.abs(entry.start - start) < 60000;
+        const matchesFeedSession = isLive && (picker.value === "F2" ? sessionIdentity(info.Name || info.Type) === sessionIdentity(entry.name) && (Number.isFinite(start) ? Math.abs(entry.start-start)<60000 : /abu dhabi|yas marina/i.test(String(info.Meeting?.Name)) && entry.race==="Abu Dhabi" && Math.abs(Date.now()-entry.start)<86400000) : Number.isFinite(start) && Math.abs(entry.start - start) < 60000);
         const activeFeedSession = matchesFeedSession && ready && !demoMode &&
           /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
         const archived = series === "f1" &&
