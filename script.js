@@ -36,7 +36,7 @@
     let disconnected = false;
     let live = {};
     let immediate = {};
-    const immediateChannels = new Set(["WeatherData", "SessionInfo", "ExtrapolatedClock"]);
+    const immediateChannels = new Set(["WeatherData", "SessionInfo"]);
     let buffer = [];
     let ready = false;
     let snapshotTime = null;
@@ -1191,8 +1191,9 @@
     }
 
     function updateClock() {
+      if (!ready) { byId("lap").textContent = ""; return; }
       if (immediate.SessionInfo?.Type === "Race") {
-        if (picker.value !== "F1" && live.LapCount?.CurrentLap == null) byId("lap").textContent = immediate.ExtrapolatedClock?.Remaining || "";
+        if (picker.value !== "F1" && live.LapCount?.CurrentLap == null) byId("lap").textContent = live.ExtrapolatedClock?.Remaining || "";
         return;
       }
       if (["Finished", "Finalised", "Ends"].includes(live.SessionStatus?.Status)) {
@@ -1200,13 +1201,13 @@
         return;
       }
 
-      const clock = immediate.ExtrapolatedClock;
+      const clock = live.ExtrapolatedClock;
       const parts = clock?.Remaining?.split(":").map(Number);
       if (parts?.length !== 3 || !parts.every(Number.isFinite)) return;
       let remaining = parts[0] * 3600 + parts[1] * 60 + parts[2];
       const utc = Date.parse(clock.Utc);
       if (clock.Extrapolating && Number.isFinite(utc)) {
-        remaining -= Math.max(0, (Date.now() - utc) / 1000);
+        remaining -= Math.max(0, (Date.now() - settings.delay * 1000 - utc) / 1000);
       }
       const seconds = Math.max(0, Math.ceil(remaining));
       byId("lap").textContent =
@@ -1861,7 +1862,7 @@
       const laps = live.LapCount || {};
       byId("lap").textContent = race && laps.CurrentLap != null
         ? `LAP ${laps.CurrentLap}/${laps.TotalLaps || "—"}`
-        : immediate.ExtrapolatedClock?.Remaining || "";
+        : live.ExtrapolatedClock?.Remaining || "";
       updateClock();
 
       const flag = ended ? ["SESSION ENDED", "#242830", "#ffffff"]
