@@ -1209,7 +1209,7 @@
 
     function updateClock() {
       if (!ready) { byId("lap").textContent = ""; return; }
-      if (immediate.SessionInfo?.Type === "Race") {
+      if (immediate.SessionInfo?.Type === "Race" || (picker.value !== "F1" && /sprint|feature|race/i.test(immediate.SessionInfo?.Name || ""))) {
         if (picker.value !== "F1" && live.LapCount?.CurrentLap == null) byId("lap").textContent = live.ExtrapolatedClock?.Remaining || "";
         return;
       }
@@ -1853,7 +1853,7 @@
       if (ready && Object.values(live.DriverList || {}).some(driver=>!normalizeCountry(driver.CountryCode || driver.Nationality || driver.Country))) loadNationalityDirectory(session);
       renderCircuit(session);
       saveFinalTiming(session);
-      const race = session.Type === "Race";
+      const race = session.Type === "Race" || (picker.value !== "F1" && /sprint|feature|race/i.test(session.Name || ""));
       const state = live.SessionStatus?.Status;
       const ended = /^(finished|finalised|ends|ended)$/i.test(String(state || ""));
       const title = picker.value + " TIMING";
@@ -2190,7 +2190,15 @@ WeatherData: { TrackTemp: snapshot.weatherfeed?.[1]?.tracktemp, AirTemp: snapsho
 TrackStatus: { Status: String(snapshot.trackfeed?.[1]?.Value || ""), Message: snapshot.trackfeed?.[1]?.Message },
 SessionStatus: { Status: snapshot.sessionfeed?.[1]?.Value },
 ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
-              LapCount: { CompletedLaps: Math.max(0, ...Object.values(data[2]).map(row => Number(row?.laps?.Value)).filter(Number.isFinite)) },
+              LapCount: (() => {
+                const completed = Math.max(0, ...Object.values(data[2]).map(row => Number(row?.laps?.Value)).filter(Number.isFinite));
+                const details = snapshot.racedetailsfeed?.[1] || {};
+                const name = details.Session || session;
+                const total = Number(details.TotalLaps || details.Laps || details.RaceLaps) || undefined;
+                const racing = /sprint|feature|race/i.test(name);
+                const finished = /finished|finalised|ended|ends/i.test(String(snapshot.sessionfeed?.[1]?.Value || ""));
+                return {CompletedLaps:completed, ...(racing ? {CurrentLap: finished ? completed : Math.min(total || Infinity, completed+1),TotalLaps:total} : {})};
+              })(),
               DriverList: drivers,
               TimingData: { Lines: lines }
             });
