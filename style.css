@@ -813,3 +813,11 @@ header[data-section="header"] {padding-block-end:calc(var(--header-font-size) * 
 /* v210: expanded circuit replaces historical results as well as live timings. */
 .show-session-results .display.tracker-open #trackerStage:not([hidden]) {display:block!important;}
 .show-session-results .display.tracker-open #sessionResults {display:none!important;}
+
+/* v211: scrollable fullscreen on all platforms, with persistent exit. */
+html:has(body.fullscreen-mode) {overflow-y:auto; height:auto;}
+body.fullscreen-mode {height:auto;min-height:100dvh;overflow:visible;overscroll-behavior:auto;padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+body.fullscreen-mode .display {height:auto;min-height:0;overflow:visible;display:block;}
+body.fullscreen-mode #drivers {height:auto;max-height:none;overflow:visible;}
+body.fullscreen-mode #sessionResults {max-height:none;overflow:visible;}
+body.fullscreen-mode #fullscreen {position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));left:auto;z-index:10000;width:auto;min-width:120px;min-height:44px;opacity:1;background:#242830;color:white;border:1px solid #777;border-radius:8px;}
