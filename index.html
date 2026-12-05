@@ -5,7 +5,7 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
   <title>Race Display</title>
-  <link rel="stylesheet" href="style.css?v=20261205-211">
+  <link rel="stylesheet" href="style.css?v=20261205-221">
   <script src="circuits.js?v=1" defer></script>
   <script src="script.js?v=20261205-220" defer></script>
 </head>
@@ -14,7 +14,7 @@
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span id="displayVersion" role="button" tabindex="0" title="Reload Race Display" aria-label="Version 220 — reload page" style="cursor:pointer" onclick="location.reload()" onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();location.reload();}">v220</span>
+    <span id="displayVersion" role="button" tabindex="0" title="Reload Race Display" aria-label="Version 221 — reload page" style="cursor:pointer" onclick="location.reload()" onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();location.reload();}">v221</span>
     <button type="button" class="display-title" id="returnToCurrentWeekend" aria-label="Race Display, return to current weekend">RACE DISPLAY</button>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
@@ -41,8 +41,8 @@
         <span id="airTemp"></span>
       </div>
       <div id="currentStatus"></div>
-      <div id="lap"></div>
-      <div id="qualifyingPhase" hidden style="font-size:0.85em;font-weight:700;text-align:center;line-height:1.1"></div>
+      <div class="clock-stack"><div id="lap"></div>
+      <div id="qualifyingPhase" hidden style="font-size:0.85em;font-weight:700;text-align:left;line-height:1.1"></div></div>
     </div>
     <div class="race-flag" aria-label="Circuit layout and session countdown or lap counter">
       <div id="flagPanel"><svg id="circuitLayout" viewBox="0 0 160 100" role="button" tabindex="0" aria-label="Open driver tracker" aria-expanded="false" hidden><title id="circuitTitle">Circuit layout unavailable</title><path id="circuitOutline" d="" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/><g id="circuitDrivers"></g></svg><span id="flagPanelStatus">AWAITING TRACK STATUS</span></div>
