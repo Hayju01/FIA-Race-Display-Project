@@ -942,7 +942,7 @@
       const defaultWeekend = openedWeekends.pop()?.[0] || finalSessionByWeekend.keys().next().value;
       const weekendEntries = entries.filter(entry => weekendKey(entry) === defaultWeekend);
       const anchor = weekendEntries.filter(entry => entry.start <= cutoff + 60000).pop() || weekendEntries[0];
-      const signature = JSON.stringify([series,demoMode,anchor?.start,entries,Number.isFinite(start)?start:null,ready,ended]);
+      const signature = JSON.stringify([series,demoMode,anchor?.start,entries,Number.isFinite(start)?start:null,ready,ended,String(live.SessionStatus?.Status || "")]);
       if (signature === historySignature) return;
       historySignature = signature;
       closeResults();
@@ -981,8 +981,9 @@
         const matchesFeedSession = isLive && (picker.value === "F2" ? sessionIdentity(info.Name || info.Type) === sessionIdentity(entry.name) && (Number.isFinite(start) ? Math.abs(entry.start-start)<60000 : /abu dhabi|yas marina/i.test(String(info.Meeting?.Name)) && entry.race==="Abu Dhabi" && Math.abs(Date.now()-entry.start)<86400000) : Number.isFinite(start) && Math.abs(entry.start - start) < 60000);
         const activeFeedSession = matchesFeedSession && ready && !demoMode &&
           /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
+        const currentF1Feed = series === "f1" && matchesFeedSession && ready && !ended;
         const archived = series === "f1" &&
-          (!isLive || (!demoMode && !activeFeedSession));
+          (!isLive || (!demoMode && !currentF1Feed));
         if (entry.weekendEnd != null) {
           closeResults();
           byId("sessionResults").replaceChildren(span(entry.name));
