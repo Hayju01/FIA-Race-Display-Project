@@ -2194,7 +2194,11 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
                 const completed = Math.max(0, ...Object.values(data[2]).map(row => Number(row?.laps?.Value)).filter(Number.isFinite));
                 const details = snapshot.racedetailsfeed?.[1] || {};
                 const name = details.Session || session;
-                const total = Number(details.TotalLaps || details.Laps || details.RaceLaps) || undefined;
+                // FIA 2026 Yas Marina event visa, Appendix 1, section 6.
+                const venue = String(details.Race || "");
+                const abuDhabi2026 = series === "F2" && /abu dhabi|yas marina/i.test(venue) && String(details.Season || new Date().getUTCFullYear()) === "2026";
+                const scheduledTotal = abuDhabi2026 ? ({sprint:23,feature:33}[sessionIdentity(name)]) : undefined;
+                const total = Number(details.TotalLaps || details.Laps || details.RaceLaps) || scheduledTotal;
                 const racing = /sprint|feature|race/i.test(name);
                 const finished = /finished|finalised|ended|ends/i.test(String(snapshot.sessionfeed?.[1]?.Value || ""));
                 return {CompletedLaps:completed, ...(racing ? {CurrentLap: finished ? completed : Math.min(total || Infinity, completed+1),TotalLaps:total} : {})};
