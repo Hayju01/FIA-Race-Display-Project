@@ -130,7 +130,7 @@
     }
     function flattenSchedule(races) {
       return (races || []).flatMap(r => Object.entries(r.sessions || {}).map(([key,value]) => ({
-        race:r.name === "Spanish" && r.location !== "Madrid" && String(value).startsWith("2026-06") ? "Barcelona-Catalunya" : r.name, name:sessionLabels[key] || key, start:Date.parse(value)
+        race:r.name === "Spanish" && r.location !== "Madrid" && String(value).startsWith("2026-06") ? "Barcelona-Catalunya" : r.name, name:sessionLabels[key] || key, start:Date.parse(r.name === "Abu Dhabi" && String(value).startsWith("2026-12") ? ({practice:"2026-12-04T07:05:00Z",qualifying:String(value).includes("T11:55") || String(value).includes("T11:00") ? "2026-12-04T11:00:00Z" : value,sprint:"2026-12-05T12:15:00Z",feature:"2026-12-06T09:15:00Z"}[key] || value) : value)
       }))).filter(e => Number.isFinite(e.start));
     }
     async function loadSchedule() {
@@ -978,10 +978,18 @@
           closeResults();
           byId("sessionResults").replaceChildren(span(entry.name));
           document.body.classList.add("show-session-results");
+        } else if (!demoMode && entry.start > Date.now()) {
+          closeResults();
+          byId("sessionResults").replaceChildren(span("Session has not started"));
+          document.body.classList.add("show-session-results");
+        } else if (series === "f2" && !matchesFeedSession) {
+          closeResults();
+          byId("sessionResults").replaceChildren(span("Awaiting timing data for this session"));
+          document.body.classList.add("show-session-results");
         } else if (series === "f3" && (!isLive || ended || (tapped && !activeFeedSession))) showF3Session(entry);
         else if (archived) showResults(entry); else closeResults();
         const completedEarlier = entry.weekendEnd == null && entry.start < anchor.start && entry.start <= Date.now();
-        document.body.classList.toggle("show-current-track-status", isLive && entry.weekendEnd == null);
+        document.body.classList.toggle("show-current-track-status", isLive && entry.weekendEnd == null && (demoMode || matchesFeedSession));
         document.body.classList.toggle("show-ended-session", completedEarlier || (matchesFeedSession && ended));
         page.querySelector(".weekend-date").textContent = scheduledDate(entry);
         nav.replaceChildren();
