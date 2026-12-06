@@ -1294,14 +1294,16 @@
       return incident?.keys || new Set();
     }
 
-    function pitAccessLabels(trackMessage, messages) {
+    function pitAccessLabels(trackMessage, messages, raceRunning) {
       const access = new Map();
-      for (const message of [...Object.values(messages || {}).map(item => item?.Message), trackMessage]) {
-        for (const match of String(message || "").matchAll(/\bPIT(?:\s+LANE)?\s+(ENTRY|EXIT)\s+(?:(?:IS|NOW)\s+)*(OPEN(?:ED)?|CLOSED)\b/gi)) {
-          access.set(match[1].toUpperCase(), match[2].toUpperCase() === "CLOSED" ? "CLOSED" : "OPEN");
+      const ordered = Object.entries(messages || {}).sort(([a,x],[b,y])=>(Date.parse(x.Utc||"")||0)-(Date.parse(y.Utc||"")||0)||Number(a)-Number(b));
+      const now = Date.now()-settings.delay*1000;
+      for (const [,item] of ordered) {
+        for (const match of String(item?.Message||"").matchAll(/\bPIT(?:\s+LANE)?\s+(ENTRY|EXIT)\s+(?:(?:IS|NOW)\s+)*(OPEN(?:ED)?|CLOSED)\b/gi)) {
+          access.set(match[1].toUpperCase(),{state:match[2].toUpperCase()==="CLOSED"?"CLOSED":"OPEN",at:Date.parse(item.Utc||"")});
         }
       }
-      return Array.from(access, ([gate,state]) => "PIT " + gate + " " + state);
+      return Array.from(access,([gate,v])=>({gate,...v})).filter(v=>v.state==="CLOSED" && (!raceRunning || (Number.isFinite(v.at) && now-v.at<60000))).map(v=>"PIT "+v.gate+" CLOSED");
     }
 
     function flagAppearance(isReady, ended, track, label) {
@@ -1980,7 +1982,7 @@
         }
       }
 
-      const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages) : [];
+      const pitLabels = ready && !ended ? pitAccessLabels(live.TrackStatus?.Message, live.RaceControlMessages?.Messages, race && /^(started|running|resumed)$/i.test(String(state||""))) : [];
       byId("flag").classList.toggle("caution-ending", !ended && cautionEnding);
       if (ended) byId("flag").replaceChildren(span("SESSION ENDED","session-ended-label"));
       if (pitLabels.length && !cautionEnding) {
