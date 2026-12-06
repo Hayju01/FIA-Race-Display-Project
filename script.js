@@ -1893,19 +1893,18 @@
       label.style.cssText="display:block;text-align:center;padding:10px;font-weight:bold";
       list.append(label);
       if (!record.rows) return false;
-      const table=document.createElement("table");
-      table.style.cssText="width:100%;text-align:left;border-spacing:0 8px";
-      const head=table.createTHead().insertRow();
-      for(const title of ["Grid","No.","Driver","Team"]) {const th=document.createElement("th");th.textContent=title;head.append(th);}
-      const body=table.createTBody();
       const drivers=new Map(record.drivers.map(d=>[String(d.driver_number),d]));
       for(const item of record.rows.slice(0,Number(settings.drivers)===99?99:Number(settings.drivers))) {
         const d=drivers.get(String(item.driver_number))||{};
         const local=Object.values(live.DriverList||{}).find(x=>String(x.RacingNumber)===String(item.driver_number))||{};
-        const row=body.insertRow();
-        for(const value of [item.position,item.driver_number,d.name_acronym||local.Tla||"—",d.team_name||local.TeamName||"—"]) row.insertCell().textContent=value;
+        const driver={Tla:d.name_acronym,TeamName:d.team_name,TeamColour:d.team_colour,CountryCode:d.country_code,RacingNumber:item.driver_number,...local};
+        const row=document.createElement("div"); row.className="driver";
+        const name=span(driver.Tla||"—","driver-code");
+        if (/^[0-9a-f]{6}$/i.test(driver.TeamColour||"")) name.style.color="#"+driver.TeamColour;
+        const tyre=span("","tyre-cell"); tyre.append(span("—","tyre"),span("—","tyre-age"));
+        row.append(span(item.position,"position-cell"),span("—","position-change"),teamLogoCell(driver,picker.value,session.Season),span(item.driver_number,"car-number"),countryFlag(driver,session),name,span("","radio-cell"),tyre,span("—","pit-count"),span("—","gap-time"),span("—","lap-time"),span("—","gap-time last-lap-delta"),span("—","lap-time"));
+        list.append(row);
       }
-      list.append(table);
       return true;
     }
 
@@ -2007,11 +2006,11 @@
 
       const preGrid = !demoMode && picker.value === "F1" && race && session.Meeting?.Key && session.Key && !ended && (phase.status === "PRE-RACE" || phase.status === "FORMATION LAP" || (!ready && Number.isFinite(currentSessionStart(session)) && Date.now() < currentSessionStart(session)+settings.delay*1000));
       if (preGrid) {
-        document.querySelector('.headings').style.display='none';
+        if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
         if (renderPreRaceGrid(session,sessionKey,list)) return;
         list.replaceChildren();
       }
-      document.querySelector('.headings').style.display='';
+      if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
       if (!ready || !ranked.length) {
         const seconds = Math.max(0, Math.ceil(
           (snapshotTime + settings.delay * 1000 - Date.now()) / 1000
