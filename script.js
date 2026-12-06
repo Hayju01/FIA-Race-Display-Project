@@ -32,6 +32,8 @@
     let socket = null;
     let f2 = null;
     let retryTimer;
+    let lastFeedActivity = 0, hiddenAt = 0;
+    let lastResumeCheck = 0;
     let pollTimer;
     let disconnected = false;
     let live = {};
@@ -1137,6 +1139,7 @@
 
     function queue(channel, data) {
       const received = Date.now();
+      lastFeedActivity = received;
       if (channel === "__snapshot") {
         if (snapshotTime === null) snapshotTime = received;
         const delayed = {};
@@ -2096,6 +2099,7 @@
       ws.onopen = () => send({ protocol: "json", version: 1 });
       ws.onmessage = event => {
         if (id !== generation) return;
+        lastFeedActivity = Date.now();
         for (const raw of event.data.split("\x1e")) {
           if (!raw.trim()) continue;
           try {
@@ -2294,6 +2298,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       socket = null;
       f2 = null;
       disconnected = false;
+      lastFeedActivity = Date.now();
       buffer = [];
       live = {};
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
@@ -2320,6 +2325,32 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       demoToggle.checked = false;
       demoToggle.addEventListener("change", () => { demoMode = demoToggle.checked; connect(); if (!demoMode) loadSchedule(); });
     }
+    function resumeTiming() {
+      if (document.hidden || demoMode || !settings.autoReconnect) return;
+      const now = Date.now();
+      if (now-lastResumeCheck < 1000) return;
+      lastResumeCheck = now;
+      const away = hiddenAt ? now-hiddenAt : 0;
+      hiddenAt = 0;
+      if (disconnected || (picker.value === "F1" && socket && socket.readyState >= 2)) {
+        clearTimeout(retryTimer);
+        connect();
+        return;
+      }
+      processBuffer();
+      if (away > 20000 && now-lastFeedActivity > 20000) {
+        const id = generation;
+        setTimeout(() => {
+          if (!document.hidden && id === generation && (disconnected || Date.now()-lastFeedActivity > 25000)) connect();
+        }, 1500);
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else resumeTiming();
+    });
+    window.addEventListener("pageshow", resumeTiming);
+    window.addEventListener("online", resumeTiming);
     window.connectLive = connect;
     picker.addEventListener("change", () => {
       const page = byId("sessionStrip").querySelector(".weekend-page.is-selected");
