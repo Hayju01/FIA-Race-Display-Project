@@ -1862,6 +1862,53 @@
       } catch (error) { console.debug("Starting grid unavailable", error); }
     }
 
+    const preRaceGrids = new Map();
+    function renderPreRaceGrid(session, sessionKey, list) {
+      let record = preRaceGrids.get(sessionKey);
+      if (!record || (!record.rows && !record.pending && Date.now()-record.at>60000)) {
+        record = {pending:true,at:Date.now()};
+        preRaceGrids.set(sessionKey,record);
+        (async () => {
+          try {
+            const meetings = await archiveRows("sessions?meeting_key="+encodeURIComponent(session.Meeting.Key));
+            const target = meetings.find(x=>String(x.session_key)===String(session.Key));
+            if (!target) throw Error("Race not found");
+            const query = "?session_key="+target.session_key;
+            let rows = await archiveRows("starting_grid"+query).catch(()=>[]);
+            let provisional = !rows.length;
+            const quali = meetings.find(x=>x.session_name===(/sprint/i.test(target.session_name)?"Sprint Qualifying":"Qualifying"));
+            if (provisional && quali) rows = await archiveRows("session_result?session_key="+quali.session_key);
+            const drivers = await archiveRows("drivers"+query).catch(()=>[]);
+            record.rows = rows.filter(x=>Number(x.position)>0).sort((a,b)=>a.position-b.position);
+            record.drivers = drivers;
+            record.provisional = provisional;
+            if (!record.rows.length) record.rows=null;
+          } catch {} finally {
+            record.pending=false;
+            if (picker.value==="F1") render();
+          }
+        })();
+      }
+      const label = span(record.rows ? (record.provisional ? "PROVISIONAL GRID — QUALIFYING ORDER" : "STARTING GRID") : record.pending ? "Loading starting grid…" : "Starting grid unavailable — awaiting live timing");
+      label.style.cssText="display:block;text-align:center;padding:10px;font-weight:bold";
+      list.append(label);
+      if (!record.rows) return false;
+      const table=document.createElement("table");
+      table.style.cssText="width:100%;text-align:left;border-spacing:0 8px";
+      const head=table.createTHead().insertRow();
+      for(const title of ["Grid","No.","Driver","Team"]) {const th=document.createElement("th");th.textContent=title;head.append(th);}
+      const body=table.createTBody();
+      const drivers=new Map(record.drivers.map(d=>[String(d.driver_number),d]));
+      for(const item of record.rows.slice(0,Number(settings.drivers)===99?99:Number(settings.drivers))) {
+        const d=drivers.get(String(item.driver_number))||{};
+        const local=Object.values(live.DriverList||{}).find(x=>String(x.RacingNumber)===String(item.driver_number))||{};
+        const row=body.insertRow();
+        for(const value of [item.position,item.driver_number,d.name_acronym||local.Tla||"—",d.team_name||local.TeamName||"—"]) row.insertCell().textContent=value;
+      }
+      list.append(table);
+      return true;
+    }
+
     function render() {
       const session = immediate.SessionInfo || {};
       if (ready && Object.values(live.DriverList || {}).some(driver=>!normalizeCountry(driver.CountryCode || driver.Nationality || driver.Country))) loadNationalityDirectory(session);
@@ -1958,6 +2005,13 @@
         .filter(([, row]) => Number(row?.Position) > 0)
         .sort((a, b) => Number(a[1].Position) - Number(b[1].Position));
 
+      const preGrid = !demoMode && picker.value === "F1" && race && session.Meeting?.Key && session.Key && !ended && (phase.status === "PRE-RACE" || phase.status === "FORMATION LAP" || (!ready && Number.isFinite(currentSessionStart(session)) && Date.now() < currentSessionStart(session)+settings.delay*1000));
+      if (preGrid) {
+        document.querySelector('.headings').style.display='none';
+        if (renderPreRaceGrid(session,sessionKey,list)) return;
+        list.replaceChildren();
+      }
+      document.querySelector('.headings').style.display='';
       if (!ready || !ranked.length) {
         const seconds = Math.max(0, Math.ceil(
           (snapshotTime + settings.delay * 1000 - Date.now()) / 1000
