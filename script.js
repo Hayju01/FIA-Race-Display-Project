@@ -1913,7 +1913,7 @@
         const row=document.createElement("div"); row.className="driver";
         const name=span(driver.Tla||"—","driver-code");
         if (/^[0-9a-f]{6}$/i.test(driver.TeamColour||"")) name.style.color="#"+driver.TeamColour;
-        const tyre=span("","tyre-cell"); tyre.append(span("—","tyre"),span("—","tyre-age"));
+        const tyre=span("","tyre-cell"); tyre.append(span("—","tyre"));
         row.append(span(item.position,"position-cell"),span("—","position-change"),teamLogoCell(driver,picker.value,session.Season),span(item.driver_number,"car-number"),countryFlag(driver,session),name,span("","radio-cell"),tyre,span("—","pit-count"),span("—","gap-time"),span("—","lap-time"),span("—","gap-time last-lap-delta"),span("—","lap-time"));
         list.append(row);
       }
@@ -2116,9 +2116,10 @@
           .find(([, s]) => s?.Compound)?.[1];
         const compound = stint?.Compound || "";
         const tyreCell = span("", "tyre-cell");
-        const tyre = span(compound.charAt(0) || "—", "tyre");
+        const tyre = span(stint?.TotalLaps ?? "—", "tyre");
+        tyre.title = compound ? compound + " — " + (stint?.TotalLaps ?? "unknown") + " laps" : "Tyre data unavailable";
         tyre.style.borderColor = colours[compound] || "#555555";
-        tyreCell.append(tyre, span(stint?.TotalLaps ?? "—", "tyre-age"));
+        tyreCell.append(tyre);
 
         const best = timing.BestLapTime?.Value;
         const secs = lapSeconds(best);
