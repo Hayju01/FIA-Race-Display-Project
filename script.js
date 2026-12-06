@@ -1150,6 +1150,12 @@
             merge(immediate[key], value);
           } else delayed[key] = value;
         }
+        const info=immediate.SessionInfo||{};
+        if (picker.value==="F1" && info.Type==="Race" && Date.now()<currentSessionStart(info) && !/^(started|running|finished|finalised|ended)$/i.test(String(delayed.SessionStatus?.Status||""))) {
+          const key=["F1",info.Season||info.StartDate||info.Meeting?.Key,info.Meeting?.Key,info.Key].join("/");
+          const rows=Object.entries(delayed.TimingData?.Lines||{}).filter(([,v])=>Number(v.Position)>0).map(([k,v])=>({position:Number(v.Position),driver_number:delayed.DriverList?.[k]?.RacingNumber||k})).sort((a,b)=>a.position-b.position);
+          if(rows.length) immediateRaceGrids.set(key,{rows,drivers:Object.values(delayed.DriverList||{}).map(d=>({driver_number:d.RacingNumber,name_acronym:d.Tla,team_name:d.TeamName,team_colour:d.TeamColour,country_code:d.CountryCode}))});
+        }
         buffer.push({ received, channel, data: delayed });
         // Completed snapshots are historical, not TV-delayed. Do not flush a running session.
         if (!ready && /^(finished|finalised|ends|ended)$/i.test(String(delayed.SessionStatus?.Status || ""))) {
@@ -1864,6 +1870,7 @@
     }
 
     const preRaceGrids = new Map();
+    const immediateRaceGrids = new Map();
     function renderPreRaceGrid(session, sessionKey, list) {
       let record = preRaceGrids.get(sessionKey);
       if (!record || ((!record.rows || record.provisional) && !record.pending && Date.now()-record.at>60000)) {
@@ -1890,7 +1897,10 @@
           }
         })();
       }
-      const label = span(record.rows ? (record.provisional ? "PROVISIONAL GRID — QUALIFYING ORDER" : "STARTING GRID") : record.pending ? "Loading starting grid…" : "Starting grid unavailable — awaiting live timing");
+      const fallback=immediateRaceGrids.get(sessionKey);
+      const fromLive=!record.rows && !!fallback;
+      if(fromLive) record={...record,...fallback,provisional:true};
+      const label = span(record.rows ? (fromLive ? "PROVISIONAL GRID — LIVE PRE-RACE ORDER" : record.provisional ? "PROVISIONAL GRID — QUALIFYING ORDER" : "STARTING GRID") : record.pending ? "Loading starting grid…" : "Starting grid unavailable — awaiting live timing");
       label.style.cssText="display:block;text-align:center;padding:10px;font-weight:bold";
       list.append(label);
       if (!record.rows) return false;
@@ -2008,7 +2018,7 @@
       const preGrid = !demoMode && picker.value === "F1" && race && session.Meeting?.Key && session.Key && !ended && (phase.status === "PRE-RACE" || phase.status === "FORMATION LAP" || (Number.isFinite(currentSessionStart(session)) && Date.now() < currentSessionStart(session)+settings.delay*1000 && !/^(started|running|resumed)$/i.test(String(state||""))));
       if (preGrid) {
         if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
-        if (renderPreRaceGrid(session,sessionKey,list)) return;
+        if (renderPreRaceGrid(session,sessionKey,list)) { if (!ready) byId("flag").textContent="PRE-RACE"; return; }
         if (ranked.length) {
           const label=span("PROVISIONAL GRID — LIVE PRE-RACE ORDER");
           label.style.cssText="display:block;text-align:center;padding:8px;font-weight:bold";
