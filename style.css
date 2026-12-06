@@ -828,3 +828,7 @@ body.fullscreen-mode #fullscreen {position:fixed;bottom:calc(10px + env(safe-are
 #qualifyingPhase {text-align:left!important;}
 #qualifyingPhase[hidden] {display:none!important;}
 .race-current.between-sessions > .clock-stack {visibility:hidden;}
+
+/* Historical results are independent of live TV buffering. */
+body.show-session-results #delayStatus {visibility:hidden;}
+body.show-session-results:not(.show-current-track-status) #flagPanelStatus {visibility:hidden;}
