@@ -2118,7 +2118,7 @@
         if (fastest !== null && secs === fastest) lap.classList.add("fastest-lap");
 
         let gap = "—";
-        if (race) gap = pos === 1 ? "LEADER" : timing.GapToLeader || "—";
+        if (race) gap = preGrid ? "—" : pos === 1 ? "LEADER" : timing.GapToLeader || "—";
         else if (fastest !== null && secs > fastest) gap = "+" + (secs - fastest).toFixed(3);
 
         const [pitText,pitClass] = pitDisplay(timing, driverNumber(key));
