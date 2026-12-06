@@ -832,3 +832,9 @@ body.fullscreen-mode #fullscreen {position:fixed;bottom:calc(10px + env(safe-are
 /* Historical results are independent of live TV buffering. */
 body.show-session-results #delayStatus {visibility:hidden;}
 body.show-session-results:not(.show-current-track-status) #flagPanelStatus {visibility:hidden;}
+
+/* v223: separate session selector from venue date and match series accent. */
+#weekendSessions {margin-top:12px;}
+#weekendSessions button[aria-pressed=true] {box-shadow:inset 0 2px var(--session-accent,#ff4444);}
+body:has(#timingSeries option[value="F2"]:checked) {--session-accent:#42b6f5;}
+body:has(#timingSeries option[value="F3"]:checked) {--session-accent:#60e6cc;}
