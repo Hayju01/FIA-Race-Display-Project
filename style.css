@@ -558,7 +558,7 @@ header[data-section="header"] #seriesFallback {font-size:24px;}
 @media(max-width:600px){header[data-section="header"] #seriesFallback {font-size:clamp(10px,3vw,20px);}}
 
 /* Delayed race-control incident notices occupy a stable two-line slot. */
-#incidentAlerts {box-sizing:border-box;display:flex;align-items:center;gap:8px;height:38px;min-height:38px;margin-top:2px;padding:3px 8px;background:#171a1f;color:#aaa;border-radius:4px;flex-shrink:0;font-size:clamp(9px,1.4vw,13px);}
+#incidentAlerts {box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;height:38px;min-height:38px;margin-top:2px;padding:3px 8px;background:#171a1f;color:#aaa;border-radius:4px;flex-shrink:0;font-size:clamp(9px,1.4vw,13px);}
 #incidentAlerts[hidden] {display:none;}
 .incident-label {font-weight:700;white-space:nowrap;}
 #incidentMessage {min-width:0;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
