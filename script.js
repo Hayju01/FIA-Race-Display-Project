@@ -949,6 +949,7 @@
       const oldPage = strip.children[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))];
       const oldWeek = oldPage?.dataset.week;
       const oldEntry = oldPage?.selectedEntry;
+      const wasHistorical = document.body.classList.contains("show-session-results");
       const weeks = new Map();
       for (const entry of entries) {
         if (series !== "f1" && entry.weekendEnd == null && entry !== anchor && entry.start < anchor.start && entry.start <= Date.now() && !/^(sprint(?: race)?|feature(?: race)?|race(?: [12])?)$/i.test(entry.name)) continue;
@@ -1080,7 +1081,7 @@
       historySeries = series;
       previousDefaultWeekend = liveWeek;
       strip.scrollLeft = pages.indexOf(visible)*strip.clientWidth;
-      const preserved = historySeries === series && oldWeek === visible.dataset.week && oldEntry && oldEntry.start !== anchor.start ? weeks.get(oldWeek)?.find(e => e.start === oldEntry.start && e.name === oldEntry.name) : null;
+      const preserved = historySeries === series && oldWeek === visible.dataset.week && oldEntry && wasHistorical && oldEntry.start !== anchor.start ? weeks.get(oldWeek)?.find(e => e.start === oldEntry.start && e.name === oldEntry.name) : null;
       select(visible,preserved || visible.selectedEntry);
       strip.onscroll = () => {
         const page = pages[Math.round(strip.scrollLeft / Math.max(1,strip.clientWidth))];
@@ -1107,7 +1108,7 @@
       }
       let seconds = Math.max(0,Math.ceil((next.start-now)/1000));
       const days=Math.floor(seconds/86400), hours=Math.floor(seconds/3600)%24, minutes=Math.floor(seconds/60)%60;
-      byId("nextCountdown").textContent = ready ? (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":") : "";
+      byId("nextCountdown").textContent = (days ? days+"d " : "") + [hours,minutes,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
     }
 
     function save() {
@@ -1146,6 +1147,10 @@
           } else delayed[key] = value;
         }
         buffer.push({ received, channel, data: delayed });
+        // Completed snapshots are historical, not TV-delayed. Do not flush a running session.
+        if (!ready && /^(finished|finalised|ends|ended)$/i.test(String(delayed.SessionStatus?.Status || ""))) {
+          live = delayed; ready = true; buffer.pop();
+        }
         render();
       } else if (immediateChannels.has(channel)) {
         immediate[channel] ||= {};
