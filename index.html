@@ -7,14 +7,14 @@
   <title>Race Display</title>
   <link rel="stylesheet" href="style.css?v=20261206-223">
   <script src="circuits.js?v=1" defer></script>
-  <script src="script.js?v=20261206-231" defer></script>
+  <script src="script.js?v=20261206-232" defer></script>
 </head>
 
 <body>
 <div class="display">
 
   <header data-section="header" aria-label="Header">
-    <span id="displayVersion" role="button" tabindex="0" title="Reload Race Display" aria-label="Version 231 — reload page" style="cursor:pointer" onclick="location.reload()" onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();location.reload();}">v231</span>
+    <span id="displayVersion" role="button" tabindex="0" title="Reload Race Display" aria-label="Version 232 — reload page" style="cursor:pointer" onclick="location.reload()" onkeydown="if(event.key==='Enter' || event.key===' '){event.preventDefault();location.reload();}">v232</span>
     <button type="button" class="display-title" id="returnToCurrentWeekend" aria-label="Race Display, return to current weekend">RACE DISPLAY</button>
     <h2 id="raceName">F1 TIMING</h2>
   <label for="timingSeries">Timing series</label>
@@ -65,7 +65,7 @@
   <section id="sessionResults" aria-label="Selected session results"></section>
   <div id="flag" data-section="track-status" role="region" aria-label="Track status">AWAITING TRACK STATUS</div>
 
-  <div id="incidentAlerts" data-section="incident-alerts" role="region" aria-label="Incident alerts"><span class="incident-label">INCIDENT ALERTS</span><span id="incidentMessage" role="status" aria-live="polite"></span></div>
+  <div id="incidentAlerts" data-section="incident-alerts" role="region" aria-label="Incident alerts"><span id="incidentMessage" role="status" aria-live="polite"></span></div>
   <div id="trackerStage" data-section="timing" role="region" aria-label="Driver tracker" hidden></div>
   <div class="driver headings" data-section="timing">
     <span>POS</span>
