@@ -1959,7 +1959,7 @@
       const flag = ended ? ["SESSION ENDED", "#242830", "#ffffff"]
         : flags[live.TrackStatus?.Status] || ["AWAITING TRACK STATUS", "#242830", "#aaaaaa"];
       byId("flag").classList.toggle("session-ended", ended);
-      byId("flag").textContent = phase.flag || flag[0];
+      byId("flag").textContent = (phase.flag || flag[0]) === "GREEN" ? "\u00a0" : (phase.flag || flag[0]);
       byId("flag").style.background = flag[2];
       byId("flag").style.color = "#000";
       let cautionEnding = false;
