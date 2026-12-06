@@ -2140,7 +2140,7 @@
       clearTimeout(pollTimer);
       raceDebug("Timing connection error", message);
       status(settings.autoReconnect ? "Retrying timing in 15s" : "Timing unavailable", "orange");
-      if (settings.autoReconnect) retryTimer = setTimeout(connect, 15000);
+      if (settings.autoReconnect) retryTimer = setTimeout(() => connect(true), 15000);
     }
 
     function connectF1(id) {
@@ -2165,7 +2165,6 @@
                 failed(id, msg.error);
                 return;
               }
-              buffer = [];
               queue("__snapshot", msg.result || {});
               status("Connected to F1 timing", "#65f69a");
               processBuffer();
@@ -2341,7 +2340,8 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       step();
     }
 
-    function connect() {
+    function connect(preserve = false) {
+      preserve = preserve === true && !demoMode;
       const id = ++generation;
       clearTimeout(demoTimer);
       clearTimeout(retryTimer);
@@ -2352,6 +2352,7 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       f2 = null;
       disconnected = false;
       lastFeedActivity = Date.now();
+      if (!preserve) {
       buffer = [];
       live = {};
       gpsGeometry = null; gpsGeometryKey = ""; gpsAttempt = 0;
@@ -2365,10 +2366,11 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       ready = false;
       if (byId("nextCountdown")) byId("nextCountdown").textContent = "";
       snapshotTime = null;
+      }
       // Retain the reference across reconnects; render resets it for a different session.
-      render();
+      if (!preserve) render();
       if (demoMode) { startDemo(id); return; }
-      status(`Connecting to ${picker.value}…`, "orange");
+      status(`${preserve ? 'Reconnecting to' : 'Connecting to'} ${picker.value}…`, "orange");
       if (picker.value !== "F1") connectJuniorSeries(id);
       else connectF1(id);
     }
@@ -2387,14 +2389,14 @@ ExtrapolatedClock: { Remaining: snapshot.timefeed?.[2], Extrapolating: false },
       hiddenAt = 0;
       if (disconnected || (picker.value === "F1" && socket && socket.readyState >= 2)) {
         clearTimeout(retryTimer);
-        connect();
+        connect(true);
         return;
       }
       processBuffer();
       if (away > 20000 && now-lastFeedActivity > 20000) {
         const id = generation;
         setTimeout(() => {
-          if (!document.hidden && id === generation && (disconnected || Date.now()-lastFeedActivity > 25000)) connect();
+          if (!document.hidden && id === generation && (disconnected || Date.now()-lastFeedActivity > 25000)) connect(true);
         }, 1500);
       }
     }
