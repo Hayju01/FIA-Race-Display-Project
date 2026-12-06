@@ -1902,7 +1902,8 @@
       if(fromLive) record={...record,...fallback,provisional:true};
       const label = span(record.rows ? (fromLive ? "PROVISIONAL GRID — LIVE PRE-RACE ORDER" : record.provisional ? "PROVISIONAL GRID — QUALIFYING ORDER" : "STARTING GRID") : record.pending ? "Loading starting grid…" : "Starting grid unavailable — awaiting live timing");
       label.style.cssText="display:block;text-align:center;padding:10px;font-weight:bold";
-      list.append(label);
+      if (!record.rows) list.append(label);
+      else list.title=label.textContent;
       if (!record.rows) return false;
       const drivers=new Map(record.drivers.map(d=>[String(d.driver_number),d]));
       for(const item of record.rows.slice(0,Number(settings.drivers)===99?99:Number(settings.drivers))) {
@@ -2015,15 +2016,12 @@
         .filter(([, row]) => Number(row?.Position) > 0)
         .sort((a, b) => Number(a[1].Position) - Number(b[1].Position));
 
+      list.removeAttribute('title');
       const preGrid = !demoMode && picker.value === "F1" && race && session.Meeting?.Key && session.Key && !ended && (phase.status === "PRE-RACE" || phase.status === "FORMATION LAP" || (Number.isFinite(currentSessionStart(session)) && Date.now() < currentSessionStart(session)+settings.delay*1000 && !/^(started|running|resumed)$/i.test(String(state||""))));
       if (preGrid) {
         if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
         if (renderPreRaceGrid(session,sessionKey,list)) { if (!ready) byId("flag").textContent="PRE-RACE"; return; }
-        if (ranked.length) {
-          const label=span("PROVISIONAL GRID — LIVE PRE-RACE ORDER");
-          label.style.cssText="display:block;text-align:center;padding:8px;font-weight:bold";
-          list.append(label);
-        }
+        if (ranked.length) list.title='Provisional grid — live pre-race order';
       }
       if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
       if (!ready || !ranked.length) {
