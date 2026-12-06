@@ -984,14 +984,14 @@
         const matchesFeedSession = isLive && (picker.value === "F2" ? sessionIdentity(info.Name || info.Type) === sessionIdentity(entry.name) && (Number.isFinite(start) ? Math.abs(entry.start-start)<60000 : /abu dhabi|yas marina/i.test(String(info.Meeting?.Name)) && entry.race==="Abu Dhabi" && Math.abs(Date.now()-entry.start)<86400000) : Number.isFinite(start) && Math.abs(entry.start - start) < 60000);
         const activeFeedSession = matchesFeedSession && ready && !demoMode &&
           /^(started|running|green|resumed)$/i.test(String(live.SessionStatus?.Status || ""));
-        const currentF1Feed = series === "f1" && matchesFeedSession && ready && !ended;
+        const currentF1Feed = series === "f1" && matchesFeedSession && (!ended || entry.start > Date.now());
         const archived = series === "f1" &&
           (!isLive || (!demoMode && !currentF1Feed));
         if (entry.weekendEnd != null) {
           closeResults();
           byId("sessionResults").replaceChildren(span(entry.name));
           document.body.classList.add("show-session-results");
-        } else if (!demoMode && entry.start > Date.now()) {
+        } else if (!demoMode && entry.start > Date.now() && !matchesFeedSession) {
           closeResults();
           byId("sessionResults").replaceChildren(span("Session has not started"));
           document.body.classList.add("show-session-results");
