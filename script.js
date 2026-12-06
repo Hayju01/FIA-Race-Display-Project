@@ -698,7 +698,8 @@
         if (request !== archiveRequest) return;
         if (!rows.length) { status.textContent = "Awaiting published results"; return; }
         document.body.classList.add("show-ended-session");
-        const drivers = await archiveRows("drivers"+query).catch(()=>[]);
+        let drivers = await archiveRows("drivers"+query).catch(()=>[]);
+            if (!drivers.length && quali) drivers = await archiveRows("drivers?session_key="+quali.session_key).catch(()=>[]);
         if (request !== archiveRequest) return;
         const names = new Map(drivers.map(d=>[d.driver_number,d.name_acronym || d.broadcast_name]));
         const table = document.createElement("table");
@@ -1865,13 +1866,13 @@
     const preRaceGrids = new Map();
     function renderPreRaceGrid(session, sessionKey, list) {
       let record = preRaceGrids.get(sessionKey);
-      if (!record || (!record.rows && !record.pending && Date.now()-record.at>60000)) {
+      if (!record || ((!record.rows || record.provisional) && !record.pending && Date.now()-record.at>60000)) {
         record = {pending:true,at:Date.now()};
         preRaceGrids.set(sessionKey,record);
         (async () => {
           try {
             const meetings = await archiveRows("sessions?meeting_key="+encodeURIComponent(session.Meeting.Key));
-            const target = meetings.find(x=>String(x.session_key)===String(session.Key));
+            const target = meetings.find(x=>String(x.session_key)===String(session.Key)) || meetings.find(x=>x.session_type==="Race" && !/sprint/i.test(x.session_name));
             if (!target) throw Error("Race not found");
             const query = "?session_key="+target.session_key;
             let rows = await archiveRows("starting_grid"+query).catch(()=>[]);
@@ -2004,11 +2005,15 @@
         .filter(([, row]) => Number(row?.Position) > 0)
         .sort((a, b) => Number(a[1].Position) - Number(b[1].Position));
 
-      const preGrid = !demoMode && picker.value === "F1" && race && session.Meeting?.Key && session.Key && !ended && (phase.status === "PRE-RACE" || phase.status === "FORMATION LAP" || (!ready && Number.isFinite(currentSessionStart(session)) && Date.now() < currentSessionStart(session)+settings.delay*1000));
+      const preGrid = !demoMode && picker.value === "F1" && race && session.Meeting?.Key && session.Key && !ended && (phase.status === "PRE-RACE" || phase.status === "FORMATION LAP" || (Number.isFinite(currentSessionStart(session)) && Date.now() < currentSessionStart(session)+settings.delay*1000 && !/^(started|running|resumed)$/i.test(String(state||""))));
       if (preGrid) {
         if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
         if (renderPreRaceGrid(session,sessionKey,list)) return;
-        list.replaceChildren();
+        if (ranked.length) {
+          const label=span("PROVISIONAL GRID — LIVE PRE-RACE ORDER");
+          label.style.cssText="display:block;text-align:center;padding:8px;font-weight:bold";
+          list.append(label);
+        }
       }
       if (document.querySelector('.headings')) document.querySelector('.headings').style.display='';
       if (!ready || !ranked.length) {
